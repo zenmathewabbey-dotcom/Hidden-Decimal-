@@ -1,0 +1,638 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: valuation
+    description: Stock valuation data
+paths:
+  /macro-valuation-inputs:
+    get:
+      operationId: getMacroValuationInputs
+      tags: [valuation]
+      summary: Get current shared macro inputs for tracked-stock valuation review
+      responses:
+        "200":
+          description: Current Treasury curve and equity risk premium shared across companies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MacroValuationInputs"
+  /economic-conditions:
+    get:
+      operationId: getEconomicConditions
+      tags: [valuation]
+      summary: Get current U.S. economic indicators and tariff notices
+      responses:
+        "200":
+          description: Latest available observations with source dates and official notices
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EconomicConditions"
+  /ledger/meta-label-data:
+    get:
+      operationId: getMetaLabelingData
+      tags: [valuation]
+      summary: Get append-only forward-test Buy outcomes and point-in-time features for a research-only challenger
+      responses:
+        "200":
+          description: Forward-test records, including pending and unresolved outcomes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetaLabelingData"
+        "503":
+          description: Forward-test database is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: Economic data providers are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /quote:
+    get:
+      operationId: getQuote
+      tags: [valuation]
+      summary: Look up market and filing data for a ticker
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 10
+        - name: asOf
+          in: query
+          required: false
+          description: Past date (YYYY-MM-DD); value the company using only filings filed by then and that day's price.
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+      responses:
+        "200":
+          description: Quote and SEC filing fundamentals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteLookup"
+        "400":
+          description: Invalid ticker symbol
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: Market data and SEC filing lookup both failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /market/current-prices:
+    get:
+      operationId: getCurrentMarketPrices
+      tags: [valuation]
+      summary: Get current market prices for scanned companies
+      parameters:
+        - name: symbols
+          in: query
+          required: true
+          description: Comma-separated list of up to 25 unique ticker symbols
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Latest available price for each requested symbol
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentMarketPricesResponse"
+        "400":
+          description: Invalid ticker list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /backtest/universe-jobs:
+    post:
+      operationId: startHistoricalUniverseJob
+      tags: [valuation]
+      summary: Start preparing a point-in-time market universe for a backtest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HistoricalUniverseJobInput"
+      responses:
+        "202":
+          description: Historical universe preparation started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                required: [id]
+        "400":
+          description: Invalid date, market band, or sample size
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /backtest/universe-jobs/{id}:
+    get:
+      operationId: getHistoricalUniverseJob
+      tags: [valuation]
+      summary: Get live progress and result for historical market universe preparation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Current preparation status, progress, and eventual universe result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoricalUniverseJobStatus"
+        "404":
+          description: Progress record expired or was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    CurrentMarketPrice:
+      type: object
+      properties:
+        symbol: { type: string }
+        price: { type: [number, "null"] }
+        asOf: { type: [string, "null"], format: date-time }
+        error: { type: [string, "null"] }
+      required: [symbol, price, asOf, error]
+    CurrentMarketPricesResponse:
+      type: object
+      properties:
+        prices:
+          type: array
+          items:
+            $ref: "#/components/schemas/CurrentMarketPrice"
+        retrievedAt: { type: string, format: date-time }
+      required: [prices, retrievedAt]
+    HistoricalUniverseJobInput:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        band: { type: string, enum: [all, large, small] }
+        n: { type: integer, minimum: 0, maximum: 200, description: Zero requests the full historical band }
+      required: [date, band, n]
+    HistoricalUniverseJobStatus:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [running, completed, failed] }
+        phase: { type: string, enum: [float-data, company-filings, complete] }
+        done: { type: integer, minimum: 0 }
+        total: { type: integer, minimum: 0 }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+        detail: { type: string }
+        result: { type: object, additionalProperties: true }
+        error: { type: string }
+      required: [id, status, phase, done, total, percent, detail]
+    EconomicObservation:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        value: { type: number }
+      required: [date, value]
+    EconomicIndicator:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        unit: { type: string }
+        latestValue: { type: ["number", "null"] }
+        latestDate: { type: ["string", "null"] }
+        previousValue: { type: ["number", "null"] }
+        previousDate: { type: ["string", "null"] }
+        change: { type: ["number", "null"] }
+        historicalPercentile: { type: ["number", "null"], description: Percentile of the latest value among available observations from approximately the past five years }
+        sourceName: { type: string }
+        sourceUrl: { type: string }
+        observations:
+          type: array
+          items: { $ref: "#/components/schemas/EconomicObservation" }
+      required: [id, label, unit, latestValue, latestDate, previousValue, previousDate, change, historicalPercentile, sourceName, sourceUrl, observations]
+    TariffNotice:
+      type: object
+      properties:
+        title: { type: string }
+        publishedAt: { type: string }
+        abstract: { type: string }
+        url: { type: string }
+        agency: { type: string }
+      required: [title, publishedAt, abstract, url, agency]
+    EconomicConditions:
+      type: object
+      properties:
+        updatedAt: { type: string, format: date-time }
+        indicators:
+          type: array
+          items: { $ref: "#/components/schemas/EconomicIndicator" }
+        tariffNotices:
+          type: array
+          items: { $ref: "#/components/schemas/TariffNotice" }
+        warnings:
+          type: array
+          items: { type: string }
+      required: [updatedAt, indicators, tariffNotices, warnings]
+    MacroValuationInputs:
+      type: object
+      properties:
+        riskFree:
+          oneOf:
+            - $ref: "#/components/schemas/MacroRiskFree"
+            - type: "null"
+        erp:
+          $ref: "#/components/schemas/MacroErp"
+      required: [riskFree, erp]
+    MacroRiskFree:
+      type: object
+      properties:
+        pct: { type: number }
+        asOf: { type: string, format: date }
+        curve:
+          type: array
+          items: { $ref: "#/components/schemas/MacroCurvePoint" }
+        curveKind: { type: string, enum: [spot, par] }
+        source: { type: string }
+        sourceUrl: { type: string, format: uri }
+      required: [pct, asOf]
+    MacroCurvePoint:
+      type: object
+      properties:
+        years: { type: number }
+        pct: { type: number }
+      required: [years, pct]
+    MacroErp:
+      type: object
+      properties:
+        pct: { type: number }
+        asOf: { type: string, format: date }
+        source: { type: string }
+        sourceUrl: { type: string, format: uri }
+        method: { type: string }
+        live: { type: boolean }
+        note: { type: string }
+      required: [pct, asOf, source, sourceUrl, method, live]
+    MetaLabelingData:
+      type: object
+      properties:
+        asOf: { type: string, format: date }
+        horizonDays: { type: integer }
+        benchmark: { type: string }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/MetaLabelEntry" }
+      required: [asOf, horizonDays, benchmark, entries]
+    MetaLabelEntry:
+      type: object
+      properties:
+        id: { type: integer }
+        recordedAt: { type: string, format: date-time }
+        cohort: { type: string }
+        modelVersion: { type: string }
+        band: { type: string }
+        callLabel: { type: string }
+        confidence: { type: [string, "null"] }
+        dataGrade: { type: [string, "null"] }
+        price: { type: [number, "null"] }
+        value: { type: [number, "null"] }
+        expectedReturnPct: { type: [number, "null"] }
+        ebitYield: { type: [number, "null"] }
+        roic: { type: [number, "null"] }
+        return12mPct: { type: [number, "null"] }
+        earningsZ: { type: [number, "null"] }
+        earningsDaysAgo: { type: [number, "null"] }
+        accountingFlags: { type: [number, "null"] }
+        outcomeStatus:
+          type: string
+          enum: [pending, scored, manual, unresolved]
+        outcomeExcessPct: { type: [number, "null"] }
+        outcomeExitDate: { type: [string, "null"], format: date }
+      required: [id, recordedAt, cohort, modelVersion, band, callLabel, confidence, dataGrade, price, value, expectedReturnPct, ebitYield, roic, return12mPct, earningsZ, earningsDaysAgo, accountingFlags, outcomeStatus, outcomeExcessPct, outcomeExitDate]
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    QuoteSourceRow:
+      type: object
+      properties:
+        field:
+          type: string
+        tag:
+          type: string
+        method:
+          type: [string, "null"]
+        periodEnd:
+          type: string
+        form:
+          type: string
+        filed:
+          type: string
+        url:
+          type: string
+        unit:
+          type: string
+        provider:
+          type: string
+          enum: [sec, yahoo]
+      required:
+        - field
+        - tag
+        - method
+        - periodEnd
+        - form
+        - filed
+        - url
+    QuotePriceSource:
+      type: object
+      properties:
+        source:
+          type: string
+        url:
+          type: string
+        asOf:
+          type: [string, "null"]
+        currency:
+          type: string
+        exchange:
+          type: string
+      required:
+        - source
+        - url
+        - asOf
+        - currency
+    PeriodSource:
+      type: object
+      properties:
+        tag: { type: string }
+        form: { type: [string, "null"] }
+        filed: { type: [string, "null"] }
+        accession: { type: [string, "null"] }
+        unit: { type: string }
+        provider:
+          type: string
+          enum: [sec, yahoo]
+      required: [tag, form, filed, accession, unit, provider]
+    YearValue:
+      type: object
+      properties:
+        fy:
+          type: integer
+        end:
+          type: string
+        value:
+          type: number
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/PeriodSource" }
+      required: [fy, end, value]
+    QuarterValue:
+      type: object
+      properties:
+        start: { type: string }
+        end: { type: string }
+        value: { type: number }
+      required: [start, end, value]
+    FinancialsBlock:
+      type: object
+      properties:
+        years: { type: integer }
+        commonEquityB: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        netIncomeCommonB: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        roePct: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        preferredB: { type: [number, "null"] }
+        goodwillB: { type: [number, "null"] }
+        intangiblesB: { type: [number, "null"] }
+        tangibleCommonB: { type: [number, "null"] }
+        payoutPct3y: { type: [number, "null"] }
+        dividendPayoutPct3y: { type: [number, "null"] }
+        dpsHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        bookGrowth5yPct: { type: [number, "null"] }
+        ffoB: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        ffoPerShare: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        affoPerShare: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        capImprovementsB: { type: [number, "null"] }
+        operatingCashFlowB: { type: [number, "null"] }
+        burnB: { type: [number, "null"] }
+        rdB: { type: [number, "null"] }
+        totalAssetsB: { type: [number, "null"] }
+        notes: { type: array, items: { type: string } }
+      required: [years, commonEquityB, netIncomeCommonB, roePct, preferredB, goodwillB, intangiblesB, tangibleCommonB, payoutPct3y, dividendPayoutPct3y, dpsHistory, bookGrowth5yPct, ffoB, ffoPerShare, affoPerShare, capImprovementsB, operatingCashFlowB, burnB, rdB, totalAssetsB, notes]
+    CompanyProfile:
+      type: object
+      description: Multi-year history and derived valuation inputs from annual SEC filings.
+      properties:
+        historyYears: { type: integer }
+        revenueHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        operatingMarginHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        quarterlyOperatingMarginHistory: { type: array, items: { $ref: "#/components/schemas/QuarterValue" } }
+        roicHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        operatingMarginPct: { type: [number, "null"] }
+        operatingMarginEstimated: { type: boolean, description: "True when margins are estimated because the filing has no standard operating-income line" }
+        debtUnverified: { type: boolean, description: "True when reported long-term debt appears materially incomplete versus non-current liabilities" }
+        operatingMarginVolatilityPts: { type: [number, "null"] }
+        grossMarginPct: { type: [number, "null"] }
+        rdIntensityPct: { type: [number, "null"] }
+        effectiveTaxPct: { type: [number, "null"] }
+        taxHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        salesToCapital: { type: [number, "null"] }
+        roicPct: { type: [number, "null"] }
+        roicAvgPct: { type: [number, "null"] }
+        revenueCagr5yPct: { type: [number, "null"] }
+        revenueCagr10yPct: { type: [number, "null"] }
+        eps3yrAvg: { type: [number, "null"] }
+        eps3yrAvgTenYearsAgo: { type: [number, "null"] }
+        profitableYearsOf10: { type: [integer, "null"] }
+        dividendYears: { type: [integer, "null"] }
+        bookValuePerShare: { type: [number, "null"] }
+        currentAssetsB: { type: [number, "null"] }
+        currentLiabilitiesB: { type: [number, "null"] }
+        totalLiabilitiesB: { type: [number, "null"] }
+        longTermDebtB: { type: [number, "null"] }
+        interestCoverage: { type: [number, "null"] }
+        operatingCashFlowB: { type: [number, "null"] }
+        capexB: { type: [number, "null"] }
+        freeCashFlowB: { type: [number, "null"] }
+        fcfPositiveYearsOf5: { type: [integer, "null"] }
+        revenueGrowth1yPct: { type: [number, "null"] }
+        sectorFlag: { type: [string, "null"], enum: [bank, reit, null] }
+        stockCompB: { type: [number, "null"] }
+        stockCompPctRevenue: { type: [number, "null"] }
+        freeCashFlowAfterStockCompB: { type: [number, "null"] }
+        dilutedSharesCagr3yPct: { type: [number, "null"] }
+        dilutedShareHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        operatingMarginAvg10yPct: { type: [number, "null"] }
+        amortizationPctRevenue: { type: [number, "null"] }
+        depreciationPctRevenue: { type: [number, "null"], description: "Depreciation of property and equipment, % of revenue, latest year" }
+        depreciableAssetsB: { type: [number, "null"], description: "Gross property and equipment in service (excluding land and construction in progress), $bn" }
+        adjustedOperatingMarginPct: { type: [number, "null"] }
+        acquisitionsHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        acquisitionsPctRevenue3y: { type: [number, "null"] }
+        salesToCapitalHistory: { type: array, items: { $ref: "#/components/schemas/YearValue" } }
+        salesToCapitalExAcquisitions: { type: [number, "null"] }
+        financials: { oneOf: [{ $ref: "#/components/schemas/FinancialsBlock" }, { type: "null" }], description: "Equity, property and cash figures for banks, insurers, REITs and pre-revenue companies" }
+        leaseLiabilityB: { type: [number, "null"] }
+        nonRecourseDebtB: { type: [number, "null"], description: "Non-recourse borrowings, $bn" }
+        minorityInterestB: { type: [number, "null"] }
+        equityInvestmentsB: { type: [number, "null"] }
+        mandatoryConvertibleSharesLowB: { type: [number, "null"], description: "Low contractual conversion-share estimate, billions" }
+        mandatoryConvertibleSharesHighB: { type: [number, "null"], description: "High contractual conversion-share estimate, billions" }
+        redeemableNciB: { type: [number, "null"], description: "Outside investors' redeemable stakes in subsidiaries (temporary equity), $bn" }
+        preferredB: { type: [number, "null"], description: "Preferred stock in temporary or permanent equity, $bn" }
+        derivativeLiabilitiesB: { type: [number, "null"], description: "Non-current derivative liabilities (often liability-classified warrants), $bn" }
+        pensionDeficitB: { type: [number, "null"], description: "R17: after-tax unfunded pension and retiree-health obligations (recognized liability less recognized plan assets) x (1 - 21%), $bn" }
+        backlogB: { type: [number, "null"], description: "Remaining performance obligations: contracted revenue not yet delivered, $bn" }
+        operatingHistory:
+          type: array
+          description: "R18: reported operating figures for the last fiscal years (oldest first), $bn"
+          items:
+            type: object
+            properties:
+              fy: { type: integer }
+              end: { type: string }
+              revenueB: { type: number }
+              ebitB: { type: [number, "null"] }
+              dnaB: { type: [number, "null"] }
+              capexB: { type: [number, "null"] }
+              nwcB: { type: [number, "null"], description: "Non-cash working capital at year end" }
+              sources:
+                type: array
+                items: { $ref: "#/components/schemas/PeriodSource" }
+            required: [fy, end, revenueB, ebitB, dnaB, capexB, nwcB]
+        nwcPctRevenue: { type: [number, "null"], description: "R18: non-cash working capital, % of revenue, latest year" }
+        qualityHistory:
+          type: array
+          description: "R20: figures for the earnings-quality checks, last five fiscal years (oldest first), $bn"
+          items:
+            type: object
+            properties:
+              fy: { type: integer }
+              end: { type: string }
+              revenueB: { type: number }
+              cogsB: { type: [number, "null"] }
+              receivablesB: { type: [number, "null"] }
+              inventoryB: { type: [number, "null"] }
+              payablesB: { type: [number, "null"] }
+              ocfB: { type: [number, "null"] }
+              netIncomeB: { type: [number, "null"] }
+              depreciationB: { type: [number, "null"] }
+              ppeInServiceB: { type: [number, "null"] }
+            required: [fy, end, revenueB, cogsB, receivablesB, inventoryB, payablesB, ocfB, netIncomeB, depreciationB, ppeInServiceB]
+        notes: { type: array, items: { type: string } }
+      required: [historyYears, revenueHistory, operatingMarginHistory, quarterlyOperatingMarginHistory, roicHistory, operatingMarginPct, operatingMarginEstimated, debtUnverified, operatingMarginVolatilityPts, grossMarginPct, rdIntensityPct, effectiveTaxPct, salesToCapital, roicPct, roicAvgPct, revenueCagr5yPct, revenueCagr10yPct, eps3yrAvg, eps3yrAvgTenYearsAgo, profitableYearsOf10, dividendYears, bookValuePerShare, currentAssetsB, currentLiabilitiesB, totalLiabilitiesB, longTermDebtB, interestCoverage, operatingCashFlowB, capexB, freeCashFlowB, fcfPositiveYearsOf5, revenueGrowth1yPct, sectorFlag, stockCompB, stockCompPctRevenue, freeCashFlowAfterStockCompB, dilutedSharesCagr3yPct, operatingMarginAvg10yPct, notes]
+    QuoteLookup:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        sic:
+          type: [string, "null"]
+        sicDescription:
+          type: [string, "null"]
+        price:
+          type: [number, "null"]
+        entryDate:
+          type: [string, "null"]
+          format: date
+          description: First trading date after the historical signal date
+        entryPrice:
+          type: [number, "null"]
+          description: Closing price on the first trading date after the historical signal date
+        revenueB:
+          type: [number, "null"]
+        sharesB:
+          type: [number, "null"]
+        cashB:
+          type: [number, "null"]
+        debtB:
+          type: [number, "null"]
+        priceSource:
+          anyOf:
+            - $ref: "#/components/schemas/QuotePriceSource"
+            - type: "null"
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteSourceRow"
+        cik:
+          type: [string, "null"]
+        profile:
+          anyOf:
+            - $ref: "#/components/schemas/CompanyProfile"
+            - type: "null"
+        warnings:
+          type: array
+          items:
+            type: string
+        retrievedAt:
+          type: string
+          format: date-time
+      required:
+        - symbol
+        - name
+        - price
+        - entryDate
+        - entryPrice
+        - revenueB
+        - sharesB
+        - cashB
+        - debtB
+        - priceSource
+        - sources
+        - cik
+        - warnings
+        - retrievedAt
+
