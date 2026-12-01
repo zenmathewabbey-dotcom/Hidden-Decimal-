@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {extractFundamentals} from '../src/lib/stock-valuation/sec';
+import {factsAsOf,parseAsOf,totalReturnSince} from '../src/lib/stock-valuation/history';
+import {historicalIdentityIssue} from '../src/lib/stock-valuation/historical-identity';
+const fixture=(symbol:string,date:string)=>factsAsOf(JSON.parse(readFileSync(`tests/fixtures/${symbol}-facts.json`,'utf8')),date);
+test('original Exxon filing: current shares and short-term bank notes are included',()=>{const f=extractFundamentals(fixture('XOM','2025-02-20'));assert.equal(f.shares?.value,4353e6);assert.equal(f.shares?.periodEnd,'2024-12-31');assert.equal(f.debt?.value,41710e6);});
+test('original JPM filing: combined debt includes current maturities exactly once',()=>{const f=extractFundamentals(fixture('JPM','2025-02-15'));assert.equal(f.debt?.value,454311e6);assert.equal(f.revenue?.value,177556e6);});
+test('original SVB filing: bank revenue includes net interest plus fee income',()=>{const f=extractFundamentals(fixture('SIVB','2023-02-25'));assert.equal(f.revenue?.value,6213e6);});
+test('original Realty Income filing: incomplete debt is withheld rather than a tiny commercial-paper-only balance',()=>{const f=extractFundamentals(fixture('O','2025-02-26'));assert.equal(f.debt,null);assert.match(f.warnings.join(' '),/partial debt total/);});
+test('historical close excludes same-day filing with unverified acceptance time',()=>{const cf:any={cik:1,entityName:'Example',facts:{'us-gaap':{Assets:{units:{USD:[{filed:'2024-02-01',val:1},{filed:'2024-02-02',val:2}]}}}}};assert.equal(factsAsOf(cf,'2024-02-02').facts['us-gaap'].Assets.units.USD.length,1);assert.equal(parseAsOf('2024-02-30'),null);});
+test('unverified legacy ticker mappings fail closed',()=>{assert.match(historicalIdentityIssue('BBBY','2022-01-01')!,/0000886158/);assert.match(historicalIdentityIssue('SIVB','2023-03-01')!,/0000719739/);assert.equal(historicalIdentityIssue('AAPL','2024-01-01'),null);});
+test('truncated price history cannot masquerade as a full holding-period return',async()=>{const real=globalThis.fetch;globalThis.fetch=(async()=>new Response(JSON.stringify({chart:{result:[{timestamp:[Date.parse('2023-01-03')/1000,Date.parse('2023-03-09')/1000],indicators:{quote:[{close:[100,30]}],adjclose:[{adjclose:[100,30]}]}}]}}))) as typeof fetch;try{await assert.rejects(totalReturnSince('FAILED','2023-01-03','2023-12-31'),/Incomplete return horizon/);}finally{globalThis.fetch=real;}});
+test('original Apple and Bed Bath filings: finance leases are included once with ordinary debt',()=>{assert.equal(extractFundamentals(fixture('AAPL','2024-11-02')).debt?.value,107525e6);assert.equal(extractFundamentals(fixture('BBBY','2022-04-22')).debt?.value,1217717e3);});
