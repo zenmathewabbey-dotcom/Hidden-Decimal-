@@ -1,0 +1,183 @@
+--- a/ACCEPTANCE_R15.txt
++++ b/ACCEPTANCE_R15.txt
+@@ -0,0 +1,64 @@
++Hidden Decimal R15 — acceptance validation, 2026-10-21
++
++Release: 2026.10.21-r15; model revision 13; scanner revision 31.
++Result: all executed acceptance gates passed.
++
++RESULTS
++Dashboard: 220 tests passed, 0 failed.
++API: 92 tests passed, 0 failed.
++Python research: 65 tests passed.
++Total: 377 automated tests. Separate browser workflow: 20 checks passed,
++no uncaught browser errors. Workspace typecheck and production dashboard/API
++build passed. A nonfatal existing tooltip sourcemap warning remains.
++
++The dashboard tests include 750 analytical reference cases, grouped into three
++tests: 250 DCF, 250 residual-income, 250 AFFO. They are NOT 750 companies.
++A separate Python Decimal implementation calculates closed-form references
++without importing the production valuation engines. Comparisons use relative
++1e-9 tolerance (absolute 1e-9 near zero). These cases vary inputs and forecast
++horizons under constant-economics assumptions; they do not validate every
++possible multistage forecast. Existing filing and linked-statement tests also
++passed as part of the suite.
++
++FIXED
++Blank required dashboard inputs were converted to zero before engine validation.
++Price, revenue, shares, cash, debt and growth now retain invalid/missing status.
++Invalid inputs withhold the investment call; browser checks directly confirm
++blank debt and growth withhold both headline value and call, and restoring
++valid inputs restores a value. Explicit zero specialist tax is preserved.
++The scanner revision invalidates older stored scan results for recomputation.
++
++BROWSER TEST CORRECTION
++The old replay used today's clock with historical data, causing stale-data
++rejections that masked successful-value behavior. R15 aligns the browser clock
++to 2025-03-03 and checks actual calculated values. The first revised run failed
++an inherited expectation that a REIT with missing corporate debt must have no
++call. AFFO is an equity cash flow; corporate debt is not subtracted again.
++That test now checks a finite REIT equity valuation and separately checks that
++a failed security lookup yields no call. This was an expectation correction,
++not evidence that every REIT requires no debt information for risk assessment.
++
++SCOPE AND LEAKAGE
++The browser uses recorded provider data and synthetic prices, a four-symbol
++universe (AAPL, JPM, O, BAD), and real application scan/quote/valuation code.
++It is not a live full-market scan or a test of current vendor availability.
++The Python suite includes the existing leakage and exposure controls. These
++software checks do not make historical outcomes unseen. Existing historical
++results remain development-exposed; the survivor-only historical universe is
++not a valid delisting-inclusive proof of stock-selection performance.
++No new unseen investment-performance evaluation was performed in R15.
++No claim of guaranteed returns, exhaustive all-stock support, or zero defects
++is made. Unsupported or unreconciled inputs must remain withheld.
++
++REPRODUCTION (from project root, dependencies installed)
++python3 validation-r15/generate-independent-cases.py
++pnpm -C artifacts/stock-valuation-dashboard test
++SEC_MAX_RETRIES=0 pnpm -C artifacts/api-server test
++(cd artifacts/api-server/alpha-research/package && python3 -m unittest discover -s tests -v)
++pnpm build:valuation
++node validation-r15/browser-workflow.cjs
++
++Browser reproduction requires Playwright, Chromium (override path with
++VALIDATION_CHROMIUM), and original filing HTML obtainable with the bundled
++validation-r11 fetch scripts. The browser runner uses localhost port 3000.
++Logs, generated references and browser results are in validation-r15/.
+--- a/START_HERE_R15.txt
++++ b/START_HERE_R15.txt
+@@ -0,0 +1,6 @@
++Hidden Decimal R15
++
++Read ACCEPTANCE_R15.txt for verified results, fixes, reproduction and limits.
++The production valuation target is the TypeScript dashboard. The separate
++Python research model is not evidence for dashboard stock-selection returns.
++Prior release reports are retained historical records.
+--- a/artifacts/stock-valuation-dashboard/src/App.tsx
++++ b/artifacts/stock-valuation-dashboard/src/App.tsx
+@@ -662,8 +662,8 @@
+   // Version 5.16: the Treasury yield curve on the valuation date, so each year's cash flow is discounted at its own rate.
+   const rfCurve = market && market.symbol === requestedSymbol ? market.riskFree?.curve ?? null : null;
+   const dcfBase = useMemo(() => ({
+-    price: num(form.price), revenueB: num(form.revenueB), sharesB: num(form.sharesB), cashB: num(form.cashB), debtB: num(form.debtB), otherClaimsB,
+-    years: activeStatementModel?.years.length ?? effectiveYears, growthPct: num(form.growthPct), exitMultiple: num(form.exitMultiple), rfCurve,
++    price: numOrNaN(form.price), revenueB: numOrNaN(form.revenueB), sharesB: numOrNaN(form.sharesB), cashB: numOrNaN(form.cashB), debtB: numOrNaN(form.debtB), otherClaimsB,
++    years: activeStatementModel?.years.length ?? effectiveYears, growthPct: numOrNaN(form.growthPct), exitMultiple: num(form.exitMultiple), rfCurve,
+     rfCurveKind: market?.riskFree?.curveKind, statementModel: activeStatementModel,
+     // Version 5.16: asset-heavy inputs from the filings, the hand-entered non-recourse debt and the exit-multiple sector.
+     depreciationPctRevenue: qData?.profile?.depreciationPctRevenue ?? null,
+@@ -728,8 +728,8 @@
+   const specialCtx = useMemo(() => ({
+     // Carry non-controlling claims and unconsolidated investments into dedicated models too,
+     // using the same sign convention as the operating-company DCF.
+-    fin: finBlock, sharesB: num(form.sharesB), cashB: num(form.cashB), debtB: num(form.debtB) + otherClaimsB, price: num(form.price),
+-    costEquityPct: dcfRun.costEquity * 100, waccPct: dcfRun.wacc * 100, stableGrowthPct: dcfRun.gs * 100, taxPct: num(dcfForm.taxPct) || 21,
++    fin: finBlock, sharesB: numOrNaN(form.sharesB), cashB: numOrNaN(form.cashB), debtB: numOrNaN(form.debtB) + otherClaimsB, price: numOrNaN(form.price),
++    costEquityPct: dcfRun.costEquity * 100, waccPct: dcfRun.wacc * 100, stableGrowthPct: dcfRun.gs * 100, taxPct: numOrNaN(dcfForm.taxPct),
+   }), [finBlock, form.sharesB, form.cashB, form.debtB, otherClaimsB, form.price, dcfRun.costEquity, dcfRun.wacc, dcfRun.gs, dcfForm.taxPct]);
+   const specialProposals = useMemo(() => (specialKind ? proposeSpecial(specialKind, specialCtx) : []), [specialKind, specialCtx]);
+   const specialValues = useMemo(() => {
+@@ -747,13 +747,13 @@
+   }, [specialKind, specialValues, specialCtx]);
+ 
+   const values = useMemo(() => {
+-    const price = num(form.price);
+-    const revenue = num(form.revenueB);
+-    const shares = num(form.sharesB);
+-    const cash = num(form.cashB);
+-    const debt = num(form.debtB) + otherClaimsB;
++    const price = numOrNaN(form.price);
++    const revenue = numOrNaN(form.revenueB);
++    const shares = numOrNaN(form.sharesB);
++    const cash = numOrNaN(form.cashB);
++    const debt = numOrNaN(form.debtB) + otherClaimsB;
+     const years = effectiveYears;
+-    const growth = safeRate(num(form.growthPct));
++    const growth = safeRate(numOrNaN(form.growthPct));
+     const exitMultiple = num(form.exitMultiple);
+     const requiredReturn = safeRate(effectiveRequiredReturnPct);
+     const dilution = safeRate(num(form.annualDilutionPct));
+@@ -1284,7 +1284,8 @@
+     && qData.profile.operatingMarginHistory.length < 3;
+   const ungatedCall = decisionCall(callV1, quality, values.price, !!currentCorporateFlag?.active, insufficientMarginHistory);
+   const needsFundingReview = !specialKind && dcfRun.fundingReview;
+-  const callV2 = needsFundingReview ? {...ungatedCall, action:'No call' as const, lean:'financing review required', why:'The operating forecast needs financing that is not supported by a reconciled, funded statement schedule.', tone:'mid' as const, changed:'Financing review required'} : ungatedCall;
++  const inputErrors = specialKind ? (specialResult?.ok ? [] : specialResult?.missing ?? ['Specialist model is unavailable.']) : dcfRun.validationErrors;
++  const callV2 = inputErrors.length ? {...ungatedCall, action:'No call' as const, lean:'inputs missing or invalid', why:inputErrors.join(' '), tone:'mid' as const, buyBelow:NaN, sellAbove:NaN, changed:'Model input validation failed'} : needsFundingReview ? {...ungatedCall, action:'No call' as const, lean:'financing review required', why:'The operating forecast needs financing that is not supported by a reconciled, funded statement schedule.', tone:'mid' as const, changed:'Financing review required'} : ungatedCall;
+   // ---- One formula per industry and one call ----
+   // Version 5.20: with no financial data the profit stage is unknown, so no formula is named (CBRS was headed
+   // "Mature company" with no revenue in the filings).
+--- a/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
+@@ -6,7 +6,7 @@
+ // quality-adjusted overall Buys. Valuation-only price gaps rank eligible Buys but never qualify a stock by themselves.
+ 
+ export type ScanBand = 'all' | 'large' | 'small';
+-export const SCANNER_MODEL_REVISION = 30; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
++export const SCANNER_MODEL_REVISION = 31; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
+ export type ScanCompany = { ticker: string; name: string; cik: string; exchange: string; floatB: number | null; floatAsOf: string };
+ export type ScanRow = {
+   valuationIssues?: ValuationIssue[];
+--- a/artifacts/stock-valuation-dashboard/src/components/value-card.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/value-card.tsx
+@@ -46,7 +46,7 @@
+ 
+       <div className="mt-4 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
+         {([['Price', money(price)], ['Model value', money(value)], ['Buy below', money(call.buyBelow)], ['Strong-case value', money(call.sellAbove)]] as const).map(([k, v]) => (
+-          <div key={k} className="rounded-lg border border-[hsl(var(--card-border))] px-2 py-3"><div className="text-[11px] text-[hsl(var(--muted-foreground))]">{k}</div><div className="mt-0.5 font-data text-lg font-semibold">{v}</div></div>
++          <div key={k} className="rounded-lg border border-[hsl(var(--card-border))] px-2 py-3"><div className="text-[11px] text-[hsl(var(--muted-foreground))]">{k}</div><div data-testid={k === 'Model value' ? 'headline-model-value' : undefined} className="mt-0.5 font-data text-lg font-semibold">{v}</div></div>
+         ))}
+       </div>
+ 
+--- a/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
+@@ -1,3 +1,3 @@
+ /** Bump whenever valuation or source-validation rules change. Included in reports. */
+-export const MODEL_VERSION = '2026.10.21-r14';
+-export const MODEL_REVISION = 12;
++export const MODEL_VERSION = '2026.10.21-r15';
++export const MODEL_REVISION = 13;
+--- a/artifacts/stock-valuation-dashboard/tests/independent-r15.test.ts
++++ b/artifacts/stock-valuation-dashboard/tests/independent-r15.test.ts
+@@ -0,0 +1,20 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {runDcf,dcfDefaults} from '../src/lib/valuation-engine';
++import {excessReturnValue,twoStageValue} from '../src/lib/special-models';
++const cases=JSON.parse(readFileSync('../../validation-r15/independent-cases.json','utf8'));
++const near=(a:number,b:number,label:string)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-9*Math.max(1,Math.abs(b)),`${label}: ${a} != ${b}`);
++test('250 DCF cases match independent high-precision growing-perpetuity equity bridges',()=>{
++ for(const [i,c] of cases.dcf.entries()){
++  const r=runDcf(c.base,{...dcfDefaults,...c.form});assert.deepEqual(r.validationErrors,[]);
++  for(const key of ['wacc','operatingValue','equityValue','perShare'] as const)near(r[key],c.reference[key],`DCF ${i} ${key}`);
++  for(const row of r.rows)near(row.fcff,row.nopat-row.reinvestment,`DCF ${i} annual FCFF`);
++ }
++});
++test('250 residual-income cases match independent price/book closed forms',()=>{
++ for(const [i,c] of cases.equity.entries())near(excessReturnValue(c.inputs).value,c.reference,`RI ${i}`);
++});
++test('250 AFFO cases match independent perpetuities across forecast horizons',()=>{
++ for(const [i,c] of cases.reit.entries())near(twoStageValue(c.inputs).value,c.reference,`AFFO ${i}`);
++});

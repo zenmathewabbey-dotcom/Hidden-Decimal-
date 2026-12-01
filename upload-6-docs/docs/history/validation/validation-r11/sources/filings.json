@@ -1,0 +1,93 @@
+[
+  {
+    "symbol": "NKE",
+    "cik": 320187,
+    "accession": "0000320187-24-000044",
+    "filed": "2024-07-25",
+    "period_end": "2024-05-31",
+    "cutoff": "2024-07-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+    "accepted_at": "2024-07-26T00:16:58.000Z",
+    "bytes": 2651213,
+    "sha256": "c923f08c23005781ebaece572c6c888b3d6fe6e6835f79a46d8ce578496a079a",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "SIVB",
+    "cik": 719739,
+    "accession": "0000719739-23-000021",
+    "filed": "2023-02-24",
+    "period_end": "2022-12-31",
+    "cutoff": "2023-02-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+    "accepted_at": "2023-02-24T21:43:08.000Z",
+    "bytes": 9797356,
+    "sha256": "c718d05a953ab3108abff4d643723e9b58ac2bba810603570f4087b0e60b6bf0",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "BBBY",
+    "cik": 886158,
+    "accession": "0000886158-22-000047",
+    "filed": "2022-04-21",
+    "period_end": "2022-02-26",
+    "cutoff": "2022-04-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+    "accepted_at": "2022-04-21T20:44:19.000Z",
+    "bytes": 2030688,
+    "sha256": "13149ff38619a30ab379f7c8bd4f64b33717fe2f362a41d02f89b660d74c7381",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "AAPL",
+    "cik": 320193,
+    "accession": "0000320193-24-000123",
+    "filed": "2024-11-01",
+    "period_end": "2024-09-28",
+    "cutoff": "2024-11-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+    "accepted_at": "2024-11-01T14:01:36.000Z",
+    "bytes": 1503895,
+    "sha256": "b2c1f78393520ed32b09eeb9bb38956092c150c2ed18fad878ccc023e25a16b4",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "XOM",
+    "cik": 34088,
+    "accession": "0000034088-25-000010",
+    "filed": "2025-02-19",
+    "period_end": "2024-12-31",
+    "cutoff": "2025-02-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+    "accepted_at": "2025-02-19T21:39:37.000Z",
+    "bytes": 5981015,
+    "sha256": "6c4e677047342c8d8b8449babe38d5a64db215ef07f677416d0daf0819a00e87",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "JPM",
+    "cik": 19617,
+    "accession": "0000019617-25-000270",
+    "filed": "2025-02-14",
+    "period_end": "2024-12-31",
+    "cutoff": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+    "accepted_at": "2025-02-15T02:17:07.000Z",
+    "bytes": 12849295,
+    "sha256": "b76c9bcc8894225d6ac4e2eeaff994b588266f20f9606368bc5e427628379de7",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "O",
+    "cik": 726728,
+    "accession": "0000726728-25-000055",
+    "filed": "2025-02-25",
+    "period_end": "2024-12-31",
+    "cutoff": "2025-02-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/o-20241231.htm",
+    "accepted_at": "2025-02-25T21:09:40.000Z",
+    "bytes": 4000777,
+    "sha256": "cf45b6251e649c2e782eeca2c3db60d5ff309eb8b66b24ca72f7b0a7e877cf6e",
+    "status": "retrieved"
+  }
+]

@@ -1,0 +1,179 @@
+{
+  "band": "all",
+  "modelRevision": 30,
+  "running": false,
+  "jobs": [
+    {
+      "ticker": "AAPL",
+      "name": "AAPL",
+      "cik": "0",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    },
+    {
+      "ticker": "JPM",
+      "name": "JPM",
+      "cik": "1",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    },
+    {
+      "ticker": "O",
+      "name": "O",
+      "cik": "2",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    },
+    {
+      "ticker": "BAD",
+      "name": "BAD",
+      "cik": "3",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    }
+  ],
+  "idx": 4,
+  "rows": [
+    {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "businessType": "Technology hardware",
+      "floatB": 100,
+      "price": 100,
+      "value": null,
+      "gap": null,
+      "buyBelow": null,
+      "call": "No value",
+      "overallCall": "No call",
+      "lean": null,
+      "confidence": "Low",
+      "industry": "mature",
+      "valuationIssues": [
+        {
+          "code": "DATA_QUALITY_BLOCK",
+          "message": "Valuation blocked by filing-data grade D. Financial snapshot timing: Revenue (TTM): period 2024-09-28, filed 2024-11-01. Future information or a core period older than 550 days cannot support a current valuation. Financial snapshot timing: Shares used in per-share value: period 2024-10-18, filed 2024-11-01. Future information or a core period older than 550 days cannot support a current valuation. Financial snapshot timing: Cash + short-term investments: period 2024-09-28, filed 2024-11-01. Future information or a core period older than 550 days cannot support a current valuation. Financial snapshot timing: Total debt: period 2024-09-28, filed 2024-11-01. Future information or a core period older than 550 days cannot support a current valuation. Quote timing: The quote is future-dated or over seven calendar days old; refresh it before issuing a price/value call."
+        }
+      ],
+      "valuationAssumptions": {
+        "growthPct": 5.3,
+        "marginNowPct": 31.5,
+        "marginTargetPct": 31.1,
+        "salesToCapital": 4.45,
+        "salesToCapitalTarget": 4.92,
+        "forecastYears": 5,
+        "waccPct": 9.166638882426136,
+        "stableGrowthPct": 2.5
+      },
+      "dataGrade": "D",
+      "error": null
+    },
+    {
+      "ticker": "JPM",
+      "name": "JPMORGAN CHASE & CO",
+      "businessType": "Bank / lender",
+      "floatB": 100,
+      "price": 100,
+      "value": null,
+      "gap": null,
+      "buyBelow": null,
+      "call": "No value",
+      "overallCall": "No call",
+      "lean": null,
+      "confidence": "Low",
+      "industry": "bank",
+      "valuationIssues": [
+        {
+          "code": "DATA_QUALITY_BLOCK",
+          "message": "Valuation blocked by filing-data grade D. Financial snapshot timing: Revenue (TTM): period 2024-12-31, filed 2025-02-14. Future information or a core period older than 550 days cannot support a current valuation. Financial snapshot timing: Shares used in per-share value: period 2025-01-31, filed 2025-02-14. Future information or a core period older than 550 days cannot support a current valuation. Financial snapshot timing: Cash + short-term investments: period 2024-12-31, filed 2025-02-14. Future information or a core period older than 550 days cannot support a current valuation. Quote timing: The quote is future-dated or over seven calendar days old; refresh it before issuing a price/value call."
+        }
+      ],
+      "dataGrade": "D",
+      "error": null
+    },
+    {
+      "ticker": "O",
+      "name": "REALTY INCOME CORPORATION",
+      "businessType": "Real estate investment trust",
+      "floatB": 100,
+      "price": 100,
+      "value": null,
+      "gap": null,
+      "buyBelow": null,
+      "call": "No value",
+      "overallCall": "No call",
+      "lean": null,
+      "confidence": "Low",
+      "industry": "reit",
+      "valuationIssues": [
+        {
+          "code": "DATA_QUALITY_BLOCK",
+          "message": "Valuation blocked by filing-data grade D. Financial snapshot timing: Revenue (TTM): period 2024-12-31, filed 2025-02-25. Future information or a core period older than 550 days cannot support a current valuation. Financial snapshot timing: Shares used in per-share value: period 2025-02-20, filed 2025-02-25. Future information or a core period older than 550 days cannot support a current valuation. Financial snapshot timing: Cash + short-term investments: period 2024-12-31, filed 2025-02-25. Future information or a core period older than 550 days cannot support a current valuation. Quote timing: The quote is future-dated or over seven calendar days old; refresh it before issuing a price/value call."
+        }
+      ],
+      "dataGrade": "D",
+      "error": null
+    },
+    {
+      "ticker": "BAD",
+      "name": "BAD",
+      "businessType": "Classification unavailable",
+      "floatB": 100,
+      "price": null,
+      "value": null,
+      "gap": null,
+      "buyBelow": null,
+      "call": "No value",
+      "overallCall": "No call",
+      "lean": null,
+      "confidence": "Low",
+      "industry": null,
+      "valuationIssues": [
+        {
+          "code": "INVALID_MODEL_INPUT",
+          "message": "Price, revenue and shares must be positive and finite."
+        },
+        {
+          "code": "INVALID_MODEL_INPUT",
+          "message": "A continuing-business perpetuity requires positive sustainable cash flow; use a finite-life or distress model otherwise."
+        },
+        {
+          "code": "DATA_NOT_READY",
+          "message": "Financial lookup has not produced a usable company snapshot."
+        },
+        {
+          "code": "DATA_QUALITY_BLOCK",
+          "message": "Valuation blocked by filing-data grade D. Financial data: Lookup failed: Price unavailable (Yahoo Finance: HTTP 404). Enter the price manually or add FMP_API_KEY as a fallback. BAD not found in SEC EDGAR (non-US listings, ETFs and funds aren't covered)."
+        },
+        {
+          "code": "UNSUPPORTED_MODEL",
+          "message": "No supported industry valuation model is assigned. Review the business classification."
+        },
+        {
+          "code": "INVALID_PRICE",
+          "message": "A positive, finite market price is unavailable. A valuation may exist, but a price/value comparison cannot be made."
+        }
+      ],
+      "valuationAssumptions": {
+        "growthPct": 28.999999999999996,
+        "marginNowPct": 40,
+        "marginTargetPct": 38,
+        "salesToCapital": 1.5,
+        "salesToCapitalTarget": 1.5,
+        "forecastYears": 5,
+        "waccPct": 9.47,
+        "stableGrowthPct": 3
+      },
+      "dataGrade": "D",
+      "error": "Lookup failed: Price unavailable (Yahoo Finance: HTTP 404). Enter the price manually or add FMP_API_KEY as a fallback. BAD not found in SEC EDGAR (non-US listings, ETFs and funds aren't covered)."
+    }
+  ],
+  "attempt": 0,
+  "streak": 1,
+  "note": null,
+  "startedAt": "2026-10-21T22:24:35.367Z",
+  "finishedAt": "2026-10-21T22:45:38.739Z"
+}

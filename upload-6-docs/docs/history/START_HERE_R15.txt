@@ -1,0 +1,6 @@
+Hidden Decimal R15
+
+Read ACCEPTANCE_R15.txt for verified results, fixes, reproduction and limits.
+The production valuation target is the TypeScript dashboard. The separate
+Python research model is not evidence for dashboard stock-selection returns.
+Prior release reports are retained historical records.

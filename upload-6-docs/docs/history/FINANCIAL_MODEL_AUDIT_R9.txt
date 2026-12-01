@@ -1,0 +1,213 @@
+HIDDEN DECIMAL — FINANCIAL MODEL AUDIT AND IMPLEMENTED CORRECTIONS
+October 21, 2026 | Revision 2026.10.21-r9
+
+ASSESSMENT
+The uploaded code has substantial useful infrastructure: one shared dashboard
+DCF, industry classification, specialist models, provenance checks, scenarios,
+sensitivity analysis, scanner persistence, and a separate point-in-time research
+package. It also contained material valuation errors that were explicitly
+preserved by old tests. Passing those tests did not make those economics correct.
+
+This revision corrects identifiable accounting and computation errors and adds
+controls. It is not a certification of investment accuracy, a comprehensive
+independent financial audit, or evidence of institutional investment capability.
+There is no defensible promise that one automatic model can reliably value every
+stock. A sound universal workflow can instead return a justified model result,
+a request for additional inputs, or a clearly explained unsupported outcome.
+The current scanner covers its NYSE/Nasdaq universe, not every global security.
+
+SCOPE
+Inspected the dashboard valuation engine, valuation routing and scanner,
+input-quality rules, SEC revenue assembly, relevant source handling, existing
+regression suites, and the research dataset's documented limitations. Changes
+are concentrated in the TypeScript valuation and data-quality paths. The Python
+research engine is not rewritten, and it is not proven numerically identical
+to the dashboard. This is a targeted financial-integrity review, not a line-by-
+line audit of every application file or a security audit.
+
+IMPLEMENTED CORRECTIONS
+
+1. CONSOLIDATED NON-RECOURSE DEBT — MATERIAL OVERVALUATION
+Before: runDcf included project assets' operating cash flows but subtracted only
+recourse debt. Sum-of-parts and the legacy universal function did the same.
+After: all consolidated debt is deducted when those assets are included. The
+recourse/non-recourse split remains informational. The cash-flow panel now shows
+the corrected bridge and explains inclusion of non-recourse debt.
+Reason: non-recourse lenders still have claims on the financed assets. Excluding
+those claims while retaining the asset cash flows creates equity value from a
+financing label. Default/recovery optionality requires a separate project-level
+model; it cannot be approximated by simply erasing the liability.
+Regression: changing only the recourse classification leaves value unchanged.
+Example: with 10 billion shares, omitting $20 billion of debt overstates the
+pre-dilution equity value by $2 per share, holding the operating value fixed.
+
+2. NON-DEBT CLAIMS SEPARATED FROM WACC
+Before: the app added minority interests, preferred and warrant claims, net of
+non-operating investments, to debtB. This changed debt/equity weights and applied
+the debt rate and tax shield to amounts that were not financing debt.
+After: otherClaimsB is a separate equity-bridge adjustment. Gross financing debt
+sets WACC weights. The DCF, no-growth view, sum-of-parts and displayed bridge use
+these non-debt claims once. Claims still require independent verification of
+amount, valuation basis and accounting scope.
+Regression: each dollar of a bridge claim reduces equity by one dollar without
+altering WACC or operating value; a non-operating asset has the opposite effect.
+
+3. LEGACY “UNIVERSAL” DCF CORRECTED
+Before: growth capex was ignored; reported D&A was itself depreciated using a
+useful-life formula; working capital was assumed to consume 5% of revenue every
+year; sector EBITDA-style multiples were applied to FCF and blended 50/50 with
+a perpetuity. Non-recourse debt was again excluded.
+After: flat explicit forecast uses EBIT after tax + D&A - total capex - explicit
+change in working capital. Losses do not get an immediate tax refund. Positive
+terminal growth requires terminal ROIC and reinvestment g/ROIC; zero growth uses
+the supplied sustainable cash flow. All consolidated debt is deducted. Unsupported
+specialist sectors are refused. Missing inputs are unavailable, not silent zeros.
+This compatibility API is intentionally limited. It is not a full three-statement
+forecast; the richer runDcf engine remains the dashboard path.
+
+4. CONTRACTION DOES NOT AUTOMATICALLY GENERATE CASH
+Before: negative revenue growth created negative reinvestment from delta revenue
+/ sales-to-capital, implicitly assuming capital could be disposed of for cash.
+After: explicit and terminal growth reinvestment do not become negative merely
+because revenue falls. No liquidation proceeds are assumed without a disposal
+schedule. This is a conservative assumption, not a claim that real businesses
+cannot release working capital or sell assets.
+
+5. MODEL INPUTS FAIL CLOSED
+Added explicit errors for invalid/nonfinite price, revenue, shares, cash, debt,
+other claims, horizon, tax rate, margins, growth, sales-to-capital, discount rates
+and terminal growth/ROIC consistency. The horizon is bounded before loops run.
+Per-share fair value becomes unavailable on invalid inputs. The dashboard's
+headline formula is blocked, and model errors are preserved in scan diagnostics.
+The exit-multiple terminal EBITDA now uses the actual final explicit margin,
+instead of a target margin the forecast may not yet have reached.
+Corporate overhead in sum-of-parts uses the same year-specific discount factors
+as the segment cash flows.
+
+6. INPUT QUALITY AND SCAN ELIGIBILITY
+Nonfinite numbers and invalid share/price values cannot receive a verified grade.
+Currency mismatch now blocks valuation: current models require USD financials
+and a USD quote. A non-USD quote or a reported financial-currency warning is not
+resolved merely by lowering confidence. Automatic FX conversion is not added.
+Dated core source facts cannot come from after the valuation date. Core periods
+older than 550 days and quotes older than seven calendar days block valuation.
+These are conservative operational thresholds, not universal accounting rules;
+missing date metadata is still a limitation. Tests inject a fixed valuation date.
+Debt is genuinely optional in the quality check for selected equity models.
+Scanner review lists independently exclude errors, nonfinite numbers and grade
+C/D records even if a stale or malformed row says Buy. Revision 26 invalidates
+previous saved scans so old economics are not reused as new results.
+
+7. SEC QUARTER ASSEMBLY AND MISSING-DATA HELPER
+Four quarters must cover approximately a year and be adjacent without overlaps
+or gaps before they can be summed as TTM revenue. Previously only an upper bound
+on combined duration was checked. An explicitly labelled annualized fallback
+may still exist when actual TTM evidence is unavailable; it is not claimed as TTM.
+The exported sanitizeSecData helper no longer fabricates missing values from
+historical averages or zero. It returns NaN with a warning. This helper currently
+has no production caller, so this is protection against future misuse, not a
+claim of changed live data ingestion.
+
+VERIFICATION
+- Baseline dashboard: 168 tests passed before edits.
+- Revised dashboard: 180 tests passed, zero failed.
+- Revised API: 76 tests passed, zero failed.
+- Full workspace TypeScript checking passed.
+- Production dashboard and API build passed; existing bundle-size warnings remain.
+- Existing Python research suite: 52 tests passed, zero failed; engine unchanged.
+- Total: 308 passing tests. Raw logs are included in validation-r9/.
+- Two older tests that asserted incorrect economics were replaced, not deleted
+  to hide regressions. The missing-data helper test was updated accordingly.
+- New tests independently exercise accounting identities, claim invariance,
+  invalid inputs, contractions, terminal EBITDA, model entry-point propagation,
+  currency and date blocking, scanner eligibility and quarter continuity.
+- No live end-to-end provider lookup, browser interaction, full market scan,
+  deployment, or independent reconciliation against company filings was run.
+- Tests establish the specified mathematical behaviors; they do not establish
+  forecast skill, statistical calibration, or future investment performance.
+
+MATERIAL REMAINING LIMITATIONS / BEFORE CAPITAL RELIES ON THIS
+
+A. FINANCING AND DISTRESS: the main DCF still contains a heuristic funding/dilution
+scenario that issues equity at a projected market price and uses an FCFF-based
+cash balance. It is not a complete cash-to-equity/debt-service model. It lacks a
+full debt maturity, interest, covenant, refinancing, issuance-cost and recovery
+schedule. The dilution overlay is not independently validated. Companies that
+need external financing require explicit analyst review before reliance.
+
+B. CASH, CLAIMS AND TAXES: not all reported cash is distributable excess cash.
+Restricted or operationally required cash, pensions, contingent liabilities,
+convertibles, options and minority stakes may require manual reconciliation.
+Book debt can differ materially from market debt. Loss carryforwards, interest
+limitations, geographic taxes and timing of actual tax-shield use are not fully
+modeled. Debt weights are not a complete changing capital-structure forecast.
+
+C. DISCOUNT CURVE: the existing main engine still uses Treasury par yields as
+proxies for spot yields. That is an approximation, not an exact term structure.
+A rigorous version needs a bootstrapped zero curve and a consistent risk-premium
+and capital-structure path. Default rates and sector exit multiples are starting
+assumptions, not independently calibrated live market estimates.
+
+D. SOURCE QUALITY: SEC tag mappings, heuristic history splicing/rebuilding,
+reported share counts, stock splits, ADR ratios and accounting scope need
+company-level reconciliation. Merely tracing a number to a filing is not an
+independent audit of its meaning. The grade names and historical explanatory
+copy should not be interpreted as certification. Unknown dates, currency warning
+coverage, precise timestamp cutoffs and incomplete filing facts remain risks.
+
+E. SECTOR MODELS: bank regulatory capital and credit losses, insurer reserves,
+REIT recurring capex and property-level leverage, commodity price/reserve curves,
+and biotech development costs and milestone probabilities require additional
+specialized information. Industry labels alone cannot establish fair value.
+Conglomerates and firms with finance subsidiaries need segment-level analysis.
+The utility equity model can be useful, but is not the only valid utility model.
+
+F. UNCERTAINTY: normal/truncated Monte Carlo draws and heuristic scenario ranges
+are sensitivities, not empirically calibrated probabilities. Growth, margins,
+reinvestment and financing costs are correlated in real stress periods. The
+expected-return layer assumes convergence toward model value over its stated
+horizon; it is not an observed or guaranteed return forecast.
+
+G. PERFORMANCE EVIDENCE: the supplied manifest describes 40 manually chosen
+current survivors, no delisted stocks, and no exact historical S&P membership.
+It cannot support a claim of broad-market alpha or institutional capability.
+The Python test suite may validate synthetic delisting behavior without the
+actual supplied dataset containing delisted companies. Those are different facts.
+The Python research and dashboard models require a separate parity assessment
+before research performance is used to justify dashboard recommendations.
+
+PRIORITIZED NEXT VALIDATION PROGRAM
+1. Reconcile frozen snapshots to audited filings for a representative sector
+   set, including negative-equity, pre-revenue, ADR and distressed cases. Preserve
+   filing accession, availability time, reporting currency, class and unit basis.
+2. Add explicit debt-service/dilution and tax schedules, excess-cash separation,
+   and specialist inputs; block automatic actionable calls when these are material
+   and unresolved. Independently review each sector's model contract.
+3. Establish a canonical cash-flow/claim engine or enforce cross-engine parity
+   with golden company fixtures and a versioned assumption record.
+4. Obtain a survivorship-complete point-in-time dataset, historical constituents,
+   delisting returns, corporate actions and total-return benchmarks. Freeze a
+   holdout before tuning; measure forecast error and calibration by sector.
+5. Evaluate walk-forward results with turnover, spreads, fees, liquidity, sector
+   exposures and regime sensitivity. Run prospective paper portfolios before
+   claiming stock-selection skill. Do not optimize to a small survivor cohort.
+
+REFERENCE BASIS
+NYU Stern, Aswath Damodaran — Valuation framework: match cash-flow scope to the
+appropriate discount rate; growth requires reinvestment.
+https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/val.html
+https://pages.stern.nyu.edu/~adamodar/New_Home_Page/background/valintro.htm
+
+NYU Stern — Getting to equity value per share: cash, cross-holdings and minority
+claims require a bridge consistent with the operating assets being valued.
+https://pages.stern.nyu.edu/adamodar/New_Home_Page/littlebook/valuepershare.htm
+
+NYU Stern — Financial-service company characteristics: debt and reinvestment
+behave differently for financial firms; equity models require different inputs.
+https://pages.stern.nyu.edu/~adamodar/New_Home_Page/littlebook/financialsvccompanies.htm
+
+SEC — Official EDGAR data API entry point.
+https://data.sec.gov/
+
+External references support valuation principles, not an endorsement or
+independent validation of this implementation.

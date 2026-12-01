@@ -1,0 +1,88 @@
+{
+  "kind": "OFFLINE_PROVIDER_REPLAY_WITH_SYNTHETIC_PRICES",
+  "checks": [
+    "Historical reused ticker is rejected by HTTP route",
+    "HTTP quote extracts Apple revenue from recorded original-period facts",
+    "HTTP quote includes Apple finance leases",
+    "Scan can be stopped after a completed result",
+    "Interrupted scan resumes after page reload",
+    "All four scan jobs reach a persisted result",
+    "Resume produces no duplicate ticker rows",
+    "Missing security remains an explicit failed lookup",
+    "Incomplete REIT debt/data does not become a confident scanner call",
+    "No uncaught browser errors during scan and resume",
+    "Statement workbench is available after completed stock lookup"
+  ],
+  "pageErrors": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=AAPL",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=JPM",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=JPM",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=O",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=BAD",
+      "status": 502
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/quote?symbol=AAPL",
+      "status": 200
+    }
+  ],
+  "status": "passed"
+}

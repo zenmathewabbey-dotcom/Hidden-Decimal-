@@ -1,0 +1,108 @@
+EQUITY VALUATION LAB, VERSION 5.4 (16 Oct 2026)
+
+UPDATED AFTER THE 5.4 UPLOAD: VERSION 5.7
+- Business quality no longer cancels a Sell when price is more than 1.5x the bull-case value. Quality helps assess
+  a possible value trap on the Buy side; it cannot override an extreme valuation gap. The Sell threshold and
+  hold-out dates were not changed. This correction was preregistered before the hold-out run.
+- Resource firms now use a finite-life reserve cash-flow model with no perpetual terminal value and mandatory
+  documented inputs. Utilities always use the equity model; they no longer fall back to a generic DCF when ROE data
+  are sparse. Refiners and metal manufacturers are excluded from the reserve model.
+- Backtest saved rows use storage key v9; scanner revision 14. Re-run both.
+- v5.5, v5.6 and v5.7 incremental patches are included; project/ remains the complete source.
+
+FOLLOW-UP: VERSION 5.7
+- Dedicated sector models now include the same non-controlling claims and unconsolidated investment adjustment as the main DCF.
+- The reserve model has its own heading. Utility and resource model-fit confidence reflects missing regulatory or asset-level data.
+- Backtest rows use storage key v9; scanner revision 14. Re-run both.
+- v5.7 incremental patch is included; project/ remains the complete source.
+
+project/ is the full updated source.
+- v5-fixes.patch: every change since the "goog-fixes" bundle you uploaded (v5 to 5.4).
+- v5.4-incremental.patch: only the 5.4 change, if you already applied 5.3.
+If your Replit copy has later edits, apply a patch (git apply <file>) instead of
+replacing files.
+
+NEW IN 5.4: NO SELL FOR STRONG BUSINESSES (recorded in PREREGISTRATION.md before any results)
+- A company that passes every quality check (at least three, none failing, not
+  deteriorating) is never a Sell. Where the rule would say Sell, it is now
+  "Hold - expensive, passes every quality check". One failing check, no quality record,
+  or a deteriorating business keeps the Sell.
+- Why: the backtest sold MSFT and NEE before they beat the S&P 500, and on 16 Oct 2026
+  the model valued KO, XOM, JNJ and MSFT at 0.4x to 0.6x their prices.
+- Saved backtest rows: storage key v6; scanner revision 11. Re-run both.
+
+ADDED IN 5.3: DATA CHECKS (recorded in PREREGISTRATION.md before any results)
+- Debt vs interest: if a company reports interest expense but no debt, or interest of
+  more than 25% a year on the debt found, debt is marked unverified and the data grade
+  is capped at C (no Buy or Sell). This is aimed at companies like Ford and GE whose
+  finance arms' borrowings may be tagged under other names. Debt repaid during the year
+  and stale interest figures don't trigger it. Lenders, insurers, equity-valued
+  utilities and REITs are exempt.
+- Fiscal years ending in the first days of January (52/53-week years, which some
+  companies such as Johnson & Johnson use) were mapped to the next calendar year, so one
+  year could be dropped and growth and margins read from the wrong years. Fixed.
+- A 1 January opening balance no longer replaces the 31 December balance sheet.
+
+ADDED IN 5.2: FORECAST FIXES (recorded in PREREGISTRATION.md before any results)
+- Growth persistence: starting revenue growth is held 1 year (2 with a wide moat, 0 with
+  none), then fades. It was held for half the forecast, or all but the last year with a
+  wide moat. Growth-company revenue forecasts missed by 26% vs 10% for "no change".
+- Cyclicals: oil and gas, mining and refining now count as cyclical. Cyclical companies
+  start from a trend fitted through at least 6 straight years of revenue, not last
+  year's rate or a crash. Only used if revenue fell at least once in that record, never
+  for pre-profit companies, and a falling trend is not extended from a crash year.
+  Cyclical revenue forecasts missed by 22% vs 14% for "no change".
+- One-off years: a single write-down year no longer makes a steady company look
+  cyclical (Microsoft, Procter & Gamble and Verizon were labelled cyclical).
+- Price-implied growth is now described as a starting rate that fades, which is what
+  the solver computes.
+
+ADDED IN 5.1: TEST-AND-FIX LOOP
+- Backtest tab: new "Development dates, 2015 to 2019" option (now the default). These
+  dates are all before the 2020-10-11 hold-out, so fixing the model never touches the
+  test. A warning shows if a run includes hold-out dates.
+- "Download results (JSON)" button: saves every backtest row with its inputs,
+  forecasts, quality checks and reason codes. Upload that file to Claude each round.
+- scripts/diagnose-backtest.mjs: reads that file and lists lookup errors, blocked
+  valuations by reason, values far from the price, values that jump between dates,
+  and revenue and margin forecast misses against "no change". It does not show
+  returns, on purpose: the model is fixed on inputs and forecasts, not tuned on returns.
+  Run: node scripts/diagnose-backtest.mjs evl-backtest-YYYY-MM-DD.json
+
+VERSION 5 DECISION RULE (recorded in PREREGISTRATION.md before any results)
+- Buy: price at or below 80% of base value (margin of safety 20%, was 33%), data grade
+  A or B, and the quality check passes. Low confidence is shown on the Buy; it no
+  longer turns the Buy into a Hold.
+- Sell: price more than 1.5x the bull-case value, or above the bull case while results
+  are deteriorating. Otherwise a price above the bull case is "Hold - expensive".
+- No call: value over 3x or under 1/3 of the price ("check data"), data grade D, or
+  any required cash-flow input missing.
+
+BAD-INPUT FIXES (version 5)
+- Operating income: companies that show no operating-income line (e.g. Exxon Mobil,
+  Johnson & Johnson, Disney) previously had no margin history. It is now estimated as
+  pre-tax income + interest expense - interest income - equity-affiliate income. Not
+  applied to banks or insurers. Reported and estimated years are never mixed.
+- A loaded company with no margin in its filings no longer inherits the 40% / 38% demo
+  margins; the margin is left blank, reported as a missing input, and no call is made.
+- Blank required inputs (beta, tax rate, margins, sales-to-capital, rates) are missing
+  values, not 0. A blank beta used to cut the discount rate to the risk-free rate.
+- The 3x data gate also applies to the industry-formula control call and is on by
+  default in the backtest statistics.
+
+RESET
+- Saved backtest rows and scans from earlier rules are not mixed with new ones
+  (backtest storage key v6, scanner revision 11). Re-run the backtest and the scan.
+
+TESTS
+- Dashboard: 67 pass (23 new). API: 26 pass (10 new). Run offline with
+  node scripts/run-tests.mjs in each artifact folder.
+- Not done here (no network): full Vite production build, full TypeScript check with
+  installed packages, live SEC/Yahoo lookups, a fresh backtest. Run
+  pnpm install --frozen-lockfile && pnpm run build in Replit before relying on it.
+
+LIMITS
+- The new thresholds are not validated. Judge them only on start dates from
+  2020-10-11 onward, as PREREGISTRATION.md says.
+- Why KO was "No call" in every year could not be traced without live filings; the
+  reason codes in the backtest export will show it.

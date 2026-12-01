@@ -1,0 +1,535 @@
+--- a/START_HERE_R11.txt
++++ b/START_HERE_R11.txt
+@@ -0,0 +1,55 @@
++HIDDEN DECIMAL — VALIDATION AND CORRECTIONS R11
++Model: 2026.10.21-r11 | Scanner revision: 28
++
++Read VALIDATION_REPORT_R11.txt first. This update contains actual validation
++results and corrections, not a claim of institutional certification or 9/10
++investment reliability. It has not been deployed.
++
++Completed:
++- Seven original annual filings independently parsed and reconciled against
++  production extraction: 38 of 39 checked figures match; unresolved Realty Income
++  debt is withheld. This is a limited case audit, not a market-wide accuracy rate.
++- Three filing-based statement scenarios checked against a separate Python
++  ledger; two values agree and the loss-making case correctly withholds value.
++- Actual Chromium browser plus HTTP/API scan workflow: stop, reload, resume,
++  deduplication, retries, missing security and return to the statement editor.
++  Recorded SEC facts and synthetic prices; no investment performance inferred.
++- Existing 40-survivor research dataset replayed for 2020–2025, without tuning.
++  Results are conditional development evidence; not a survivorship-free test.
++
++Run the app using the existing installation instructions. For live SEC requests,
++set SEC_USER_AGENT to a real app/contact identity. Missing configuration was
++observed to withhold fundamentals in the live smoke test. Do not deploy the
++replay-provider preload into production; it is test-only and blocks networking.
++
++REPRODUCE SOFTWARE TESTS
++  pnpm install --frozen-lockfile
++  pnpm --filter @workspace/api-server test
++  pnpm --filter @workspace/stock-valuation-dashboard test
++  pnpm run build:valuation
++  cd artifacts/api-server/alpha-research/package
++  python3 -m unittest discover -s tests -v
++
++REPRODUCE FILING RECONCILIATION (from project root)
++  node validation-r11/run-extraction.mjs
++  python3 validation-r11/reconcile.py
++The independently extracted source facts and original-document hashes/URLs are
++included. Original full HTML reports are not bundled. To regenerate the independent
++inline extraction, first run validation-r11/fetch-filings.py, then
++validation-r11/parse-filings.py. Review the retrieval log for failures.
++
++REPRODUCE BROWSER TEST
++Requires Playwright and a working Chromium installation, supplied separately.
++Set VALIDATION_CHROMIUM to the browser executable. Download original filing HTML
++with fetch-filings.py first, then run:
++  node validation-r11/browser-workflow.cjs
++Recorded filing inputs and test-only synthetic prices are used. The browser
++accelerates the retry timers; production retry delays remain 60 and 120 seconds.
++The test overrides the universe with four jobs; this is not a full-market load test.
++
++REPRODUCE RESEARCH REPLAY
++  PYTHONPATH=artifacts/api-server/alpha-research/package python3 -m alpha_research backtest --data artifacts/api-server/alpha-research/data --config artifacts/api-server/alpha-research/configs/config-63.json --start 2020-01-01 --end 2025-12-31 --out validation-r11/new-replay
++Use a new output directory. Python research predictions are separate from the
++R10/R11 dashboard DCF and linked-statement model. Do not transfer performance
++claims between them. The data-readiness report explicitly rejects this sample
++as evidence of unbiased investment performance.
+--- a/VALIDATION_REPORT_R11.txt
++++ b/VALIDATION_REPORT_R11.txt
+@@ -0,0 +1,173 @@
++HIDDEN DECIMAL — VALIDATION ROUND R11
++October 21, 2026
++
++VERDICT
++This round identified and corrected material extraction and historical-validation
++weaknesses. It provides stronger evidence of accounting and workflow reliability.
++It does not establish 9/10 investment readiness, full-market accuracy, or alpha.
++The requested survivorship-complete historical investment test remains blocked
++by missing verified security histories and universe membership data.
++
++1. ORIGINAL-FILING RECONCILIATION
++Purposive cases: AAPL, NKE, JPM, Realty Income (O), XOM, legacy BBBY and SIVB.
++Survivors use annual filings for fiscal 2024. SVB uses fiscal 2022; legacy BBBY
++uses fiscal 2021 ending February 26, 2022, filed April 21, 2022. These failed
++companies were selected as stress cases after their failures, not as an ex-ante
++investment sample. The cohort is not statistically representative of all stocks.
++
++The production TypeScript extractor read SEC companyfacts filtered to the
++valuation date. A separate Python HTML parser read numeric inline XBRL from the
++original accession documents, including units, scales, signs, reporting periods
++and dimensional-context exclusions. Balance-sheet identities, annual revenue,
++cash/investments, debt, the declared share basis and selected CFO-minus-capex
++figures were compared. Original accession URLs, hashes and extracted numeric
++facts are supplied. This is independent implementation checking by the same
++review process, not an external accountant's assurance opinion.
++
++Result: 38 of 39 checks matched after corrections. Debt for Realty Income remains
++unresolved by the generic extractor because its line of credit/commercial paper
++uses an issuer extension. The original filing identifies material notes/secured
++borrowings in addition to that line. The old $0.0673bn partial extraction is now
++withheld; it is not treated as a complete debt figure. The indicative original-
++filing sum is $23.945767bn including separately disclosed finance leases, subject
++to reconciliation of the issuer's specific debt presentation.
++
++Selected before/after corrections (billions unless shares noted):
++- AAPL debt: 106.629 -> 107.525, including 0.896 of separate finance leases.
++- XOM debt: 41.647 -> 41.710, adding short-term bank notes. Combined debt/lease
++  totals are not charged finance leases a second time.
++- XOM share fallback: 4.419bn from a 2013 weighted-average period -> 4.353bn
++  period-end 2024 common shares. Old denominator fallback is rejected.
++- JPM debt: 52.893 -> 454.311, including the long-term debt concept that already
++  includes current maturities. Deposits/repo are excluded from this debt metric;
++  banks remain on equity valuation, not an ordinary enterprise debt subtraction.
++- SVB annual revenue: 1.503 -> 6.213, net interest income plus noninterest income
++  instead of only customer-contract revenue. The profile history is corrected too.
++- Legacy BBBY debt: 1.179776 -> 1.217717, including separate finance leases.
++- O debt: partial total -> unavailable with explicit reconciliation warning.
++
++The share checks establish agreement with the declared share basis, not proof
++that annual weighted-average diluted shares are a current capitalization count.
++The HTTP quote route attempts a newer cover-page count. Cash checks establish
++reported amounts, not that all investments/restricted balances are distributable.
++CFO-minus-capex comparison permits existing three-decimal-billion rounding.
++These are additional limits of the 38 matched figures.
++
++2. INDEPENDENT VALUATION CALCULATIONS
++Three explicit scenarios use reported opening balances for Apple, Nike and
++legacy Bed Bath & Beyond. The separate Python ledger computes working capital,
++interest, taxes, NOL usage, dividends, debt sweeps, cash balances and discounted
++shareholder proceeds. Production TypeScript results agree within 1e-8 in the
++comparison units, or correctly reject the same unfunded/negative-terminal case.
++Nike and Apple produce finite conditional values; BBBY does not.
++
++These are deliberately specified numerical validation scenarios, not forecasts
++that existed in the historical period and not investment recommendations. Fixed
++3% operating growth, 25% taxes and specified discount/terminal assumptions are
++validation inputs. They must not be interpreted as the app predicting failure or
++success before it happened. Manual NOL and financing commitments still need
++company-specific verification.
++
++3. POINT-IN-TIME AND DELISTING SAFETY CORRECTIONS
++- Date-only SEC facts filed on the valuation day are excluded from historical
++  close valuations. Their acceptance time may have been after the close. The
++  conservative prior-filing-day rule prevents this source of look-ahead bias.
++- The historical date parser rejects impossible dates such as February 30.
++- Historical return calculations reject a last quote more than seven calendar
++  days short of the requested endpoint. A stale last traded price cannot stand
++  in for a completed investment horizon. The seven-day tolerance accommodates
++  weekends/holidays; shorter suspensions still need a proper trading calendar.
++- Known legacy BBBY/BBBYQ and SIVB/SIVBQ identity hazards are blocked by the
++  quote route pending verified security-level histories. This is a limited
++  hazard list, not a complete historical ticker/security master.
++- Separate finance leases are added to ordinary debt totals unless already
++  included in an explicit combined debt-and-lease total.
++- The Python data audit now reports performance-readiness blockers, separately
++  from structural validity. Boolean source attestations alone are not an audit.
++
++Legacy Bed Bath & Beyond's September 29, 2023 8-K documents cancellation of its
++common equity without consideration. That event is stored with the old CIK and
++source. It is not applied to a later business using the brand or ticker.
++For SVB, bank closure, exchange suspension and parent-common final recovery are
++distinct. No zero-recovery value was invented.
++
++Attempts to retrieve complete legacy price histories through the existing public
++price provider failed (SVBQ 404; BBBYQ timeout). Those observations are retained.
++They do not prove no data source exists; they mean the needed verified histories
++were not obtained in this review. Synthetic bankruptcy tests validate mechanics
++but cannot replace observed delisting-inclusive investment data.
++
++4. REAL BROWSER AND HTTP WORKFLOW
++Chromium executed the built application against real API routes with a provider
++replay preload. SEC facts and original filing HTML were recorded inputs; prices
++were explicitly synthetic. Four jobs: AAPL, JPM, O and a missing-security fixture.
++Eleven assertions passed, including quote extraction, finance-lease debt,
++historical identity refusal, scan start/stop/reload/resume, exactly one row per
++ticker, retries and explicit failure, no uncaught browser error, and opening the
++statement workbench after a stock lookup. Retry clocks were accelerated in the
++test; production delays were not shortened.
++
++This checks application orchestration and extraction with controlled data. It
++is not a live full-market scan, load test, or an assessment of provider uptime.
++A separate live smoke test reached a public price but lacked SEC_USER_AGENT;
++the app withheld financial data and a valuation. The source package requires
++that deployment configuration; no contact credentials were fabricated.
++
++5. HISTORICAL INVESTMENT REPLAY: CONDITIONAL DEVELOPMENT RESULTS
++Engine: existing Python alpha_research v1.3, not the dashboard DCF or linked
++statement engine. Existing 63-session configuration and trading costs were
++preserved. Period: January 2020–December 2025. Universe: 40 retrospectively
++selected surviving companies. Rebalanced monthly with past-label availability
++checks and model selection. This is not a newly untouched holdout: the engine
++and dataset already formed part of development work.
++
++Net model CAGR:                       16.30%
++SPY total-return-proxy CAGR:           14.81%
++Difference in annualized growth:       +1.49 percentage points
++Model maximum drawdown:               -32.34%
++Benchmark maximum drawdown:           -33.72%
++Information ratio:                     0.316
++Market beta:                           1.043
++Descriptive 95% block-bootstrap
++interval for annualized difference:    -2.24 to +5.12 percentage points
++
++The interval includes underperformance. It is not corrected for researcher
++selection and cannot establish a persistent investment advantage. The benchmark
++is dividend-adjusted SPY, not the official S&P 500 total-return index.
++
++Coverage: 2,880 security-months; 1,299 received Buy/Hold/Sell, 1,581 insufficient
++evidence (54.9%). Missing snapshots: 865; mismatched cash/debt dates: 480;
++unresolved debt-component coverage: 220; missing prior-year bank equity: 16.
++No terminal events are present in the observed dataset. Point-in-time structure
++and passing tests do not repair survivorship bias or source mapping problems.
++Full signals, models, trades and NAV series are included in survivor-development/.
++The raw run records the code hash at execution; the later readiness-only metadata
++addition does not change those archived returns or retrospectively relabel them.
++
++6. SOFTWARE EVIDENCE
++208 dashboard tests, 86 API tests, 55 Python tests: 349 passed.
++11 additional real-browser workflow assertions passed.
++Full workspace TypeScript checks and production dashboard/API builds passed.
++New tests include original-filing regressions, incomplete debt refusal, same-day
++publication exclusion, impossible dates, stale return endpoints, legacy ticker
++hazards, independent financial-statement cases and evidence-readiness gates.
++An older test expecting 5.0bn debt with a separately disclosed 0.2bn finance lease
++was corrected to 5.2bn; overlapping notes remain excluded. This changes an
++incorrect expectation rather than hiding a regression.
++Existing bundle-size and tooltip sourcemap warnings remain.
++
++7. REQUIREMENTS TO COMPLETE THE UNBIASED INVESTMENT TEST
++Needed inputs are historical membership/listing intervals, stable security IDs
++with ticker changes, original filing acceptance timestamps, total-return paths
++through delisting (including recovery, liquidation/merger proceeds and later
++shareholder distributions), and audited corporate-action treatment. Supply a
++vendor export or authorized data connection covering these fields. A final
++holdout must be untouched by model selection, include multiple market regimes,
++and report coverage, costs, uncertainty and comparison with simple baselines.
++Do not simply append two famous failures to the 40 winners and call that an
++unbiased universe. Do not raise the model to 9/10 based on test counts alone.
++
++Sources and exact comparison results: validation-r11/sources/filings.json,
++independent-inline.json, terminal-events.json and filing-reconciliation.json.
++No system deployment or trading was performed. R11 supersedes earlier audit
++statements where these findings differ. Rescan after installing revision 28.
+--- a/artifacts/api-server/alpha-research/package/alpha_research/data.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/data.py
+@@ -6,6 +6,7 @@
+ import numpy as np
+ import pandas as pd
+ from .valuation import SECTORS
++from .readiness import readiness
+ 
+ FILES=("manifest.json","prices.csv","universe.csv","snapshots.jsonl","splits.csv")
+ 
+@@ -161,4 +162,5 @@
+             "source_attestation":self.manifest["source"],"independently_verified":False,
+             "securities":len(self.series)-1,"snapshots":len(self.snapshots),"sessions":len(self.sessions),
+             "terminal_events":int(self.prices.terminal.sum()),"sha256":self.hashes,
++            "performance_readiness":readiness(self.manifest,int(self.prices.terminal.sum())),
+             "warning":"Structural validation cannot establish historical source authenticity, completeness, or unbiased universe construction."}
+--- a/artifacts/api-server/alpha-research/package/alpha_research/engine.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/engine.py
+@@ -84,7 +84,7 @@
+         "unavailable_reasons":sig[sig.status=="INSUFFICIENT_EVIDENCE"].reason.value_counts().to_dict() if len(sig) else {}}
+     return {"version":"1.3.0","evidence_status":"SYNTHETIC_SOFTWARE_TEST_ONLY" if data.manifest["data_type"]=="synthetic" else "OBSERVED_DATA_UNVERIFIED_RESEARCH",
+         "objective":"Outperform S&P 500 total return after explicit costs; no guarantee of outperformance",
+-        "code_sha256":source_hash(),"data_audit":data.audit(),"config":config.dictionary(),
++        "code_sha256":source_hash(),"data_audit":data.audit(),"performance_readiness":data.audit()["performance_readiness"],"config":config.dictionary(),
+         "start":str(first.date()),"end":str(calendar[-1].date()),"metrics":metrics,"coverage":coverage,
+         "curve":curve,"signals":all_signals,"models":models,
+         "trades":{s:a.trades for s,a in accounts.items()},
+--- a/artifacts/api-server/alpha-research/package/alpha_research/readiness.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/readiness.py
+@@ -0,0 +1,16 @@
++"""Performance evidence eligibility is distinct from executable data shape."""
++def readiness(manifest, terminal_events):
++    required={
++        'historical_universe_verified':'Historical investable universe and membership dates are unverified',
++        'survivorship_complete':'Survivorship-complete sampling is unverified',
++        'security_identity_verified':'Stable security identities and ticker changes are unverified',
++        'terminal_outcomes_verified':'Delisting recoveries and final distributions are unverified',
++        'publication_timestamps_verified':'Original per-field publication timestamps are unverified',
++        'corporate_actions_verified':'Splits, dividends, mergers and spinoff returns are unverified',
++    }
++    evidence=manifest.get('verification',{})
++    blockers=[message for key,message in required.items() if evidence.get(key) is not True]
++    if manifest.get('data_type')!='observed':blockers.insert(0,'Synthetic data cannot establish investment performance')
++    if not terminal_events:blockers.append('Dataset has no terminal events; failed/delisted outcomes have not been exercised')
++    if not evidence.get('audit_reference'):blockers.append('No source-verification audit reference supplied')
++    return {'eligible_for_performance_claims':not blockers,'blockers':blockers,'scope':'Manifest attestations are required inputs, not independent proof; reviewer must verify supporting evidence.'}
+--- a/artifacts/api-server/alpha-research/package/tests/test_validation_r11.py
++++ b/artifacts/api-server/alpha-research/package/tests/test_validation_r11.py
+@@ -0,0 +1,13 @@
++import unittest
++from alpha_research.readiness import readiness
++class EvidenceReadinessTests(unittest.TestCase):
++    def test_survivor_sample_is_not_performance_ready(self):
++        r=readiness({'data_type':'observed'},0)
++        self.assertFalse(r['eligible_for_performance_claims'])
++        self.assertTrue(any('terminal' in b for b in r['blockers']))
++    def test_synthetic_delistings_do_not_establish_empirical_coverage(self):
++        self.assertFalse(readiness({'data_type':'synthetic'},2)['eligible_for_performance_claims'])
++    def test_boolean_attestations_require_audit_reference(self):
++        keys=['historical_universe_verified','survivorship_complete','security_identity_verified','terminal_outcomes_verified','publication_timestamps_verified','corporate_actions_verified']
++        m={'data_type':'observed','verification':dict.fromkeys(keys,True)}
++        self.assertFalse(readiness(m,2)['eligible_for_performance_claims'])
+--- a/artifacts/api-server/src/lib/stock-valuation/historical-identity.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/historical-identity.ts
+@@ -0,0 +1,10 @@
++/** Known ticker-identity hazards. This is a blocking list, not a complete historical security master. */
++export function historicalIdentityIssue(symbol: string, asOf: string | null): string | null {
++  if (!asOf) return null;
++  const s = symbol.toUpperCase();
++  if ((s === 'BBBY' || s === 'BBBYQ') && asOf <= '2023-09-29')
++    return 'Legacy Bed Bath & Beyond requires CIK 0000886158 and its original security price history. Current ticker mappings cannot establish that identity. Historical valuation withheld.';
++  if (s === 'SIVB' || s === 'SIVBQ')
++    return 'Legacy SVB Financial requires CIK 0000719739 and verified pre-suspension/OTC price history. Historical valuation withheld pending security-level data.';
++  return null;
++}
+--- a/artifacts/api-server/src/lib/stock-valuation/history.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/history.ts
+@@ -9,11 +9,11 @@
+ export function parseAsOf(v: unknown): string | null {
+   if (typeof v !== "string" || !ISO_DATE.test(v)) return null;
+   const t = Date.parse(v + "T00:00:00Z");
+-  if (!Number.isFinite(t) || t >= Date.now() - 86400000 || t < Date.parse("2010-01-01T00:00:00Z")) return null;
++  if (!Number.isFinite(t) || new Date(t).toISOString().slice(0,10)!==v || t >= Date.now() - 86400000 || t < Date.parse("2010-01-01T00:00:00Z")) return null;
+   return v;
+ }
+ 
+-/** Company facts as they stood on a date: every fact filed after it is removed, including later restatements. Pure. */
++/** Company facts as they stood on a date: same-day and later filings are removed because date-only facts do not establish pre-close availability, including later restatements. Pure. */
+ export function factsAsOf(cf: CompanyFacts, asOf: string): CompanyFacts {
+   const facts: CompanyFacts["facts"] = {};
+   for (const [tax, concepts] of Object.entries(cf.facts ?? {})) {
+@@ -22,7 +22,7 @@
+       if (!concept?.units) continue;
+       const units: Record<string, { filed: string }[]> = {};
+       for (const [u, arr] of Object.entries(concept.units)) {
+-        const kept = arr.filter((f) => f.filed <= asOf);
++        const kept = arr.filter((f) => f.filed < asOf);
+         if (kept.length) units[u] = kept;
+       }
+       if (Object.keys(units).length) outTax[tag] = { ...concept, units };
+@@ -109,6 +109,7 @@
+   const start = b.filter((x) => x.date <= date).at(-1);
+   const end = b.filter((x) => x.date <= stop).at(-1);
+   if (!start || !end) throw new Error(`No price history for ${symbol} since ${date}.`);
++  if(Date.parse(stop)-Date.parse(end.date)>7*86400000) throw new Error(`Incomplete return horizon for ${symbol}: last quote ${end.date}, requested ${stop}. Verify delisting, suspension and final shareholder proceeds; no stale-price return is reported.`);
+   // Month-end total-return levels over the period, for risk measures (market sensitivity and volatility).
+   const inPeriod = b.filter((x) => x.date >= start.date && x.date <= end.date);
+   const monthEnd = new Map<string, number>();
+--- a/artifacts/api-server/src/lib/stock-valuation/profile.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/profile.ts
+@@ -412,7 +412,7 @@
+ export function extractProfile(cf: CompanyFacts, sharesOutstanding: number | null): CompanyProfile {
+   const notes: string[] = [];
+   const revenueSplice = splicedAnnual(REVENUE.map((tag) => annualDuration(cf, [tag])));
+-  const revenue = revenueSplice.values;
++  let revenue = revenueSplice.values;
+   for (const s of revenueSplice.spliced) notes.push(`Revenue for ${s.years[0]}${s.years.length > 1 ? `–${s.years.at(-1)}` : ''} came from a different filing tag; it was rescaled by ${s.factor.toFixed(3)}× to match the current definition, so growth is measured on one basis.`);
+   const opIncReported = annualDuration(cf, ["OperatingIncomeLoss"]);
+   const gross = annualDuration(cf, ["GrossProfit"]);
+@@ -434,6 +434,11 @@
+   const assetsNow = latestValue(assetsForFlag);
+   const financial = (!!assetsNow && ((latestValue(depositsForFlag) ?? 0) > 0.3 * assetsNow || (latestValue(loansForFlag) ?? 0) > 0.4 * assetsNow))
+     || annualDuration(cf, ["PremiumsEarnedNet"]).size > 0;
++  if (depositsForFlag.size && !annualDuration(cf,["RevenuesNetOfInterestExpense"]).size) {
++    const ni=annualDuration(cf,["InterestIncomeExpenseNet"]), fees=annualDuration(cf,["NoninterestIncome"]);
++    const bankRevenue=new Map([...ni].filter(([year,v])=>fees.has(year) && fees.get(year)!.end===v.end).map(([year,v])=>[year,{end:v.end,value:v.value+fees.get(year)!.value}]));
++    if(bankRevenue.size) { revenue=bankRevenue;notes.push("Bank revenue uses net interest income plus noninterest income, not customer-contract revenue alone."); }
++  }
+   const { opInc: opIncFirst, estimatedYears: estimatedOiYears } = operatingIncomeWithFallback({
+     reported: opIncReported,
+     pretaxAfterEquityIncome: annualDuration(cf, ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"]),
+--- a/artifacts/api-server/src/lib/stock-valuation/sec.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/sec.ts
+@@ -565,6 +565,14 @@
+       if (r && (!revenue || r.periodEnd > revenue.periodEnd)) revenue = r;
+     }
+     if (revenue) break;
++  }
++  // Banks' customer-contract revenue excludes much of net interest income.
++  if (latest(cf, "us-gaap", "Deposits")) {
++    const ni=series(cf,"us-gaap","InterestIncomeExpenseNet"), fees=series(cf,"us-gaap","NoninterestIncome");
++    const a=ni?ttmFromFacts(ni.facts,"us-gaap:InterestIncomeExpenseNet",ni.unit,false):null;
++    const b=fees?ttmFromFacts(fees.facts,"us-gaap:NoninterestIncome",fees.unit,false):null;
++    if(a && b && a.unit===b.unit && a.periodEnd===b.periodEnd && a.periodStart===b.periodStart && (!revenue || a.periodEnd>=revenue.periodEnd) && revenue?.tag!=="us-gaap:RevenuesNetOfInterestExpense")
++      revenue={...a,value:a.value+b.value,tag:"InterestIncomeExpenseNet + NoninterestIncome",filed:a.filed>b.filed?a.filed:b.filed,method:"Bank net interest income plus noninterest income; matching periods"};
+   }
+   const latestIncomeEnd = ["OperatingIncomeLoss", "NetIncomeLoss"]
+     .flatMap((tag) => cf.facts?.["us-gaap"]?.[tag]?.units?.USD ?? [])
+@@ -634,7 +642,10 @@
+     // Prefer the combined debt-and-capital-lease concept when reported. Some issuers
+     // also tag a narrower LongTermDebtNoncurrent fact; using that first can omit most
+     // of the borrowings (as happened for Verizon).
+-    if (g("LongTermDebtAndCapitalLeaseObligations") != null) {
++    if (g("LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities") != null) {
++      total=g("LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities")!;
++      tag="LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities";
++    } else if (g("LongTermDebtAndCapitalLeaseObligations") != null) {
+       const current = g("LongTermDebtAndCapitalLeaseObligationsCurrent") ?? g("LongTermDebtCurrent") ?? g("DebtCurrent") ?? 0;
+       total = g("LongTermDebtAndCapitalLeaseObligations")! + current;
+       tag = `LongTermDebtAndCapitalLeaseObligations + current debt (${current ? "included" : "not reported"})`;
+@@ -673,12 +684,20 @@
+       total = (g("NoncurrentBorrowings", "ifrs-full") || 0) + (g("CurrentBorrowings", "ifrs-full") || 0);
+       tag = "ifrs-full:NoncurrentBorrowings + CurrentBorrowings";
+     }
+-    const st = currentIncludesShortTerm ? undefined : g("ShortTermBorrowings") ?? g("CommercialPaper");
++    const st = currentIncludesShortTerm ? undefined : g("ShortTermBorrowings") ?? ((g("CommercialPaper") != null || g("ShortTermBankLoansAndNotesPayable") != null) ? (g("CommercialPaper") ?? 0) + (g("ShortTermBankLoansAndNotesPayable") ?? 0) : undefined);
+     if (st != null) { total = (total || 0) + st; tag += (tag ? " + " : "") + "ShortTermBorrowings/CommercialPaper"; }
++    // Separate finance-lease obligations are borrowings unless already inside the selected total.
++    if(total != null && !/CapitalLease|FinanceLease/.test(tag)) {
++      const fl=g("FinanceLeaseLiability") ?? ((g("FinanceLeaseLiabilityCurrent")??0)+(g("FinanceLeaseLiabilityNoncurrent")??0));
++      if(fl>0){total+=fl;tag+=" + FinanceLeaseLiability";}
++    }
+     // Operating lease rent remains in operating expenses and operating income, so do not also capitalize
+     // operating lease liabilities into debt. Finance leases remain included with borrowings above.
+     const lease = g("OperatingLeaseLiability") ?? ((g("OperatingLeaseLiabilityNoncurrent") != null || g("OperatingLeaseLiabilityCurrent") != null) ? (g("OperatingLeaseLiabilityNoncurrent") || 0) + (g("OperatingLeaseLiabilityCurrent") || 0) : undefined);
+     if (lease != null && lease > 0) tag += " (operating leases excluded; rent remains in operating expenses)";
++    if ((g("NotesPayable") != null || g("SecuredDebt") != null) && (total == null || !tag || tag.startsWith("ShortTermBorrowings"))) {
++      return {total:undefined,tag:"incomplete: notes/secured debt require original-filing reconciliation"};
++    }
+     return { total, tag };
+   };
+   let debt: Sourced | null = null;
+@@ -687,6 +706,8 @@
+     const { total, tag } = debtAt(bsDate);
+     if (total != null) {
+       debt = src(f0, tag, "USD", { value: total });
++    } else if(tag.startsWith("incomplete:")) {
++      warnings.push(`${DEBT_UNVERIFIED}: ${tag}. No partial debt total is supplied.`);
+     } else {
+       // Fall back to the latest LongTermDebt from any date (some filers tag it only annually).
+       const l = latest(cf, "us-gaap", "LongTermDebt");
+@@ -711,6 +732,13 @@
+     const pick = ds.filter(f => f.end === lastEnd).sort((a, b) => days(a.start!, a.end) - days(b.start!, b.end))[0];
+     if (pick) shares = src(pick, "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding", "shares",
+       { method: "Weighted-average diluted, latest reported period" });
++  }
++  const common=latest(cf,"us-gaap","CommonStockSharesOutstanding");
++  if(common && bsDate && Math.abs(days(common.fact.end,bsDate))<=120 && (!shares || common.fact.end>shares.periodEnd)) {
++    shares=src(common.fact,"us-gaap:CommonStockSharesOutstanding","shares",{method:"Period-end common shares; potential dilution not separately included"});
++  }
++  if(shares && bsDate && days(shares.periodEnd,bsDate)>120) {
++    warnings.push(`Share count ends ${shares.periodEnd}, too old for the ${bsDate} balance sheet. A current share count is required.`);shares=null;
+   }
+   const dei = cf.facts?.dei?.EntityCommonStockSharesOutstanding?.units?.shares;
+   let coverPageShares: number | null = null;
+--- a/artifacts/api-server/src/routes/quote.ts
++++ b/artifacts/api-server/src/routes/quote.ts
+@@ -1,3 +1,4 @@
++import { historicalIdentityIssue } from "../lib/stock-valuation/historical-identity";
+ import { Router, type IRouter } from "express";
+ import {
+   GetQuoteQueryParams,
+@@ -49,6 +50,8 @@
+     res.status(400).json({ error: "The as-of date must be a past date (YYYY-MM-DD) after 2010." });
+     return;
+   }
++  const identityIssue=historicalIdentityIssue(symbol,asOf);
++  if(identityIssue){res.status(422).json({error:identityIssue});return;}
+   const historicalPrice = async (): Promise<PriceQuote> => {
+     const bar = await priceOn(symbol, asOf!);
+     return { price: bar.close, currency: "USD", asOf: bar.date, source: "Yahoo Finance (historical close)", sourceUrl: `https://finance.yahoo.com/quote/${encodeURIComponent(symbol)}/history` };
+@@ -81,7 +84,7 @@
+       const coverShares = shareAccession
+         ? await fetchCoverPageSharesForAccession(company.cik, shareAccession).catch(() => null)
+         : null;
+-      if (coverShares && (!asOf || coverShares.filed <= asOf)) {
++      if (coverShares && (!asOf || coverShares.filed < asOf)) {
+         const weightedAverage = base.shares;
+         base.shares = {
+           ...coverShares,
+@@ -212,7 +215,7 @@
+     ].filter((row): row is NonNullable<typeof row> => row !== null),
+     cik: fundamentals?.cik ?? company?.cik ?? null,
+     profile: fundamentals?.profile ?? null,
+-    warnings: asOf ? [`Historical valuation as of ${asOf}: only filings filed by that date and that day's closing price are used.`, ...warnings] : warnings,
++    warnings: asOf ? [`Historical valuation as of ${asOf}: only filings filed before that date (same-day acceptance timing unverified) and that day's closing price are used.`, ...warnings] : warnings,
+     retrievedAt: new Date(),
+   });
+ 
+--- a/artifacts/api-server/tests/v5-20.test.ts
++++ b/artifacts/api-server/tests/v5-20.test.ts
+@@ -70,7 +70,7 @@
+     LongTermNotesPayable: usd(q(BS, 3e9)), // a footnote component of the same borrowings
+     FinanceLeaseLiabilityNoncurrent: usd(q(BS, 0.2e9)),
+   }));
+-  assert.equal(f.debt!.value, 5e9);
++  assert.equal(f.debt!.value, 5.2e9, "Separate finance leases are included; notes are not counted twice");
+ });
+ 
+ test('long-term investments count with cash, less stakes valued separately (IonQ shape)', () => {
+--- a/artifacts/api-server/tests/validation-r11.test.ts
++++ b/artifacts/api-server/tests/validation-r11.test.ts
+@@ -0,0 +1,15 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {extractFundamentals} from '../src/lib/stock-valuation/sec';
++import {factsAsOf,parseAsOf,totalReturnSince} from '../src/lib/stock-valuation/history';
++import {historicalIdentityIssue} from '../src/lib/stock-valuation/historical-identity';
++const fixture=(symbol:string,date:string)=>factsAsOf(JSON.parse(readFileSync(`../../validation-r11/sources/${symbol}-facts.json`,'utf8')),date);
++test('original Exxon filing: current shares and short-term bank notes are included',()=>{const f=extractFundamentals(fixture('XOM','2025-02-20'));assert.equal(f.shares?.value,4353e6);assert.equal(f.shares?.periodEnd,'2024-12-31');assert.equal(f.debt?.value,41710e6);});
++test('original JPM filing: combined debt includes current maturities exactly once',()=>{const f=extractFundamentals(fixture('JPM','2025-02-15'));assert.equal(f.debt?.value,454311e6);assert.equal(f.revenue?.value,177556e6);});
++test('original SVB filing: bank revenue includes net interest plus fee income',()=>{const f=extractFundamentals(fixture('SIVB','2023-02-25'));assert.equal(f.revenue?.value,6213e6);});
++test('original Realty Income filing: incomplete debt is withheld rather than a tiny commercial-paper-only balance',()=>{const f=extractFundamentals(fixture('O','2025-02-26'));assert.equal(f.debt,null);assert.match(f.warnings.join(' '),/partial debt total/);});
++test('historical close excludes same-day filing with unverified acceptance time',()=>{const cf:any={cik:1,entityName:'Example',facts:{'us-gaap':{Assets:{units:{USD:[{filed:'2024-02-01',val:1},{filed:'2024-02-02',val:2}]}}}}};assert.equal(factsAsOf(cf,'2024-02-02').facts['us-gaap'].Assets.units.USD.length,1);assert.equal(parseAsOf('2024-02-30'),null);});
++test('unverified legacy ticker mappings fail closed',()=>{assert.match(historicalIdentityIssue('BBBY','2022-01-01')!,/0000886158/);assert.match(historicalIdentityIssue('SIVB','2023-03-01')!,/0000719739/);assert.equal(historicalIdentityIssue('AAPL','2024-01-01'),null);});
++test('truncated price history cannot masquerade as a full holding-period return',async()=>{const real=globalThis.fetch;globalThis.fetch=(async()=>new Response(JSON.stringify({chart:{result:[{timestamp:[Date.parse('2023-01-03')/1000,Date.parse('2023-03-09')/1000],indicators:{quote:[{close:[100,30]}],adjclose:[{adjclose:[100,30]}]}}]}}))) as typeof fetch;try{await assert.rejects(totalReturnSince('FAILED','2023-01-03','2023-12-31'),/Incomplete return horizon/);}finally{globalThis.fetch=real;}});
++test('original Apple and Bed Bath filings: finance leases are included once with ordinary debt',()=>{assert.equal(extractFundamentals(fixture('AAPL','2024-11-02')).debt?.value,107525e6);assert.equal(extractFundamentals(fixture('BBBY','2022-04-22')).debt?.value,1217717e3);});
+--- a/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
+@@ -6,7 +6,7 @@
+ // quality-adjusted overall Buys. Valuation-only price gaps rank eligible Buys but never qualify a stock by themselves.
+ 
+ export type ScanBand = 'all' | 'large' | 'small';
+-export const SCANNER_MODEL_REVISION = 27; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
++export const SCANNER_MODEL_REVISION = 28; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
+ export type ScanCompany = { ticker: string; name: string; cik: string; exchange: string; floatB: number | null; floatAsOf: string };
+ export type ScanRow = {
+   valuationIssues?: ValuationIssue[];
+--- a/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
+@@ -1,3 +1,3 @@
+ /** Bump whenever valuation or source-validation rules change. Included in reports. */
+-export const MODEL_VERSION = '2026.10.21-r10';
++export const MODEL_VERSION = '2026.10.21-r11';
+ export const MODEL_REVISION = 10;
+--- a/artifacts/stock-valuation-dashboard/tests/filing-scenarios-r11.test.ts
++++ b/artifacts/stock-valuation-dashboard/tests/filing-scenarios-r11.test.ts
+@@ -0,0 +1,12 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {runStatements} from '../src/lib/advanced/statements';
++const cases=JSON.parse(readFileSync('../../validation-r11/independent-statement-cases.json','utf8'));
++for(const c of cases)test(`${c.model.symbol}: filing-based statement scenario matches independent Python ledger`,()=>{
++ const r=runStatements(c.model);assert.equal(r.ok,c.reference.ok,r.errors.join('; '));
++ if(r.ok)assert.ok(Math.abs(r.perShare-c.reference.perShare)<1e-8);
++ else assert.ok(Number.isNaN(r.perShare));
++ assert.equal(r.rows.length,c.reference.rows.length);
++ r.rows.forEach((row,i)=>{for(const key of ['cash','debt','revenue','fundingGap'] as const)assert.ok(Math.abs(row[key]-c.reference.rows[i][key])<1e-8,`${i} ${key}`);});
++});

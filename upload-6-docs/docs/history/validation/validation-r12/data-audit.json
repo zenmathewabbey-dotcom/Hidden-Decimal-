@@ -1,0 +1,33 @@
+{
+  "structural_checks": "passed",
+  "data_type": "observed",
+  "source_attestation": "SEC companyfacts and submissions downloaded directly; Yahoo chart daily close/adjclose. Unverified research adaptation.",
+  "independently_verified": false,
+  "securities": 40,
+  "snapshots": 4894,
+  "sessions": 4276,
+  "terminal_events": 0,
+  "sha256": {
+    "manifest.json": "2654756c47d3929ae107bfc0d798e93baed97ea574f05042f7bca37a27f5ed9b",
+    "prices.csv": "0759acb23c66c932edc5b1d78e4819c229ec79f644b89d701de1b7450710c36c",
+    "universe.csv": "dc2f9300e16d90ef98f139dcbb855c2505de711835bcaf69f78f8097a70d184d",
+    "snapshots.jsonl": "89434fa333379c140921463e8d66426a6249f9ea6796c2bb6b76094a03a4e254",
+    "splits.csv": "b6d78e6c1fee0695782c00dcc26bd87b0ff06f14f66b18d717a81baec5f81a72"
+  },
+  "performance_readiness": {
+    "eligible_for_performance_claims": false,
+    "blockers": [
+      "Historical investable universe and membership dates are unverified",
+      "Survivorship-complete sampling is unverified",
+      "Stable security identities and ticker changes are unverified",
+      "Delisting recoveries and final distributions are unverified",
+      "Original per-field publication timestamps are unverified",
+      "Splits, dividends, mergers and spinoff returns are unverified",
+      "Dataset is development-exposed and cannot serve as an untouched final test",
+      "Dataset has no terminal events; failed/delisted outcomes have not been exercised",
+      "No source-verification audit reference supplied"
+    ],
+    "scope": "Manifest attestations are required inputs, not independent proof; reviewer must verify supporting evidence."
+  },
+  "warning": "Structural validation cannot establish historical source authenticity, completeness, or unbiased universe construction."
+}

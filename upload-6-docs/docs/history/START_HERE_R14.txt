@@ -1,0 +1,23 @@
+Hidden Decimal R14 — fundamental correctness pass
+2026-10-21
+
+Read MODEL_STANDARD_R14.txt for the scope, calculations, changes and limitations.
+Use the TypeScript dashboard workflow as the production valuation target.
+The separate Python return experiment is not evidence for dashboard valuation.
+
+New version: 2026.10.21-r14, scanner revision 30.
+Old scan values require recomputation after the rule changes. Existing reports
+remain preserved as historical development evidence, not unseen test data.
+
+Validation commands from the project root:
+  pnpm -C artifacts/api-server test
+  pnpm -C artifacts/stock-valuation-dashboard test
+  pnpm build:valuation
+
+Recorded-provider browser verification:
+  node validation-r14/browser-workflow.cjs
+Requires Playwright/Chromium and the original filing HTML downloaded using the
+bundled validation-r11 fetch scripts. The browser test uses synthetic prices.
+
+Legacy compatibility code is in explicit compatibility directories and is not
+imported by production application modules. Existing compatibility tests remain.

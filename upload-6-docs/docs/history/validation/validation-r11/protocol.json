@@ -1,0 +1,16 @@
+{
+  "version": "r11-validation-1",
+  "purpose": "Audit existing model without tuning to investment outcomes",
+  "filing_cohort": ["AAPL", "NKE", "JPM", "O", "XOM", "BBBY legacy CIK886158", "SIVB CIK719739"],
+  "selection": "Purposive business-model and failure-case coverage, not a representative market return sample",
+  "filing_windows": "2024 annuals for survivors; latest available annuals before March 1 2023 for failure cases",
+  "independent_checks": ["reported accounting identity", "revenue", "cash/investments", "debt", "share basis", "cash flow", "finite terminal-value analytical reference"],
+  "research_engine": "Python alpha_research v1.3; separate from dashboard DCF R10",
+  "research_data": "Existing fixed survivor cohort; data eligibility audited before interpreting outcomes",
+  "research_window": ["2020-01-01", "2025-12-31"],
+  "config": "Existing configs/config-63.json unchanged",
+  "no_retuning": true,
+  "evidence_gate": "No 9/10 or alpha claim without historical universe, stable security identities, original availability and delisting-inclusive return histories",
+  "delisting_rule": "Trading suspension or delisting is not necessarily zero recovery; require issuer-specific final outcome and shareholder distributions",
+  "workflow": "Real local app with recorded provider fixtures; live endpoints tested separately and failures retained"
+}

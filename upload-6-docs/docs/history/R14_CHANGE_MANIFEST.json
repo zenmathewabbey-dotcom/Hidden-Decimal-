@@ -1,0 +1,117 @@
+{
+  "baseline": "delivered R13 source",
+  "baseline_sha256": "ffd17d4a60b86d0a4deb39cde230febc99f35f1845fc18101142663d9486578b",
+  "release": "R14 fundamental integrity; scanner revision 30",
+  "changes": [
+    {
+      "path": "MODEL_STANDARD_R14.txt",
+      "status": "added",
+      "sha256": "0c5c67be78861e22f086307e38f3af03d90d110381ed91531748b24bdcec7b3d"
+    },
+    {
+      "path": "START_HERE_R14.txt",
+      "status": "added",
+      "sha256": "20a68717af929866708deece9ba399c9e2221f82f8139a8f92c1e5672b25d4d2"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/stock-valuation/compatibility/sanitize.ts",
+      "status": "added",
+      "sha256": "32f7e1e354d149750a0027e7f837e9d21f386a50fd06cfc09313749399aa6fa4"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/stock-valuation/sec.ts",
+      "status": "modified",
+      "sha256": "c4cb6ef2ae1af317be0cac21df4179748132d6d3bdb8458fab54cd1948eff6b4"
+    },
+    {
+      "path": "artifacts/api-server/tests/sec-sanitize.test.ts",
+      "status": "modified",
+      "sha256": "7e1a9e6d2888ae21b040b35a93681f2e9190d78ed4ab72e69658f27dbdc44de6"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx",
+      "status": "modified",
+      "sha256": "2d792eb972188736029a1c246578a66f496e5f386a0e5d59f6893b641128377b"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/statements.ts",
+      "status": "modified",
+      "sha256": "403d59c6109979cf498c3abb6c7de2765904b91ea20e40b2939ecdad00db1e8a"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/compatibility/monte-carlo.ts",
+      "status": "added",
+      "sha256": "b271c35ebf045d531ca6a81ed36a05d7f30f3d2e56b95529a446621fba4d3990"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/compatibility/universal-valuation.ts",
+      "status": "added",
+      "sha256": "de36936358068bc1cfe2539d33776044dd19c11364281449a4ae522ae35416be"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/model-version.ts",
+      "status": "modified",
+      "sha256": "40b01f94d3399ac8bb07f6c5217816c7b66f152067fd9761dd2c6f56b41ccfb9"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/special-models.ts",
+      "status": "modified",
+      "sha256": "5c91f97b96eaabadf952db214ad8eb307ff9ac3f7d1d307f28a041bcaf85b9da"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/valuation-engine.ts",
+      "status": "modified",
+      "sha256": "cc1f0f8ff889a0bc2b16970eb4a5bd01224cb6d1f659b361e778737e2cc0120b"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/tests/fundamental-r14.test.ts",
+      "status": "added",
+      "sha256": "d24bb93ca875efa806aa608b6cffc586f685cbaf8534917548576d310de16155"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/tests/v5-16.test.ts",
+      "status": "modified",
+      "sha256": "f3d55ea5d6528ee263a321aa3a2846b6e889a71d361222fac80f00e7a9042095"
+    },
+    {
+      "path": "validation-r14/api-tests.log",
+      "status": "added",
+      "sha256": "fc7eaa5d477a8a9b2308e0463b7faccfac07613c6118f569e4aad11cb34a2b5d"
+    },
+    {
+      "path": "validation-r14/browser-scan-state.json",
+      "status": "added",
+      "sha256": "f1d8586ab8fcea7b8d722561518169a7d41462dc3a3933e1006b35a9ffb8cf1d"
+    },
+    {
+      "path": "validation-r14/browser-verification.log",
+      "status": "added",
+      "sha256": "3188a3d3ad0123a906155805cd4296e8a6ebed4e576a211296077dcc812a48f9"
+    },
+    {
+      "path": "validation-r14/browser-workflow.cjs",
+      "status": "added",
+      "sha256": "79721b00eff66b3e84d73d171a1057f932768457be6e44053a204c60e5a7e8f7"
+    },
+    {
+      "path": "validation-r14/browser-workflow.json",
+      "status": "added",
+      "sha256": "50b1a283baed8639cc3631642f9f568683fcc74414422c33a3177bbf67159842"
+    },
+    {
+      "path": "validation-r14/build.log",
+      "status": "added",
+      "sha256": "44c4ff4284ce76ebead6e73a9b5c4e0a47b323447aa8fbc90e48f79b28df2d5a"
+    },
+    {
+      "path": "validation-r14/dashboard-tests.log",
+      "status": "added",
+      "sha256": "9709852ecb3d0cd75425c1bfd695d553dc02fa88ab7383f178a1c0dbb9a404a3"
+    },
+    {
+      "path": "validation-r14/replayed-AAPL-quote.json",
+      "status": "added",
+      "sha256": "03447c9f47970516b7d727f087aa59fd6987c3ff967010dff9edeaa5c0129be9"
+    }
+  ]
+}

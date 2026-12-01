@@ -1,0 +1,20 @@
+{
+  "release": "2026.10.21-r15",
+  "status": "passed",
+  "tests": {
+    "dashboard": 220,
+    "api": 92,
+    "python": 65,
+    "total": 377,
+    "browser_checks": 20
+  },
+  "analytical_cases_in_dashboard_tests": 750,
+  "production_build": "passed",
+  "unseen_performance_evaluation": false,
+  "source_sha256": {
+    "artifacts/stock-valuation-dashboard/src/App.tsx": "99c9be556baa25f0cd68470fc80a6880ea47d64316294b1520ca91f2bd9868c0",
+    "artifacts/stock-valuation-dashboard/src/components/value-card.tsx": "0c81148addd166e27d5a83df6d8c8e19b896945ee88b55055a0a21496d7fdbf3",
+    "artifacts/stock-valuation-dashboard/src/lib/model-version.ts": "d03578332ab0442745c9ed65e178d5cdeb12aad4a12132670e59080d3fa5cf18",
+    "artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx": "0b460caef4cae3d74cce547fdacdc048f5afed76d505e1af88a540c1b87f651b"
+  }
+}

@@ -1,0 +1,964 @@
+--- a/artifacts/api-server/src/lib/stock-valuation/sec.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/sec.ts
+@@ -437,7 +437,9 @@
+   // No annual report yet (recent IPO): sum the last four ~quarterly periods if contiguous.
+   const qs = partials.filter(f => dur(f) >= 80 && dur(f) <= 100).sort((a, b) => a.end.localeCompare(b.end));
+   const last4 = qs.slice(-4);
+-  if (last4.length === 4 && days(last4[0].start!, last4[3].end) <= 380) {
++  if (last4.length === 4 && days(last4[0].start!, last4[3].end) >= 350
++      && days(last4[0].start!, last4[3].end) <= 380
++      && last4.every((f, i) => i === 0 || days(last4[i - 1].end, f.start!) === 1)) {
+     return src(last4[3], tag, unit, {
+       value: last4.reduce((s, f) => s + f.val, 0),
+       periodStart: last4[0].start,
+@@ -777,9 +779,9 @@
+   historicalData: FinancialDataPoint[], 
+   metricName: string
+ ): number => {
+-  if (!currentData || currentData.value === undefined) {
+-    console.warn(`[SEC Parser] Missing tag for ${metricName}. Calculating proxy from historical averages.`);
+-    return calculateHistoricalAverage(historicalData);
++  if (!currentData || !Number.isFinite(currentData.value)) {
++    console.warn(`[SEC Parser] Missing or invalid tag for ${metricName}. No reported value is available.`);
++    return Number.NaN;
+   }
+ 
+   const previousYear = historicalData.find(d => d.year === currentData.year - 1);
+@@ -797,8 +799,3 @@
+   return currentData.value;
+ };
+ 
+-const calculateHistoricalAverage = (data: FinancialDataPoint[]): number => {
+-  if (data.length === 0) return 0;
+-  const sum = data.reduce((acc, curr) => acc + curr.value, 0);
+-  return sum / data.length;
+-};
+--- a/artifacts/api-server/tests/sec-sanitize.test.ts
++++ b/artifacts/api-server/tests/sec-sanitize.test.ts
+@@ -26,10 +26,10 @@
+   assert.equal(quietly(() => sanitizeSecData({ year: 2025, value: 480 }, history, 'Revenues')).warnings.length, 0, 'exactly 300% is not flagged');
+ });
+ 
+-test('a missing figure becomes the average of the years given, or 0 when none are given', () => {
++test('missing figures remain unavailable, never fabricated as averages or zero', () => {
+   const missing = undefined as unknown as { year: number; value: number };
+   const { result, warnings } = quietly(() => sanitizeSecData(missing, history, 'OperatingIncomeLoss'));
+-  assert.equal(result, 110);
+-  assert.match(warnings[0], /Missing tag for OperatingIncomeLoss/);
+-  assert.equal(quietly(() => sanitizeSecData(missing, [], 'OperatingIncomeLoss')).result, 0);
++  assert.ok(Number.isNaN(result));
++  assert.match(warnings[0], /Missing or invalid tag for OperatingIncomeLoss/);
++  assert.ok(Number.isNaN(quietly(() => sanitizeSecData(missing, [], 'OperatingIncomeLoss')).result));
+ });
+--- a/artifacts/stock-valuation-dashboard/src/App.tsx
++++ b/artifacts/stock-valuation-dashboard/src/App.tsx
+@@ -647,7 +647,7 @@
+   const specialKind: SpecialKind | null = requestedSymbol && quoteForRequested ? specialKindFor(primaryArchetype, { commercialPharma: archetype.commercialPharma, preRevenue, sectorFlag: profileData?.sectorFlag, equityRecordYears: profileData?.financials?.roePct?.length ?? 0 }) : null;
+ 
+   // Claims outside the operating business: minority shareholders' stake in consolidated subsidiaries is owed to
+-  // others; stakes in companies that are not consolidated are extra assets. Treated as debt, net.
++  // others; stakes in companies that are not consolidated are extra assets. Bridge adjustments only.
+   // Claims outside the business: subtracted (minority stakes, and from v5.20 redeemable stakes in subsidiaries,
+   // preferred stock and non-current derivative liabilities such as warrants) or added (unconsolidated stakes).
+   const otherClaimsB = qData?.profile ? claimsOf(qData.profile).net : 0;
+@@ -655,7 +655,7 @@
+   // Version 5.16: the Treasury yield curve on the valuation date, so each year's cash flow is discounted at its own rate.
+   const rfCurve = market && market.symbol === requestedSymbol ? market.riskFree?.curve ?? null : null;
+   const dcfBase = useMemo(() => ({
+-    price: num(form.price), revenueB: num(form.revenueB), sharesB: num(form.sharesB), cashB: num(form.cashB), debtB: num(form.debtB) + otherClaimsB,
++    price: num(form.price), revenueB: num(form.revenueB), sharesB: num(form.sharesB), cashB: num(form.cashB), debtB: num(form.debtB), otherClaimsB,
+     years: effectiveYears, growthPct: num(form.growthPct), exitMultiple: num(form.exitMultiple), rfCurve,
+     // Version 5.16: asset-heavy inputs from the filings, the hand-entered non-recourse debt and the exit-multiple sector.
+     depreciationPctRevenue: qData?.profile?.depreciationPctRevenue ?? null,
+@@ -1280,7 +1280,7 @@
+   const industry = unclassifiable ? null : industryOf(primaryArchetype, {
+     specialKind, cyclical: proposals.find((pr) => pr.key === 'marginTarget')?.method === 'cyclical', growth: companyClass === 'growth' || companyClass === 'preprofit',
+   });
+-  const formulaBlocked = !hasQuote || dataQuality.grade === 'D' || !industry;
++  const formulaBlocked = !hasQuote || dataQuality.grade === 'D' || !industry || (!specialKind && dcfRun.validationErrors.length > 0);
+   const formulaValue = formulaBlocked || !Number.isFinite(summaryResult.base) ? null : summaryResult.base;
+   const formulaCall = simpleCall(formulaValue, values.price);
+   const pctf = (v: number) => (Number.isFinite(v) ? `${(Math.round(v * 10) / 10).toFixed(1)}%` : '—');
+@@ -1296,6 +1296,7 @@
+         { label: 'Long-run growth', value: pctf(dcfRun.gs * 100) },
+       ];
+   const formulaWarnings = [
++    ...(!specialKind ? dcfRun.validationErrors : []),
+     ...(hasQuote && missingDcfInputs.length ? [`Missing cash-flow inputs: ${missingDcfInputs.join(', ')}. They were not found in the filings; enter them in the cash-flow valuation below. No default is used.`] : []),
+     ...(hasQuote && dataQuality.grade === 'D' ? ['The filings do not give enough data to value this company reliably.'] : []),
+     ...(hasQuote && !industry && !unclassifiable ? ['This kind of business is not covered by the industry formulas.'] : []),
+@@ -1360,7 +1361,7 @@
+         waccPct: Number.isFinite(dcfRun.wacc * 100) ? dcfRun.wacc * 100 : null,
+         stableGrowthPct: Number.isFinite(dcfRun.gs * 100) ? dcfRun.gs * 100 : null,
+       },
+-     valuationIssues: valuationIssues({ loaded: hasQuote, grade: dataQuality.grade, checks: dataQuality.checks, industry, specialKind, special: specialResult, value: formulaValue, modelValue: specialKind ? specialResult?.base : dcfRun.perShare, price: values.price, missingDcfInputs }),
++     valuationIssues: valuationIssues({ loaded: hasQuote, grade: dataQuality.grade, checks: dataQuality.checks, industry, specialKind, special: specialResult, value: formulaValue, modelValue: specialKind ? specialResult?.base : dcfRun.perShare, price: values.price, missingDcfInputs, modelErrors: specialKind ? [] : dcfRun.validationErrors }),
+     };
+   }
+   const btJob = bt.running ? bt.jobs[bt.idx] ?? null : null;
+--- a/artifacts/stock-valuation-dashboard/src/components/cash-flow-valuation-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/cash-flow-valuation-panel.tsx
+@@ -321,8 +321,8 @@
+           </div>
+           <div className="mt-3 space-y-1 font-data text-xs">
+             <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">Operating assets (PV)</span><span>{money(r.operatingValue)}</span></div>
+-            <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">{r.nonRecourseDebtB > 0 ? '+ Cash − recourse debt' : '+ Cash − debt'}</span><span>{money(base.cashB - r.recourseDebtB)}</span></div>
+-            {r.nonRecourseDebtB > 0 && <div className="flex justify-between gap-4 text-[hsl(var(--muted-foreground))]" data-testid="dcf-nonrecourse"><span>Non-recourse debt left out. The forecast still includes the cash flows of the assets pledged to it, which repay it first, so if those assets can repay their loans this value is too high by up to this amount</span><span>{money(r.nonRecourseDebtB)}</span></div>}
++            <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">{'+ Cash − all debt − other claims'}</span><span>{money(base.cashB - base.debtB - r.otherClaimsB)}</span></div>
++            {r.nonRecourseDebtB > 0 && <div className="flex justify-between gap-4 text-[hsl(var(--muted-foreground))]" data-testid="dcf-nonrecourse"><span>Non-recourse debt included in total debt above: the forecast includes the assets pledged to these lenders</span><span>{money(r.nonRecourseDebtB)}</span></div>}
+             <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">= Equity value ÷ {fmt(base.sharesB, 2)}bn shares today</span><span>{money(r.perShareBeforeDilution, 2)}</span></div>
+             {r.newSharesB > 0 && <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">After issuing {fmt(r.newSharesB, 3)}bn new shares (+{fmt(r.dilutionPct, 0)}%)</span><span>{money(r.perShare, 2)}</span></div>}
+             <div className="flex justify-between border-t border-[hsl(var(--card-border))] pt-1 font-semibold"><span>Value per share</span><span>{money(r.perShare, 2)}</span></div>
+--- a/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
+@@ -6,7 +6,7 @@
+ // quality-adjusted overall Buys. Valuation-only price gaps rank eligible Buys but never qualify a stock by themselves.
+ 
+ export type ScanBand = 'all' | 'large' | 'small';
+-export const SCANNER_MODEL_REVISION = 25; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
++export const SCANNER_MODEL_REVISION = 26; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
+ export type ScanCompany = { ticker: string; name: string; cik: string; exchange: string; floatB: number | null; floatAsOf: string };
+ export type ScanRow = {
+   valuationIssues?: ValuationIssue[];
+@@ -40,6 +40,7 @@
+   const rank: Record<string, number> = { High: 3, Medium: 2, 'Medium-low': 1, Low: 0 };
+   const floor = minConfidence === 'any' ? -1 : rank[minConfidence];
+   return rows
++    .filter((r) => !r.error && ['A', 'B'].includes(r.dataGrade) && [r.gap, r.value, r.price].every(v => v != null && Number.isFinite(v)))
+     .filter((r) => r.overallCall === 'Buy' && r.gap != null && r.value != null && r.value > 0 && r.price != null && r.price > 0)
+     .filter((r) => (rank[r.confidence ?? ''] ?? -1) >= floor)
+     .filter((r) => !hideExtreme || !isExtreme(r))
+--- a/artifacts/stock-valuation-dashboard/src/lib/data-quality.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/data-quality.ts
+@@ -5,12 +5,14 @@
+ export type DataCheck = { label: string; status: 'ok' | 'warn' | 'missing'; detail: string };
+ export type DataQuality = { grade: Grade; label: string; mode: string; checks: DataCheck[] };
+ 
+-type Source = { field: string };
++type Source = { field: string; periodEnd?: string; filed?: string };
+ export type DataQualityInput = {
+   loaded: boolean;
+   lookupFailed?: string | null;
+   price: number | null | undefined;
+-  priceSource?: { source: string; currency: string } | null;
++  priceSource?: { source: string; currency: string; asOf?: string | null } | null;
++  /** Reproducible valuation cutoff; defaults to today for live lookups. */
++  asOfDate?: string;
+   revenueB: number | null | undefined;
+   sharesB: number | null | undefined;
+   cashB: number | null | undefined;
+@@ -51,7 +53,7 @@
+   const has = (field: string) => x.sources.some((s) => s.field === field
+     || (field === 'Shares used in per-share value' && s.field === 'Diluted shares'));
+   const item = (label: string, value: number | null | undefined, field: string, critical: boolean) => {
+-    if (value === null || value === undefined) checks.push({ label, status: 'missing', detail: 'Not found in filings.' });
++    if (value === null || value === undefined || !Number.isFinite(value) || value < 0 || (label === 'Share count' && value === 0)) checks.push({ label, status: 'missing', detail: 'Not found in filings.' });
+     else if (!has(field)) checks.push({ label, status: critical ? 'warn' : 'warn', detail: 'Present but not traced to a filing.' });
+     else checks.push({ label, status: 'ok', detail: 'From SEC filings.' });
+   };
+@@ -59,8 +61,9 @@
+   else item('Revenue', x.revenueB, 'Revenue (TTM)', true);
+   item('Share count', x.sharesB, 'Shares used in per-share value', true);
+   item('Cash', x.cashB, 'Cash + short-term investments', false);
+-  item('Debt', x.debtB, 'Total debt', false);
+-  if (!x.price) checks.push({ label: 'Market price', status: 'missing', detail: 'No price found.' });
++  if (x.debtOptional) checks.push({ label: 'Debt', status: 'ok', detail: 'Not used by the selected equity model.' });
++  else item('Debt', x.debtB, 'Total debt', false);
++  if (x.price == null || !Number.isFinite(x.price) || x.price <= 0) checks.push({ label: 'Market price', status: 'missing', detail: 'No price found.' });
+   else checks.push({ label: 'Market price', status: x.priceSource && x.priceSource.currency !== 'USD' ? 'warn' : 'ok', detail: x.priceSource ? `${x.priceSource.source}${x.priceSource.currency !== 'USD' ? `, quoted in ${x.priceSource.currency}` : ''}.` : 'Source not recorded.' });
+   // Unit check in both directions: for revenue-based valuations, a market value far below or above annual revenue
+   // can mean an XBRL share scale was lost (or applied twice). Do not use it when the specialist model does not
+@@ -100,10 +103,31 @@
+     .filter((w) => !(x.debtOptional && /^debt is unverified/i.test(w)));
+   if (warnings.length) checks.push({ label: 'Filing warnings', status: 'warn', detail: warnings.join(' ') });
+ 
++  const currencyMismatch = (x.priceSource != null && x.priceSource.currency !== 'USD') || x.warnings.some(w => /not USD.*convert|reported in .*, not USD/i.test(w));
++  if (currencyMismatch) checks.push({ label: 'Currency alignment', status: 'missing', detail: 'The model uses USD amounts. Convert financials and quote into the same currency before valuation; automatic FX conversion is not implemented.' });
++  // Conservative freshness gates for the core snapshot, not for historical training observations.
++  const asOf = Date.parse((x.asOfDate ?? new Date().toISOString()).slice(0, 10));
++  const day = 86400000;
++  const coreFields = new Set(['Revenue (TTM)', 'Shares used in per-share value', 'Diluted shares', 'Cash + short-term investments', 'Total debt']);
++  const core = x.sources.filter(source => coreFields.has(source.field) && !(x.debtOptional && source.field === 'Total debt'));
++  let timingBlock = false;
++  for (const source of core) {
++    const filed = source.filed ? Date.parse(source.filed.slice(0, 10)) : NaN;
++    const period = source.periodEnd ? Date.parse(source.periodEnd.slice(0, 10)) : NaN;
++    if (filed > asOf || period > asOf || (Number.isFinite(period) && asOf - period > 550 * day)) {
++      timingBlock = true;
++      checks.push({ label: 'Financial snapshot timing', status: 'missing', detail: `${source.field}: period ${source.periodEnd ?? 'unknown'}, filed ${source.filed ?? 'unknown'}. Future information or a core period older than 550 days cannot support a current valuation.` });
++    }
++  }
++  const quoteDate = x.priceSource?.asOf ? Date.parse(x.priceSource.asOf.slice(0, 10)) : NaN;
++  if (Number.isFinite(quoteDate) && (quoteDate > asOf || asOf - quoteDate > 7 * day)) {
++    timingBlock = true;
++    checks.push({ label: 'Quote timing', status: 'missing', detail: 'The quote is future-dated or over seven calendar days old; refresh it before issuing a price/value call.' });
++  }
+   const status = (label: string) => checks.find((c) => c.label === label)?.status;
+   let grade: Grade = 'A';
+   // Revenue typed in by the user (not found in filings) is usable but unverified: grade C at best.
+-  if (status('Revenue') === 'missing' || status('Share count') === 'missing' || status('Market price') === 'missing' || status('Consistency') === 'missing') grade = 'D';
++  if (currencyMismatch || timingBlock || status('Revenue') === 'missing' || status('Share count') === 'missing' || status('Market price') === 'missing' || status('Consistency') === 'missing') grade = 'D';
+   else if (accountingWarning || revenueWarning || debtWarning || status('Revenue') !== 'ok' || status('Cash') === 'missing' || status('Debt') === 'missing' || status('Share count') !== 'ok' || yrs < 3 || (!x.marginHistoryOptional && marginYears != null && marginYears < 3)) grade = 'C';
+   else if (yrs < 5 || warnings.length > 0 || status('Market price') === 'warn' || checks.some((c) => c.status === 'warn')) grade = 'B';
+   return { grade, ...MODES[grade], checks };
+--- a/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
+@@ -1,3 +1,3 @@
+ /** Bump whenever valuation or source-validation rules change. Included in reports. */
+-export const MODEL_VERSION = '2026.10.16-r8';
+-export const MODEL_REVISION = 8;
++export const MODEL_VERSION = '2026.10.21-r9';
++export const MODEL_REVISION = 9;
+--- a/artifacts/stock-valuation-dashboard/src/lib/valuation-diagnostics.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/valuation-diagnostics.ts
+@@ -48,10 +48,12 @@
+   price: number | null | undefined;
+   /** Required cash-flow inputs that are blank (operating companies only). */
+   missingDcfInputs?: string[];
++  modelErrors?: string[];
+ };
+ export function valuationIssues(x: ValuationDiagnosticInput): ValuationIssue[] {
+   const issues: ValuationIssue[] = [];
+   const add = (code: string, message: string) => issues.push({ code, message });
++  for (const error of x.modelErrors ?? []) add('INVALID_MODEL_INPUT', error);
+   if (!x.loaded) add('DATA_NOT_READY', 'Financial lookup has not produced a usable company snapshot.');
+   if (x.grade === 'D') {
+     const missing = x.checks.filter(c => c.status === 'missing').map(c => `${c.label}: ${c.detail}`);
+--- a/artifacts/stock-valuation-dashboard/src/lib/valuation-engine.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/valuation-engine.ts
+@@ -7,6 +7,8 @@
+   sharesB: number;
+   cashB: number;
+   debtB: number;
++  /** Net non-debt claims (NCI, preferred, warrants less non-operating investments). Bridge only; excluded from WACC. */
++  otherClaimsB?: number;
+   years: number;
+   growthPct: number;
+   exitMultiple: number;
+@@ -18,7 +20,7 @@
+   /** Gross property and equipment in service, $bn (filings; excludes land and construction in progress). */
+   depreciableAssetsB?: number | null;
+   /** The part of debtB that is non-recourse: secured only on the assets it financed, with no claim on the rest.
+-   *  Version 5.17: left out of the bridge to equity (only recourse debt is subtracted). */
++   *  Included in the equity bridge whenever the pledged assets are included in operating cash flows. */
+   nonRecourseDebtB?: number | null;
+   /** Sector for the exit-multiple cross-check of the terminal value (see SECTOR_EXIT_EBITDA). */
+   sector?: TerminalSector | null;
+@@ -171,7 +173,8 @@
+   const gs = (o.stableGrowthPct ?? req(f.stableGrowthPct)) / 100;
+   const rocS = (o.stableRocPct ?? req(f.stableRocPct)) / 100;
+   const g0 = (o.growthPct ?? base.growthPct) / 100;
+-  const N = Math.max(1, Math.round(base.years));
++  // Bound computation even for malformed input; validation below withholds its value.
++  const N = Number.isFinite(base.years) ? Math.min(100, Math.max(1, Math.round(base.years))) : 1;
+   const holdYears = o.holdYears ?? defaultHoldYears(N);
+   const yearsToTarget = blank(f.yearsToTargetMargin) ? N : Math.max(1, Math.round(n(f.yearsToTargetMargin)));
+   // Version 5.16, asset-heavy businesses.
+@@ -212,13 +215,14 @@
+   const curve10 = curve ? curveYieldAt(curve, 10) : Number.NaN;
+   const rfAt = (t: number) => (curve && Number.isFinite(curve10) ? rf + (curveYieldAt(curve, t) - curve10) / 100 : rf);
+   // Computed once per forecast year (the Monte Carlo calls runDcf 10,000 times).
+-  const waccYears = Array.from({ length: Math.max(1, Math.round(base.years)) }, (_, i) => (rfAt(i + 1) + beta * erp) * wE + costDebtAfterTax * wD + (o.waccShift ?? 0));
++  const waccYears = Array.from({ length: N }, (_, i) => (rfAt(i + 1) + beta * erp) * wE + costDebtAfterTax * wD + (o.waccShift ?? 0));
+   const waccAt = (t: number) => waccYears[t - 1] ?? ((rfAt(t) + beta * erp) * wE + costDebtAfterTax * wD + (o.waccShift ?? 0));
+   // Stable period: beta drifts to 1.
+   const stableCostEquity = rf + 1 * erp;
+   const stableWacc = stableCostEquity * wE + costDebtAfterTax * wD + (o.waccShift ?? 0);
+ 
+   const path = growthPath(g0, gs, N, holdYears);
++  // Revenue contraction does not prove capital can be liquidated at book value: no automatic cash release.
+   // reinvestment is the growth capital (revenue added ÷ sales-to-capital); maintenanceCapex is what keeps the
+   // existing assets running; normalizedFcff is operating profit after tax less maintenance only (the cash the assets
+   // in place produce with no growth), shown for comparison and not used in the value.
+@@ -238,7 +242,7 @@
+     // Taxes apply only to profits; losses are not given a tax credit here.
+     const nopat = revenue * margin * (margin > 0 ? 1 - t : 1);
+     const s2c = s2cAt(year);
+-    const reinvestment = !Number.isFinite(s2c) ? Number.NaN : s2c > 0 ? (revenue - prevRev) / s2c : 0;
++    const reinvestment = !Number.isFinite(s2c) ? Number.NaN : s2c > 0 ? Math.max(0, revenue - prevRev) / s2c : Number.NaN;
+     const depreciation = Number.isFinite(depPct) ? depPct * revenue : Number.NaN;
+     const maintenanceCapex = Number.isFinite(depPct) ? maintRatio * depreciation : Number.NaN;
+     const normalizedFcff = nopat - extraMaintPct * revenue;
+@@ -269,14 +273,14 @@
+ 
+   const revN = prevRev;
+   const nopatN1 = revN * (1 + gs) * mTe * (mTe > 0 ? 1 - t : 1);
+-  const stableReinvestRate = rocS > 0 ? gs / rocS : Number.NaN;
++  const stableReinvestRate = rocS > 0 ? Math.max(0, gs) / rocS : Number.NaN;
+   const fcffN1 = nopatN1 * (1 - stableReinvestRate) - extraMaintPct * revN * (1 + gs);
+   const gordonTerminalValue = stableWacc > gs ? fcffN1 / (stableWacc - gs) : Number.NaN;
+   // Version 5.16: optional blend with a sector exit multiple on final-year EBITDA (operating profit + depreciation).
+   const sector: TerminalSector = base.sector ?? 'default';
+   const terminalMultiple = blank(f.terminalExitEbitda) ? SECTOR_EXIT_EBITDA[sector] : n(f.terminalExitEbitda);
+   const terminalMultipleWeight = Math.min(1, Math.max(0, n(f.terminalMultipleWeightPct) / 100));
+-  const ebitdaN = revN * (mTe + (Number.isFinite(depPct) ? depPct : 0));
++  const ebitdaN = revN * (marginAt(N) + (Number.isFinite(depPct) ? depPct : 0));
+   const exitTerminalValue = terminalMultiple > 0 ? terminalMultiple * ebitdaN : Number.NaN;
+   const terminalValue = terminalMultipleWeight >= 1 && Number.isFinite(exitTerminalValue) ? exitTerminalValue
+     : terminalMultipleWeight > 0 && Number.isFinite(exitTerminalValue)
+@@ -285,21 +289,34 @@
+   const pvTerminal = terminalValue / discount;
+   const pvExplicit = rows.reduce((s, r) => s + r.pv, 0);
+   const operatingValue = pvExplicit + pvTerminal;
+-  // Version 5.17 (owner's decision, 17 Oct 2026): non-recourse debt (secured only on the assets it financed, such as
+-  // GPU fleets backing specific customer contracts) is left out of the bridge to equity; only recourse debt is
+-  // subtracted. The forecast still includes the cash flows of the pledged assets, which repay those loans first, so
+-  // when those assets earn enough to repay their loans this is higher than the equity is worth, by up to the
+-  // non-recourse amount. The page says so next to the bridge.
++  // Consolidated FCFF includes the assets pledged to non-recourse lenders.
++  // Those lenders must be paid before common shareholders; recourse status does not erase the claim.
+   const nonRecourseDebtB = recourseSplit(debt, base.nonRecourseDebtB);
+   const recourseDebtB = debt - nonRecourseDebtB;
+-  const equityValue = operatingValue + base.cashB - recourseDebtB;
++  const otherClaimsB = base.otherClaimsB ?? 0;
++  const equityValue = operatingValue + base.cashB - debt - otherClaimsB;
+   // New shareholders pay in cash (which funds the losses already deducted) and own a share of the result.
+   // Issuing below intrinsic value transfers value away from today's shareholders. Issuing above it
+   // would add value, but we do not count on outside investors overpaying, so dilution can only hurt.
+   const dilutedShares = base.sharesB + newSharesB;
+   const perShareBeforeDilution = base.sharesB > 0 ? equityValue / base.sharesB : Number.NaN;
+   const perShareDiluted = dilutedShares > 0 ? (equityValue + equityRaisedPv) / dilutedShares : Number.NaN;
+-  const perShare = Math.min(perShareBeforeDilution, perShareDiluted);
++  const validationErrors: string[] = [];
++  const requireInput = (ok: boolean, reason: string) => { if (!ok) validationErrors.push(reason); };
++  requireInput([base.price, base.revenueB, base.sharesB].every(v => Number.isFinite(v) && v > 0), 'Price, revenue and shares must be positive and finite.');
++  requireInput([base.cashB, debt].every(v => Number.isFinite(v) && v >= 0) && Number.isFinite(otherClaimsB), 'Cash and debt must be finite and nonnegative; other claims must be finite.');
++  requireInput(Number.isInteger(base.years) && base.years >= 1 && base.years <= 100, 'Forecast horizon must be an integer from 1 to 100 years.');
++  requireInput(Number.isFinite(t) && t >= 0 && t <= 1, 'Tax rate must be between 0% and 100%.');
++  requireInput([m0, mT].every(v => Number.isFinite(v) && v <= 1), 'Operating margins must be finite and at most 100%.');
++  requireInput([g0, gs].every(v => Number.isFinite(v) && v > -1), 'Growth rates must be finite and greater than -100%.');
++  requireInput([s2c0, s2cT].every(v => Number.isFinite(v) && v > 0), 'Sales-to-capital ratios must be positive and finite.');
++  requireInput(waccYears.every(v => Number.isFinite(v) && v > 0) && Number.isFinite(stableWacc) && stableWacc > 0, 'Discount rates must be positive and finite.');
++  if (terminalMultipleWeight < 1) {
++    requireInput(stableWacc > gs, 'Terminal discount rate must exceed perpetual growth.');
++    requireInput(Number.isFinite(rocS) && rocS > 0 && (gs <= 0 || gs <= rocS), 'Positive perpetual growth requires a positive return on capital at least as large as growth.');
++  }
++  requireInput(Number.isFinite(equityValue), 'Model did not produce a finite equity value.');
++  const perShare = validationErrors.length ? Number.NaN : Math.min(perShareBeforeDilution, perShareDiluted);
+   const breakevenYear = rows.find((r) => r.fcff > 0)?.year ?? null;
+   const impliedExitMultiple = revN > 0 ? terminalValue / revN : Number.NaN;
+   const terminalShare = operatingValue > 0 ? pvTerminal / operatingValue : Number.NaN;
+@@ -314,8 +331,8 @@
+   // maintenance, forever, at today's cost of capital. No growth means no growth capital, so this is the one place a
+   // free cash flow without growth spending is consistent. The gap to the full value is what growth adds.
+   const nopat0 = base.revenueB * (m0 - depAdj) * (m0 - depAdj > 0 ? 1 - t : 1) - extraMaintPct * base.revenueB;
+-  const noGrowthPerShare = wacc > 0 && base.sharesB > 0 ? (nopat0 / wacc + base.cashB - recourseDebtB) / base.sharesB : Number.NaN;
+-  const enterpriseValue = base.price * base.sharesB + base.debtB - base.cashB;
++  const noGrowthPerShare = wacc > 0 && base.sharesB > 0 ? (nopat0 / wacc + base.cashB - debt - otherClaimsB) / base.sharesB : Number.NaN;
++  const enterpriseValue = base.price * base.sharesB + base.debtB + otherClaimsB - base.cashB;
+   const nextFcf = rows[0]?.fcff ?? Number.NaN;
+   const evToFcf = nextFcf > 0 ? enterpriseValue / nextFcf : Number.NaN;
+ 
+@@ -328,7 +345,7 @@
+     perShareBeforeDilution, breakevenYear, N,
+     depPct, reportedDepPct, economicDepPct, depAdj, maintRatio, mTe,
+     gordonTerminalValue, exitTerminalValue, terminalMultiple, terminalMultipleWeight, sector, ebitdaN,
+-    nonRecourseDebtB, recourseDebtB, noGrowthPerShare,
++    nonRecourseDebtB, recourseDebtB, otherClaimsB, noGrowthPerShare, validationErrors,
+   };
+ }
+ 
+@@ -588,15 +605,15 @@
+   const afterTax = cm > 0 ? 1 - n(f.taxPct) / 100 : 1;
+   const explicitCorporate = rows[0]?.forecastRevenue.reduce((pv, _, i) =>
+     pv + rows.reduce((sum, row) => sum + row.forecastRevenue[i], 0) * cm * afterTax
+-      / Math.pow(1 + economics.wacc, i + 1), 0) ?? 0;
++      / Math.pow(1 + economics.waccByYear[i], i + 1), 0) ?? 0;
+   const terminalCorporate = cm === 0 ? 0 : economics.stableWacc > economics.gs
+     ? rows.reduce((sum, row) => sum + row.revenueYearNB, 0) * (1 + economics.gs) * cm * afterTax
+-      / (economics.stableWacc - economics.gs) / Math.pow(1 + economics.wacc, economics.N)
++      / (economics.stableWacc - economics.gs) / Math.pow(1 + economics.waccByYear[economics.N - 1], economics.N)
+     : Number.NaN;
+   const corporate = explicitCorporate + terminalCorporate;
+   const operatingValueB = rows.reduce((a, r) => a + r.operatingValueB, 0) + corporate;
+-  // Version 5.17: only recourse debt is subtracted, as in the consolidated model.
+-  const equityB = operatingValueB + base.cashB - (base.debtB - recourseSplit(base.debtB, base.nonRecourseDebtB));
++  // Same consolidated equity bridge as the main model; no debt is forgiven.
++  const equityB = operatingValueB + base.cashB - base.debtB - (base.otherClaimsB ?? 0);
+   const perShare = base.sharesB > 0 ? equityB / base.sharesB : Number.NaN;
+   return { rows, corporateValueB: corporate, operatingValueB, equityB, perShare, weightedGrowth };
+ }
+@@ -801,7 +818,7 @@
+ /** The model's base with debt and cash set so that debt − cash = netDebt (cash is kept where possible, so the
+  *  funding and runway logic still sees it), and the given share count. */
+ const netDebtBase = (base: DcfBaseInputs, p: MonteCarloParams): DcfBaseInputs => {
+-  // netDebt is subtracted as given (pass recourse net debt to leave non-recourse debt out), so no split here.
++  // netDebt must include all debt backing the consolidated operating cash flows.
+   const debtB = Math.max(0, p.netDebt + base.cashB);
+   return { ...base, debtB, cashB: debtB - p.netDebt, sharesB: p.sharesOutstanding, nonRecourseDebtB: 0 };
+ };
+@@ -860,86 +877,52 @@
+   wacc: number;
+   sector: string;
+   terminalGrowth: number;
+-}
+-
++  /** Explicit annual change in non-cash working capital, in the same units as revenue. */
++  changeInNWC?: number;
++  /** Sustainable terminal return on invested capital; required for positive growth. */
++  terminalRoc?: number;
++}
++
++/** Compatibility API: a flat operating forecast. Use runDcf for growth/margin paths.
++ * D&A is a flow, not an asset balance: it cannot be depreciated again using a useful-life formula.
++ * Total capital spending, including growth capex, must be paid for. */
+ export const calculateNormalizedFCFF = (inputs: ValuationInputs, year: number): number => {
++  if (!Number.isInteger(year) || year < 1 || !Number.isFinite(inputs.changeInNWC)
++      || ![inputs.revenue, inputs.historicalDnA, inputs.totalCapEx].every(v => Number.isFinite(v) && v >= 0)
++      || !Number.isFinite(inputs.operatingMargin) || inputs.operatingMargin > 1
++      || !(inputs.taxRate >= 0 && inputs.taxRate <= 1)) return Number.NaN;
+   const ebit = inputs.revenue * inputs.operatingMargin;
+-  const nopat = ebit * (1 - inputs.taxRate);
+-
+-  // Apply Double Declining Balance proxy for accelerated tech/hardware depreciation
+-  const depreciationRate = (1 / inputs.usefulLifeYears) * 2;
+-  const projectedDnA = inputs.historicalDnA * Math.pow(1 - depreciationRate, year);
+-
+-  // Isolate Maintenance CapEx to reflect the true cost of sustaining current revenue
+-  const maintenanceCapEx = projectedDnA * inputs.maintenanceCapExPctOfDnA;
+-  
+-  const changeInNWC = inputs.revenue * 0.05; 
+-
+-  // Normalized FCFF excludes Growth CapEx to avoid penalizing hyper-growth infrastructure buildouts
+-  return nopat + projectedDnA - maintenanceCapEx - changeInNWC;
+-};
+-
+-export const calculateTerminalValue = (
+-  finalYearFCFF: number, 
+-  inputs: ValuationInputs
+-): number => {
+-  // Gordon Growth Model calculation
+-  const perpetuityValue = (finalYearFCFF * (1 + inputs.terminalGrowth)) / (inputs.wacc - inputs.terminalGrowth);
+-
+-  // Dynamic Sector-Specific Exit Multiples
+-  let appliedMultiple = 15; 
+-  switch(inputs.sector.toLowerCase()) {
+-    case 'neocloud':
+-    case 'ai-infrastructure':
+-      // Hardware obsolescence and customer concentration (e.g., Microsoft is 67% of CRWV revenue) caps the multiple
+-      appliedMultiple = 8; 
+-      break;
+-    case 'software':
+-      appliedMultiple = 22; 
+-      break;
+-    case 'utilities':
+-      appliedMultiple = 10;
+-      break;
+-    case 'retail':
+-      appliedMultiple = 12;
+-      break;
++  return ebit * (ebit > 0 ? 1 - inputs.taxRate : 1)
++    + inputs.historicalDnA - inputs.totalCapEx - inputs.changeInNWC!;
++};
++
++export const calculateTerminalValue = (finalYearFCFF: number, inputs: ValuationInputs): number => {
++  const g = inputs.terminalGrowth, k = inputs.wacc;
++  if (!Number.isFinite(finalYearFCFF) || !Number.isFinite(k) || !Number.isFinite(g) || k <= 0 || k <= g || g <= -1) return Number.NaN;
++  if (g === 0) return finalYearFCFF / k;
++  const roc = inputs.terminalRoc;
++  if (roc == null || !Number.isFinite(roc) || roc <= 0 || g > roc) return Number.NaN;
++  const ebit = inputs.revenue * inputs.operatingMargin;
++  const nopat = ebit * (ebit > 0 ? 1 - inputs.taxRate : 1);
++  // Terminal maintenance capex equals D&A; growth reinvestment is g/ROIC of NOPAT.
++  return nopat * (1 + g) * (1 - g / roc) / (k - g);
++};
++
++export const calculateIntrinsicValuePerShare = (enterpriseValue: number, inputs: ValuationInputs): number => {
++  if (![enterpriseValue, inputs.cashAndEquivalents, inputs.totalDebt, inputs.sharesOutstanding].every(Number.isFinite)
++      || inputs.sharesOutstanding <= 0 || inputs.totalDebt < 0 || inputs.cashAndEquivalents < 0) return Number.NaN;
++  return (enterpriseValue + inputs.cashAndEquivalents - inputs.totalDebt) / inputs.sharesOutstanding;
++};
++
++export const runUniversalValuation = (inputs: ValuationInputs, forecastYears = 5): number => {
++  // These business types require equity, property, finite-reserve or pipeline models.
++  if (/bank|insurance|financial|reit|resource|commodity|biotech/i.test(inputs.sector)
++      || !Number.isInteger(forecastYears) || forecastYears < 1 || forecastYears > 100) return Number.NaN;
++  let pv = 0, final = Number.NaN;
++  for (let year = 1; year <= forecastYears; year++) {
++    final = calculateNormalizedFCFF(inputs, year);
++    pv += final / Math.pow(1 + inputs.wacc, year);
+   }
+-
+-  const exitMultipleValue = finalYearFCFF * appliedMultiple;
+-  
+-  // Blend Perpetuity Growth (50%) and Exit Multiple (50%) for smoothed terminal value
+-  return (perpetuityValue * 0.5) + (exitMultipleValue * 0.5);
+-};
+-
+-export const calculateIntrinsicValuePerShare = (
+-  enterpriseValue: number, 
+-  inputs: ValuationInputs
+-): number => {
+-  // Exclude non-recourse project debt from corporate debt obligations
+-  const corporateRecourseDebt = Math.max(0, inputs.totalDebt - inputs.nonRecourseDebt);
+-  
+-  // Equity Value = EV + Cash - Recourse Debt
+-  const equityValue = enterpriseValue + inputs.cashAndEquivalents - corporateRecourseDebt;
+-
+-  return equityValue / inputs.sharesOutstanding;
+-};
+-
+-export const runUniversalValuation = (inputs: ValuationInputs, forecastYears: number = 5): number => {
+-  let presentValueOfCashFlows = 0;
+-  let finalYearFCFF = 0;
+-
+-  for (let year = 1; year <= forecastYears; year++) {
+-    const fcff = calculateNormalizedFCFF(inputs, year);
+-    if (year === forecastYears) finalYearFCFF = fcff;
+-    
+-    // Discount cash flow to present value
+-    presentValueOfCashFlows += fcff / Math.pow(1 + inputs.wacc, year);
+-  }
+-
+-  const terminalValue = calculateTerminalValue(finalYearFCFF, inputs);
+-  const presentValueOfTerminalValue = terminalValue / Math.pow(1 + inputs.wacc, forecastYears);
+-  
+-  const enterpriseValue = presentValueOfCashFlows + presentValueOfTerminalValue;
+-
+-  return calculateIntrinsicValuePerShare(enterpriseValue, inputs);
+-};
++  pv += calculateTerminalValue(final, inputs) / Math.pow(1 + inputs.wacc, forecastYears);
++  return calculateIntrinsicValuePerShare(pv, inputs);
++};
+--- a/artifacts/stock-valuation-dashboard/tests/v5-16.test.ts
++++ b/artifacts/stock-valuation-dashboard/tests/v5-16.test.ts
+@@ -133,14 +133,14 @@
+   assert.equal(runDcf(heavy, { ...form, terminalMultipleWeightPct: '50', terminalExitEbitda: '12' }, o).terminalMultiple, 12);
+ });
+ 
+-test('v5.17: non-recourse debt is left out of the bridge; only recourse debt is subtracted', () => {
++test('r9: consolidated non-recourse debt remains a claim on operating assets', () => {
+   const plain = runDcf(base, form, o);
+   const nr = runDcf({ ...base, nonRecourseDebtB: 100 }, form, o);
+   assert.equal(nr.nonRecourseDebtB, 100);
+   assert.equal(nr.recourseDebtB, base.debtB - 100);
+-  assert.ok(Math.abs(nr.equityValue - plain.equityValue - 100) < 1e-9, 'equity rises by the non-recourse amount');
+-  assert.ok(Math.abs(nr.perShareBeforeDilution - plain.perShareBeforeDilution - 100 / base.sharesB) < 1e-9);
+-  assert.ok(Math.abs(nr.noGrowthPerShare - plain.noGrowthPerShare - 100 / base.sharesB) < 1e-9);
++  assert.ok(Math.abs(nr.equityValue - plain.equityValue) < 1e-9, 'recourse classification cannot create shareholder value');
++  assert.ok(Math.abs(nr.perShareBeforeDilution - plain.perShareBeforeDilution) < 1e-9);
++  assert.ok(Math.abs(nr.noGrowthPerShare - plain.noGrowthPerShare) < 1e-9);
+   assert.equal(nr.operatingValue, plain.operatingValue, 'the operating forecast is unchanged');
+   assert.equal(runDcf({ ...base, nonRecourseDebtB: 1e6 }, form, o).nonRecourseDebtB, base.debtB, 'never more than total debt');
+   assert.equal(recourseSplit(50, -5), 0);
+@@ -148,23 +148,21 @@
+   assert.equal(recourseSplit(50, Number.NaN), 0);
+ });
+ 
+-test('v5.17: the universal functions run exactly as written', () => {
++test('r9: compatibility DCF pays total capex and reconciles all consolidated debt', () => {
+   const inputs: ValuationInputs = {
+-    revenue: 100, operatingMargin: 0.2, taxRate: 0.25, totalCapEx: 30, maintenanceCapExPctOfDnA: 1, historicalDnA: 10,
++    revenue: 100, operatingMargin: 0.2, taxRate: 0.25, totalCapEx: 10, maintenanceCapExPctOfDnA: 1, historicalDnA: 10,
+     usefulLifeYears: 5, totalDebt: 50, nonRecourseDebt: 20, cashAndEquivalents: 10, sharesOutstanding: 10, wacc: 0.1,
+-    sector: 'retail', terminalGrowth: 0.02,
++    sector: 'retail', terminalGrowth: 0, changeInNWC: 0,
+   };
+-  // NOPAT 15; depreciation is added back and taken again as maintenance; working capital 5% of revenue = 5.
+-  assert.ok(Math.abs(calculateNormalizedFCFF(inputs, 3) - 10) < 1e-12);
+-  // Terminal: half Gordon (10 x 1.02 / 0.08 = 127.5), half 12x for retail (120).
+-  assert.ok(Math.abs(calculateTerminalValue(10, inputs) - 123.75) < 1e-12);
+-  assert.equal(calculateTerminalValue(10, { ...inputs, sector: 'Neocloud' }), 0.5 * 127.5 + 0.5 * 80);
+-  assert.equal(calculateTerminalValue(10, { ...inputs, sector: 'unknown' }), 0.5 * 127.5 + 0.5 * 150);
+-  const pvFlows = [1, 2, 3, 4, 5].reduce((a, y) => a + 10 / Math.pow(1.1, y), 0);
+-  const ev = pvFlows + 123.75 / Math.pow(1.1, 5);
+-  assert.ok(Math.abs(runUniversalValuation(inputs) - (ev + 10 - 30) / 10) < 1e-9);
+-  assert.ok(Math.abs(runUniversalValuation(inputs) - runUniversalValuation({ ...inputs, nonRecourseDebt: 0 }) - 2) < 1e-9, 'non-recourse 20 / 10 shares');
+-  assert.equal(calculateIntrinsicValuePerShare(100, { ...inputs, nonRecourseDebt: 80 }), 11, 'recourse debt never below zero');
++  assert.equal(calculateNormalizedFCFF(inputs, 3), 15);
++  assert.equal(calculateNormalizedFCFF({ ...inputs, totalCapEx: 30 }, 3), -5);
++  assert.equal(calculateTerminalValue(15, inputs), 150);
++  assert.ok(Math.abs(runUniversalValuation(inputs) - 11) < 1e-9);
++  assert.equal(runUniversalValuation(inputs), runUniversalValuation({ ...inputs, nonRecourseDebt: 0 }));
++  assert.equal(calculateIntrinsicValuePerShare(100, inputs), 6);
++  assert.ok(Number.isNaN(runUniversalValuation({ ...inputs, changeInNWC: undefined })));
++  assert.ok(Number.isNaN(runUniversalValuation({ ...inputs, terminalGrowth: 0.02 })));
++  assert.ok(Math.abs(calculateTerminalValue(15, { ...inputs, terminalGrowth: 0.02, terminalRoc: 0.1 }) - 153) < 1e-10);
+ });
+ 
+ test('sum of the parts gives each segment its share of the depreciable assets', () => {
+--- /dev/null
++++ b/START_HERE_R9.txt
+@@ -0,0 +1,42 @@
++HIDDEN DECIMAL — FINANCIAL INTEGRITY REVISION R9
++Review date: October 21, 2026
++Model version: 2026.10.21-r9 | Scanner cache revision: 26
++
++Read FINANCIAL_MODEL_AUDIT_R9.txt before using the revised valuations.
++This source replaces the uploaded source package. It has not been deployed.
++Historical change logs and validation reports describe earlier versions; the R9
++report takes precedence for the changes and validation performed in this review.
++
++INSTALL AND VERIFY
++  pnpm install --frozen-lockfile
++  pnpm --filter @workspace/stock-valuation-dashboard test
++  pnpm --filter @workspace/api-server test
++  pnpm run build:valuation
++  cd artifacts/api-server/alpha-research/package
++  python3 -m unittest discover -s tests -v
++
++Use the existing deployment instructions and set a real SEC_USER_AGENT identity.
++No credentials are supplied by this revision. Dependencies are not included.
++The production build was verified; live provider calls and a complete market scan
++were not executed in this review. Existing scanner caches are invalidated by the
++revision change. Rescan companies instead of comparing cached older-model values.
++
++WHAT TO EXPECT
++- Values may fall where non-recourse debt was previously omitted.
++- Non-debt claims no longer distort WACC, so values can move either direction.
++- Contracting businesses no longer receive assumed cash from asset disposals.
++- Invalid, mismatched-currency or stale/future-dated inputs can withhold a value.
++- Banks, insurers, REITs, resource and pre-revenue businesses still require their
++  existing specialist models and adequate inputs; missing specialist inputs are
++  not replaced with an ordinary-company DCF.
++
++COMPATIBILITY CHANGE
++The exported runUniversalValuation compatibility function now requires explicit
++changeInNWC. Positive terminal growth also requires terminalRoc. Missing inputs
++return NaN (unavailable). It deducts total capex and all consolidated debt and no
++longer blends arbitrary sector multiples into free-cash-flow terminal values.
++This function is not the dashboard's primary valuation engine. Existing external
++callers must adopt the additional inputs or use runDcf for growth/margin paths.
++
++Included: revised source, original research data, financial audit, source diff,
++source change manifest, and raw verification logs in validation-r9/.
+--- /dev/null
++++ b/FINANCIAL_MODEL_AUDIT_R9.txt
+@@ -0,0 +1,213 @@
++HIDDEN DECIMAL — FINANCIAL MODEL AUDIT AND IMPLEMENTED CORRECTIONS
++October 21, 2026 | Revision 2026.10.21-r9
++
++ASSESSMENT
++The uploaded code has substantial useful infrastructure: one shared dashboard
++DCF, industry classification, specialist models, provenance checks, scenarios,
++sensitivity analysis, scanner persistence, and a separate point-in-time research
++package. It also contained material valuation errors that were explicitly
++preserved by old tests. Passing those tests did not make those economics correct.
++
++This revision corrects identifiable accounting and computation errors and adds
++controls. It is not a certification of investment accuracy, a comprehensive
++independent financial audit, or evidence of institutional investment capability.
++There is no defensible promise that one automatic model can reliably value every
++stock. A sound universal workflow can instead return a justified model result,
++a request for additional inputs, or a clearly explained unsupported outcome.
++The current scanner covers its NYSE/Nasdaq universe, not every global security.
++
++SCOPE
++Inspected the dashboard valuation engine, valuation routing and scanner,
++input-quality rules, SEC revenue assembly, relevant source handling, existing
++regression suites, and the research dataset's documented limitations. Changes
++are concentrated in the TypeScript valuation and data-quality paths. The Python
++research engine is not rewritten, and it is not proven numerically identical
++to the dashboard. This is a targeted financial-integrity review, not a line-by-
++line audit of every application file or a security audit.
++
++IMPLEMENTED CORRECTIONS
++
++1. CONSOLIDATED NON-RECOURSE DEBT — MATERIAL OVERVALUATION
++Before: runDcf included project assets' operating cash flows but subtracted only
++recourse debt. Sum-of-parts and the legacy universal function did the same.
++After: all consolidated debt is deducted when those assets are included. The
++recourse/non-recourse split remains informational. The cash-flow panel now shows
++the corrected bridge and explains inclusion of non-recourse debt.
++Reason: non-recourse lenders still have claims on the financed assets. Excluding
++those claims while retaining the asset cash flows creates equity value from a
++financing label. Default/recovery optionality requires a separate project-level
++model; it cannot be approximated by simply erasing the liability.
++Regression: changing only the recourse classification leaves value unchanged.
++Example: with 10 billion shares, omitting $20 billion of debt overstates the
++pre-dilution equity value by $2 per share, holding the operating value fixed.
++
++2. NON-DEBT CLAIMS SEPARATED FROM WACC
++Before: the app added minority interests, preferred and warrant claims, net of
++non-operating investments, to debtB. This changed debt/equity weights and applied
++the debt rate and tax shield to amounts that were not financing debt.
++After: otherClaimsB is a separate equity-bridge adjustment. Gross financing debt
++sets WACC weights. The DCF, no-growth view, sum-of-parts and displayed bridge use
++these non-debt claims once. Claims still require independent verification of
++amount, valuation basis and accounting scope.
++Regression: each dollar of a bridge claim reduces equity by one dollar without
++altering WACC or operating value; a non-operating asset has the opposite effect.
++
++3. LEGACY “UNIVERSAL” DCF CORRECTED
++Before: growth capex was ignored; reported D&A was itself depreciated using a
++useful-life formula; working capital was assumed to consume 5% of revenue every
++year; sector EBITDA-style multiples were applied to FCF and blended 50/50 with
++a perpetuity. Non-recourse debt was again excluded.
++After: flat explicit forecast uses EBIT after tax + D&A - total capex - explicit
++change in working capital. Losses do not get an immediate tax refund. Positive
++terminal growth requires terminal ROIC and reinvestment g/ROIC; zero growth uses
++the supplied sustainable cash flow. All consolidated debt is deducted. Unsupported
++specialist sectors are refused. Missing inputs are unavailable, not silent zeros.
++This compatibility API is intentionally limited. It is not a full three-statement
++forecast; the richer runDcf engine remains the dashboard path.
++
++4. CONTRACTION DOES NOT AUTOMATICALLY GENERATE CASH
++Before: negative revenue growth created negative reinvestment from delta revenue
++/ sales-to-capital, implicitly assuming capital could be disposed of for cash.
++After: explicit and terminal growth reinvestment do not become negative merely
++because revenue falls. No liquidation proceeds are assumed without a disposal
++schedule. This is a conservative assumption, not a claim that real businesses
++cannot release working capital or sell assets.
++
++5. MODEL INPUTS FAIL CLOSED
++Added explicit errors for invalid/nonfinite price, revenue, shares, cash, debt,
++other claims, horizon, tax rate, margins, growth, sales-to-capital, discount rates
++and terminal growth/ROIC consistency. The horizon is bounded before loops run.
++Per-share fair value becomes unavailable on invalid inputs. The dashboard's
++headline formula is blocked, and model errors are preserved in scan diagnostics.
++The exit-multiple terminal EBITDA now uses the actual final explicit margin,
++instead of a target margin the forecast may not yet have reached.
++Corporate overhead in sum-of-parts uses the same year-specific discount factors
++as the segment cash flows.
++
++6. INPUT QUALITY AND SCAN ELIGIBILITY
++Nonfinite numbers and invalid share/price values cannot receive a verified grade.
++Currency mismatch now blocks valuation: current models require USD financials
++and a USD quote. A non-USD quote or a reported financial-currency warning is not
++resolved merely by lowering confidence. Automatic FX conversion is not added.
++Dated core source facts cannot come from after the valuation date. Core periods
++older than 550 days and quotes older than seven calendar days block valuation.
++These are conservative operational thresholds, not universal accounting rules;
++missing date metadata is still a limitation. Tests inject a fixed valuation date.
++Debt is genuinely optional in the quality check for selected equity models.
++Scanner review lists independently exclude errors, nonfinite numbers and grade
++C/D records even if a stale or malformed row says Buy. Revision 26 invalidates
++previous saved scans so old economics are not reused as new results.
++
++7. SEC QUARTER ASSEMBLY AND MISSING-DATA HELPER
++Four quarters must cover approximately a year and be adjacent without overlaps
++or gaps before they can be summed as TTM revenue. Previously only an upper bound
++on combined duration was checked. An explicitly labelled annualized fallback
++may still exist when actual TTM evidence is unavailable; it is not claimed as TTM.
++The exported sanitizeSecData helper no longer fabricates missing values from
++historical averages or zero. It returns NaN with a warning. This helper currently
++has no production caller, so this is protection against future misuse, not a
++claim of changed live data ingestion.
++
++VERIFICATION
++- Baseline dashboard: 168 tests passed before edits.
++- Revised dashboard: 180 tests passed, zero failed.
++- Revised API: 76 tests passed, zero failed.
++- Full workspace TypeScript checking passed.
++- Production dashboard and API build passed; existing bundle-size warnings remain.
++- Existing Python research suite: 52 tests passed, zero failed; engine unchanged.
++- Total: 308 passing tests. Raw logs are included in validation-r9/.
++- Two older tests that asserted incorrect economics were replaced, not deleted
++  to hide regressions. The missing-data helper test was updated accordingly.
++- New tests independently exercise accounting identities, claim invariance,
++  invalid inputs, contractions, terminal EBITDA, model entry-point propagation,
++  currency and date blocking, scanner eligibility and quarter continuity.
++- No live end-to-end provider lookup, browser interaction, full market scan,
++  deployment, or independent reconciliation against company filings was run.
++- Tests establish the specified mathematical behaviors; they do not establish
++  forecast skill, statistical calibration, or future investment performance.
++
++MATERIAL REMAINING LIMITATIONS / BEFORE CAPITAL RELIES ON THIS
++
++A. FINANCING AND DISTRESS: the main DCF still contains a heuristic funding/dilution
++scenario that issues equity at a projected market price and uses an FCFF-based
++cash balance. It is not a complete cash-to-equity/debt-service model. It lacks a
++full debt maturity, interest, covenant, refinancing, issuance-cost and recovery
++schedule. The dilution overlay is not independently validated. Companies that
++need external financing require explicit analyst review before reliance.
++
++B. CASH, CLAIMS AND TAXES: not all reported cash is distributable excess cash.
++Restricted or operationally required cash, pensions, contingent liabilities,
++convertibles, options and minority stakes may require manual reconciliation.
++Book debt can differ materially from market debt. Loss carryforwards, interest
++limitations, geographic taxes and timing of actual tax-shield use are not fully
++modeled. Debt weights are not a complete changing capital-structure forecast.
++
++C. DISCOUNT CURVE: the existing main engine still uses Treasury par yields as
++proxies for spot yields. That is an approximation, not an exact term structure.
++A rigorous version needs a bootstrapped zero curve and a consistent risk-premium
++and capital-structure path. Default rates and sector exit multiples are starting
++assumptions, not independently calibrated live market estimates.
++
++D. SOURCE QUALITY: SEC tag mappings, heuristic history splicing/rebuilding,
++reported share counts, stock splits, ADR ratios and accounting scope need
++company-level reconciliation. Merely tracing a number to a filing is not an
++independent audit of its meaning. The grade names and historical explanatory
++copy should not be interpreted as certification. Unknown dates, currency warning
++coverage, precise timestamp cutoffs and incomplete filing facts remain risks.
++
++E. SECTOR MODELS: bank regulatory capital and credit losses, insurer reserves,
++REIT recurring capex and property-level leverage, commodity price/reserve curves,
++and biotech development costs and milestone probabilities require additional
++specialized information. Industry labels alone cannot establish fair value.
++Conglomerates and firms with finance subsidiaries need segment-level analysis.
++The utility equity model can be useful, but is not the only valid utility model.
++
++F. UNCERTAINTY: normal/truncated Monte Carlo draws and heuristic scenario ranges
++are sensitivities, not empirically calibrated probabilities. Growth, margins,
++reinvestment and financing costs are correlated in real stress periods. The
++expected-return layer assumes convergence toward model value over its stated
++horizon; it is not an observed or guaranteed return forecast.
++
++G. PERFORMANCE EVIDENCE: the supplied manifest describes 40 manually chosen
++current survivors, no delisted stocks, and no exact historical S&P membership.
++It cannot support a claim of broad-market alpha or institutional capability.
++The Python test suite may validate synthetic delisting behavior without the
++actual supplied dataset containing delisted companies. Those are different facts.
++The Python research and dashboard models require a separate parity assessment
++before research performance is used to justify dashboard recommendations.
++
++PRIORITIZED NEXT VALIDATION PROGRAM
++1. Reconcile frozen snapshots to audited filings for a representative sector
++   set, including negative-equity, pre-revenue, ADR and distressed cases. Preserve
++   filing accession, availability time, reporting currency, class and unit basis.
++2. Add explicit debt-service/dilution and tax schedules, excess-cash separation,
++   and specialist inputs; block automatic actionable calls when these are material
++   and unresolved. Independently review each sector's model contract.
++3. Establish a canonical cash-flow/claim engine or enforce cross-engine parity
++   with golden company fixtures and a versioned assumption record.
++4. Obtain a survivorship-complete point-in-time dataset, historical constituents,
++   delisting returns, corporate actions and total-return benchmarks. Freeze a
++   holdout before tuning; measure forecast error and calibration by sector.
++5. Evaluate walk-forward results with turnover, spreads, fees, liquidity, sector
++   exposures and regime sensitivity. Run prospective paper portfolios before
++   claiming stock-selection skill. Do not optimize to a small survivor cohort.
++
++REFERENCE BASIS
++NYU Stern, Aswath Damodaran — Valuation framework: match cash-flow scope to the
++appropriate discount rate; growth requires reinvestment.
++https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/val.html
++https://pages.stern.nyu.edu/~adamodar/New_Home_Page/background/valintro.htm
++
++NYU Stern — Getting to equity value per share: cash, cross-holdings and minority
++claims require a bridge consistent with the operating assets being valued.
++https://pages.stern.nyu.edu/adamodar/New_Home_Page/littlebook/valuepershare.htm
++
++NYU Stern — Financial-service company characteristics: debt and reinvestment
++behave differently for financial firms; equity models require different inputs.
++https://pages.stern.nyu.edu/~adamodar/New_Home_Page/littlebook/financialsvccompanies.htm
++
++SEC — Official EDGAR data API entry point.
++https://data.sec.gov/
++
++External references support valuation principles, not an endorsement or
++independent validation of this implementation.
+--- /dev/null
++++ b/artifacts/stock-valuation-dashboard/tests/financial-integrity-r9.test.ts
+@@ -0,0 +1,104 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { runDcf, dcfDefaults, sumOfParts, scenarioDcf, monteCarloDcf } from '../src/lib/valuation-engine';
++import { assessDataQuality, type DataQualityInput } from '../src/lib/data-quality';
++import { reviewList, type ScanRow } from '../src/components/scanner-panel';
++import { valuationIssues } from '../src/lib/valuation-diagnostics';
++
++const base = { price: 20, revenueB: 100, sharesB: 10, cashB: 20, debtB: 30, years: 5, growthPct: 0, exitMultiple: 2 };
++const form = { ...dcfDefaults, riskFreePct: '4', erpPct: '5', beta: '1', taxPct: '25', marginNowPct: '20', marginTargetPct: '20', salesToCapital: '2', stableGrowthPct: '0', stableRocPct: '10', minCashPctRevenue: '0' };
++const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
++
++test('non-debt claims change equity dollar-for-dollar without changing discount rates', () => {
++  const plain = runDcf(base, form);
++  for (const claim of [-15, 0, 15, 100]) {
++    const r = runDcf({ ...base, otherClaimsB: claim }, form);
++    near(r.wacc, plain.wacc);
++    near(r.stableWacc, plain.stableWacc);
++    near(r.operatingValue, plain.operatingValue);
++    near(r.equityValue, plain.equityValue - claim);
++    near(r.perShare, plain.perShare - claim / base.sharesB);
++  }
++});
++
++test('constant no-growth cash flows reconcile to perpetuity and the full equity bridge', () => {
++  const r = runDcf({ ...base, nonRecourseDebtB: 20, otherClaimsB: 5 }, form);
++  near(r.operatingValue, 15 / r.wacc);
++  near(r.perShare, (15 / r.wacc + 20 - 30 - 5) / 10);
++});
++
++test('invalid economic inputs produce explicit errors and cannot produce fair value', () => {
++  const invalid = [
++    runDcf({ ...base, sharesB: 0 }, form), runDcf({ ...base, price: Infinity }, form),
++    runDcf({ ...base, debtB: -1 }, form), runDcf({ ...base, cashB: NaN }, form),
++    runDcf({ ...base, years: Infinity }, form), runDcf({ ...base, years: 0 }, form),
++    runDcf(base, { ...form, taxPct: '-1' }), runDcf(base, { ...form, taxPct: '101' }),
++    runDcf(base, { ...form, salesToCapital: '0' }), runDcf(base, { ...form, salesToCapital: '-2' }),
++    runDcf(base, { ...form, marginTargetPct: '101' }),
++    runDcf(base, { ...form, stableGrowthPct: '20' }),
++    runDcf(base, { ...form, stableGrowthPct: '3', stableRocPct: '2' }),
++    runDcf({ ...base, growthPct: -100 }, form),
++  ];
++  for (const r of invalid) { assert.ok(Number.isNaN(r.perShare)); assert.ok(r.validationErrors.length); }
++});
++
++test('revenue contraction cannot invent proceeds from selling operating capital', () => {
++  const r = runDcf({ ...base, growthPct: -20 }, { ...form, stableGrowthPct: '-2' });
++  assert.ok(r.rows.every(row => row.reinvestment >= 0));
++  assert.equal(r.stableReinvestRate, 0);
++});
++
++test('exit EBITDA uses the actual final forecast margin if the target is beyond the horizon', () => {
++  const r = runDcf(base, { ...form, marginTargetPct: '40', yearsToTargetMargin: '10', terminalMultipleWeightPct: '100', terminalExitEbitda: '10' });
++  near(r.ebitdaN, r.rows.at(-1)!.revenue * r.rows.at(-1)!.margin);
++});
++
++test('sum-of-parts includes consolidated non-recourse debt and non-debt claims once', () => {
++  const b = { ...base, otherClaimsB: 5, nonRecourseDebtB: 25 };
++  const segments = [0.4, 0.6].map((w, i) => ({ key: String(i), name: String(i), revenueB: 100 * w, growthPct: 0, marginNowPct: 20, marginTargetPct: 20 }));
++  near(sumOfParts(b, form, {}, segments, 0).perShare, runDcf(b, form).perShare);
++});
++
++test('scenario and simulation entry points propagate invalid share counts', () => {
++  const invalid = { ...base, sharesB: 0 };
++  assert.ok(Number.isNaN(scenarioDcf(invalid, form, {}, [{ key: 'base', label: 'Base', growthPct: 0, weight: 1 }]).weighted));
++  const mc = monteCarloDcf(invalid, form, {}, { growthSdPts: 0, marginSdPts: 0, s2cLogSd: 0, rocSdPts: 0, stableGrowthSdPts: 0, waccSdPts: 0 }, { runs: 100 });
++  assert.ok(Number.isNaN(mc.p50));
++});
++
++const quality: DataQualityInput = { loaded: true, price: 20, priceSource: { source: 'fixture', currency: 'USD' }, revenueB: 100, sharesB: 10, cashB: 20, debtB: 30, sources: ['Revenue (TTM)', 'Shares used in per-share value', 'Cash + short-term investments', 'Total debt'].map(field => ({ field })), warnings: [], historyYears: 5 };
++
++test('currency mismatches block valuation rather than merely reducing confidence', () => {
++  assert.equal(assessDataQuality({ ...quality, priceSource: { source: 'fixture', currency: 'EUR' } }).grade, 'D');
++  assert.equal(assessDataQuality({ ...quality, warnings: ['Revenues is reported in EUR, not USD — convert before comparing to the share price.'] }).grade, 'D');
++});
++
++test('nonfinite and nonpositive critical data do not earn a verified grade', () => {
++  for (const sharesB of [0, -1, NaN, Infinity]) assert.equal(assessDataQuality({ ...quality, sharesB }).grade, 'D');
++  for (const price of [0, -1, NaN, Infinity]) assert.equal(assessDataQuality({ ...quality, price }).grade, 'D');
++  assert.equal(assessDataQuality({ ...quality, revenueB: NaN }).grade, 'D');
++  assert.equal(assessDataQuality({ ...quality, debtB: NaN }).grade, 'C');
++  assert.equal(assessDataQuality({ ...quality, debtB: null, debtOptional: true }).grade, 'A');
++});
++
++test('scanner independently rejects corrupt or unverified buy candidates', () => {
++  const row: ScanRow = { ticker: 'TEST', name: 'Test', businessType: 'Industrial', floatB: 1, price: 20, value: 30, gap: 0.5, buyBelow: 24, call: 'Buy', overallCall: 'Buy', lean: null, confidence: 'High', dataGrade: 'A', error: null };
++  assert.equal(reviewList([row], 'any', false).length, 1);
++  for (const change of [{ gap: Infinity }, { value: Infinity }, { price: Infinity }, { dataGrade: 'C' }, { dataGrade: 'D' }, { error: 'lookup failed' }]) {
++    assert.equal(reviewList([{ ...row, ...change }], 'any', false).length, 0);
++  }
++});
++
++test('invalid-model diagnostics survive into scan result records', () => {
++  const issues = valuationIssues({ loaded: true, grade: 'A', checks: [], industry: 'industrial', specialKind: null, special: null, value: null, price: 20, modelErrors: ['Sales-to-capital must be positive.'] });
++  assert.equal(issues[0].code, 'INVALID_MODEL_INPUT');
++  assert.match(JSON.stringify(issues), /Sales-to-capital/);
++});
++
++test('dated core facts and quotes must be available and sufficiently recent at the valuation cutoff', () => {
++  const q = { ...quality, asOfDate: '2026-10-21' };
++  assert.equal(assessDataQuality({ ...q, sources: [{ field: 'Revenue (TTM)', periodEnd: '2020-12-31', filed: '2021-02-01' }] }).grade, 'D');
++  assert.equal(assessDataQuality({ ...q, sources: [{ field: 'Revenue (TTM)', periodEnd: '2026-09-30', filed: '2026-11-01' }] }).grade, 'D');
++  assert.equal(assessDataQuality({ ...q, priceSource: { source: 'fixture', currency: 'USD', asOf: '2026-10-01' } }).grade, 'D');
++  assert.equal(assessDataQuality({ ...q, priceSource: { source: 'fixture', currency: 'USD', asOf: '2026-10-22' } }).grade, 'D');
++});
+--- /dev/null
++++ b/artifacts/api-server/tests/ttm-integrity-r9.test.ts
+@@ -0,0 +1,14 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { ttmFromFacts, type Fact } from '../src/lib/stock-valuation/sec';
++const fact = (start: string, end: string, val = 10): Fact => ({ start, end, val, accn: 'fixture', filed: '2025-02-01', form: '10-Q' });
++const quarters = [fact('2024-01-01', '2024-03-31'), fact('2024-04-01', '2024-06-30'), fact('2024-07-01', '2024-09-30'), fact('2024-10-01', '2024-12-31')];
++test('four contiguous quarters produce actual TTM revenue', () => {
++  assert.equal(ttmFromFacts(quarters, 'Revenues', 'USD', false)?.value, 40);
++});
++test('overlapping or gapped quarters cannot be added into a claimed TTM', () => {
++  const overlap = [...quarters]; overlap[1] = fact('2024-03-30', '2024-06-28');
++  const gap = [...quarters]; gap[1] = fact('2024-04-03', '2024-06-30');
++  assert.equal(ttmFromFacts(overlap, 'Revenues', 'USD', false), null);
++  assert.equal(ttmFromFacts(gap, 'Revenues', 'USD', false), null);
++});

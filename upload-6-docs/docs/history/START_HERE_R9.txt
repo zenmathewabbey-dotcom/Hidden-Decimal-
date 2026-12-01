@@ -1,0 +1,42 @@
+HIDDEN DECIMAL — FINANCIAL INTEGRITY REVISION R9
+Review date: October 21, 2026
+Model version: 2026.10.21-r9 | Scanner cache revision: 26
+
+Read FINANCIAL_MODEL_AUDIT_R9.txt before using the revised valuations.
+This source replaces the uploaded source package. It has not been deployed.
+Historical change logs and validation reports describe earlier versions; the R9
+report takes precedence for the changes and validation performed in this review.
+
+INSTALL AND VERIFY
+  pnpm install --frozen-lockfile
+  pnpm --filter @workspace/stock-valuation-dashboard test
+  pnpm --filter @workspace/api-server test
+  pnpm run build:valuation
+  cd artifacts/api-server/alpha-research/package
+  python3 -m unittest discover -s tests -v
+
+Use the existing deployment instructions and set a real SEC_USER_AGENT identity.
+No credentials are supplied by this revision. Dependencies are not included.
+The production build was verified; live provider calls and a complete market scan
+were not executed in this review. Existing scanner caches are invalidated by the
+revision change. Rescan companies instead of comparing cached older-model values.
+
+WHAT TO EXPECT
+- Values may fall where non-recourse debt was previously omitted.
+- Non-debt claims no longer distort WACC, so values can move either direction.
+- Contracting businesses no longer receive assumed cash from asset disposals.
+- Invalid, mismatched-currency or stale/future-dated inputs can withhold a value.
+- Banks, insurers, REITs, resource and pre-revenue businesses still require their
+  existing specialist models and adequate inputs; missing specialist inputs are
+  not replaced with an ordinary-company DCF.
+
+COMPATIBILITY CHANGE
+The exported runUniversalValuation compatibility function now requires explicit
+changeInNWC. Positive terminal growth also requires terminalRoc. Missing inputs
+return NaN (unavailable). It deducts total capex and all consolidated debt and no
+longer blends arbitrary sector multiples into free-cash-flow terminal values.
+This function is not the dashboard's primary valuation engine. Existing external
+callers must adopt the additional inputs or use runDcf for growth/margin paths.
+
+Included: revised source, original research data, financial audit, source diff,
+source change manifest, and raw verification logs in validation-r9/.

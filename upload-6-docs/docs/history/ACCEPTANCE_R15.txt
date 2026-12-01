@@ -1,0 +1,64 @@
+Hidden Decimal R15 — acceptance validation, 2026-10-21
+
+Release: 2026.10.21-r15; model revision 13; scanner revision 31.
+Result: all executed acceptance gates passed.
+
+RESULTS
+Dashboard: 220 tests passed, 0 failed.
+API: 92 tests passed, 0 failed.
+Python research: 65 tests passed.
+Total: 377 automated tests. Separate browser workflow: 20 checks passed,
+no uncaught browser errors. Workspace typecheck and production dashboard/API
+build passed. A nonfatal existing tooltip sourcemap warning remains.
+
+The dashboard tests include 750 analytical reference cases, grouped into three
+tests: 250 DCF, 250 residual-income, 250 AFFO. They are NOT 750 companies.
+A separate Python Decimal implementation calculates closed-form references
+without importing the production valuation engines. Comparisons use relative
+1e-9 tolerance (absolute 1e-9 near zero). These cases vary inputs and forecast
+horizons under constant-economics assumptions; they do not validate every
+possible multistage forecast. Existing filing and linked-statement tests also
+passed as part of the suite.
+
+FIXED
+Blank required dashboard inputs were converted to zero before engine validation.
+Price, revenue, shares, cash, debt and growth now retain invalid/missing status.
+Invalid inputs withhold the investment call; browser checks directly confirm
+blank debt and growth withhold both headline value and call, and restoring
+valid inputs restores a value. Explicit zero specialist tax is preserved.
+The scanner revision invalidates older stored scan results for recomputation.
+
+BROWSER TEST CORRECTION
+The old replay used today's clock with historical data, causing stale-data
+rejections that masked successful-value behavior. R15 aligns the browser clock
+to 2025-03-03 and checks actual calculated values. The first revised run failed
+an inherited expectation that a REIT with missing corporate debt must have no
+call. AFFO is an equity cash flow; corporate debt is not subtracted again.
+That test now checks a finite REIT equity valuation and separately checks that
+a failed security lookup yields no call. This was an expectation correction,
+not evidence that every REIT requires no debt information for risk assessment.
+
+SCOPE AND LEAKAGE
+The browser uses recorded provider data and synthetic prices, a four-symbol
+universe (AAPL, JPM, O, BAD), and real application scan/quote/valuation code.
+It is not a live full-market scan or a test of current vendor availability.
+The Python suite includes the existing leakage and exposure controls. These
+software checks do not make historical outcomes unseen. Existing historical
+results remain development-exposed; the survivor-only historical universe is
+not a valid delisting-inclusive proof of stock-selection performance.
+No new unseen investment-performance evaluation was performed in R15.
+No claim of guaranteed returns, exhaustive all-stock support, or zero defects
+is made. Unsupported or unreconciled inputs must remain withheld.
+
+REPRODUCTION (from project root, dependencies installed)
+python3 validation-r15/generate-independent-cases.py
+pnpm -C artifacts/stock-valuation-dashboard test
+SEC_MAX_RETRIES=0 pnpm -C artifacts/api-server test
+(cd artifacts/api-server/alpha-research/package && python3 -m unittest discover -s tests -v)
+pnpm build:valuation
+node validation-r15/browser-workflow.cjs
+
+Browser reproduction requires Playwright, Chromium (override path with
+VALIDATION_CHROMIUM), and original filing HTML obtainable with the bundled
+validation-r11 fetch scripts. The browser runner uses localhost port 3000.
+Logs, generated references and browser results are in validation-r15/.

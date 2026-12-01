@@ -1,0 +1,173 @@
+HIDDEN DECIMAL — VALIDATION ROUND R11
+October 21, 2026
+
+VERDICT
+This round identified and corrected material extraction and historical-validation
+weaknesses. It provides stronger evidence of accounting and workflow reliability.
+It does not establish 9/10 investment readiness, full-market accuracy, or alpha.
+The requested survivorship-complete historical investment test remains blocked
+by missing verified security histories and universe membership data.
+
+1. ORIGINAL-FILING RECONCILIATION
+Purposive cases: AAPL, NKE, JPM, Realty Income (O), XOM, legacy BBBY and SIVB.
+Survivors use annual filings for fiscal 2024. SVB uses fiscal 2022; legacy BBBY
+uses fiscal 2021 ending February 26, 2022, filed April 21, 2022. These failed
+companies were selected as stress cases after their failures, not as an ex-ante
+investment sample. The cohort is not statistically representative of all stocks.
+
+The production TypeScript extractor read SEC companyfacts filtered to the
+valuation date. A separate Python HTML parser read numeric inline XBRL from the
+original accession documents, including units, scales, signs, reporting periods
+and dimensional-context exclusions. Balance-sheet identities, annual revenue,
+cash/investments, debt, the declared share basis and selected CFO-minus-capex
+figures were compared. Original accession URLs, hashes and extracted numeric
+facts are supplied. This is independent implementation checking by the same
+review process, not an external accountant's assurance opinion.
+
+Result: 38 of 39 checks matched after corrections. Debt for Realty Income remains
+unresolved by the generic extractor because its line of credit/commercial paper
+uses an issuer extension. The original filing identifies material notes/secured
+borrowings in addition to that line. The old $0.0673bn partial extraction is now
+withheld; it is not treated as a complete debt figure. The indicative original-
+filing sum is $23.945767bn including separately disclosed finance leases, subject
+to reconciliation of the issuer's specific debt presentation.
+
+Selected before/after corrections (billions unless shares noted):
+- AAPL debt: 106.629 -> 107.525, including 0.896 of separate finance leases.
+- XOM debt: 41.647 -> 41.710, adding short-term bank notes. Combined debt/lease
+  totals are not charged finance leases a second time.
+- XOM share fallback: 4.419bn from a 2013 weighted-average period -> 4.353bn
+  period-end 2024 common shares. Old denominator fallback is rejected.
+- JPM debt: 52.893 -> 454.311, including the long-term debt concept that already
+  includes current maturities. Deposits/repo are excluded from this debt metric;
+  banks remain on equity valuation, not an ordinary enterprise debt subtraction.
+- SVB annual revenue: 1.503 -> 6.213, net interest income plus noninterest income
+  instead of only customer-contract revenue. The profile history is corrected too.
+- Legacy BBBY debt: 1.179776 -> 1.217717, including separate finance leases.
+- O debt: partial total -> unavailable with explicit reconciliation warning.
+
+The share checks establish agreement with the declared share basis, not proof
+that annual weighted-average diluted shares are a current capitalization count.
+The HTTP quote route attempts a newer cover-page count. Cash checks establish
+reported amounts, not that all investments/restricted balances are distributable.
+CFO-minus-capex comparison permits existing three-decimal-billion rounding.
+These are additional limits of the 38 matched figures.
+
+2. INDEPENDENT VALUATION CALCULATIONS
+Three explicit scenarios use reported opening balances for Apple, Nike and
+legacy Bed Bath & Beyond. The separate Python ledger computes working capital,
+interest, taxes, NOL usage, dividends, debt sweeps, cash balances and discounted
+shareholder proceeds. Production TypeScript results agree within 1e-8 in the
+comparison units, or correctly reject the same unfunded/negative-terminal case.
+Nike and Apple produce finite conditional values; BBBY does not.
+
+These are deliberately specified numerical validation scenarios, not forecasts
+that existed in the historical period and not investment recommendations. Fixed
+3% operating growth, 25% taxes and specified discount/terminal assumptions are
+validation inputs. They must not be interpreted as the app predicting failure or
+success before it happened. Manual NOL and financing commitments still need
+company-specific verification.
+
+3. POINT-IN-TIME AND DELISTING SAFETY CORRECTIONS
+- Date-only SEC facts filed on the valuation day are excluded from historical
+  close valuations. Their acceptance time may have been after the close. The
+  conservative prior-filing-day rule prevents this source of look-ahead bias.
+- The historical date parser rejects impossible dates such as February 30.
+- Historical return calculations reject a last quote more than seven calendar
+  days short of the requested endpoint. A stale last traded price cannot stand
+  in for a completed investment horizon. The seven-day tolerance accommodates
+  weekends/holidays; shorter suspensions still need a proper trading calendar.
+- Known legacy BBBY/BBBYQ and SIVB/SIVBQ identity hazards are blocked by the
+  quote route pending verified security-level histories. This is a limited
+  hazard list, not a complete historical ticker/security master.
+- Separate finance leases are added to ordinary debt totals unless already
+  included in an explicit combined debt-and-lease total.
+- The Python data audit now reports performance-readiness blockers, separately
+  from structural validity. Boolean source attestations alone are not an audit.
+
+Legacy Bed Bath & Beyond's September 29, 2023 8-K documents cancellation of its
+common equity without consideration. That event is stored with the old CIK and
+source. It is not applied to a later business using the brand or ticker.
+For SVB, bank closure, exchange suspension and parent-common final recovery are
+distinct. No zero-recovery value was invented.
+
+Attempts to retrieve complete legacy price histories through the existing public
+price provider failed (SVBQ 404; BBBYQ timeout). Those observations are retained.
+They do not prove no data source exists; they mean the needed verified histories
+were not obtained in this review. Synthetic bankruptcy tests validate mechanics
+but cannot replace observed delisting-inclusive investment data.
+
+4. REAL BROWSER AND HTTP WORKFLOW
+Chromium executed the built application against real API routes with a provider
+replay preload. SEC facts and original filing HTML were recorded inputs; prices
+were explicitly synthetic. Four jobs: AAPL, JPM, O and a missing-security fixture.
+Eleven assertions passed, including quote extraction, finance-lease debt,
+historical identity refusal, scan start/stop/reload/resume, exactly one row per
+ticker, retries and explicit failure, no uncaught browser error, and opening the
+statement workbench after a stock lookup. Retry clocks were accelerated in the
+test; production delays were not shortened.
+
+This checks application orchestration and extraction with controlled data. It
+is not a live full-market scan, load test, or an assessment of provider uptime.
+A separate live smoke test reached a public price but lacked SEC_USER_AGENT;
+the app withheld financial data and a valuation. The source package requires
+that deployment configuration; no contact credentials were fabricated.
+
+5. HISTORICAL INVESTMENT REPLAY: CONDITIONAL DEVELOPMENT RESULTS
+Engine: existing Python alpha_research v1.3, not the dashboard DCF or linked
+statement engine. Existing 63-session configuration and trading costs were
+preserved. Period: January 2020–December 2025. Universe: 40 retrospectively
+selected surviving companies. Rebalanced monthly with past-label availability
+checks and model selection. This is not a newly untouched holdout: the engine
+and dataset already formed part of development work.
+
+Net model CAGR:                       16.30%
+SPY total-return-proxy CAGR:           14.81%
+Difference in annualized growth:       +1.49 percentage points
+Model maximum drawdown:               -32.34%
+Benchmark maximum drawdown:           -33.72%
+Information ratio:                     0.316
+Market beta:                           1.043
+Descriptive 95% block-bootstrap
+interval for annualized difference:    -2.24 to +5.12 percentage points
+
+The interval includes underperformance. It is not corrected for researcher
+selection and cannot establish a persistent investment advantage. The benchmark
+is dividend-adjusted SPY, not the official S&P 500 total-return index.
+
+Coverage: 2,880 security-months; 1,299 received Buy/Hold/Sell, 1,581 insufficient
+evidence (54.9%). Missing snapshots: 865; mismatched cash/debt dates: 480;
+unresolved debt-component coverage: 220; missing prior-year bank equity: 16.
+No terminal events are present in the observed dataset. Point-in-time structure
+and passing tests do not repair survivorship bias or source mapping problems.
+Full signals, models, trades and NAV series are included in survivor-development/.
+The raw run records the code hash at execution; the later readiness-only metadata
+addition does not change those archived returns or retrospectively relabel them.
+
+6. SOFTWARE EVIDENCE
+208 dashboard tests, 86 API tests, 55 Python tests: 349 passed.
+11 additional real-browser workflow assertions passed.
+Full workspace TypeScript checks and production dashboard/API builds passed.
+New tests include original-filing regressions, incomplete debt refusal, same-day
+publication exclusion, impossible dates, stale return endpoints, legacy ticker
+hazards, independent financial-statement cases and evidence-readiness gates.
+An older test expecting 5.0bn debt with a separately disclosed 0.2bn finance lease
+was corrected to 5.2bn; overlapping notes remain excluded. This changes an
+incorrect expectation rather than hiding a regression.
+Existing bundle-size and tooltip sourcemap warnings remain.
+
+7. REQUIREMENTS TO COMPLETE THE UNBIASED INVESTMENT TEST
+Needed inputs are historical membership/listing intervals, stable security IDs
+with ticker changes, original filing acceptance timestamps, total-return paths
+through delisting (including recovery, liquidation/merger proceeds and later
+shareholder distributions), and audited corporate-action treatment. Supply a
+vendor export or authorized data connection covering these fields. A final
+holdout must be untouched by model selection, include multiple market regimes,
+and report coverage, costs, uncertainty and comparison with simple baselines.
+Do not simply append two famous failures to the 40 winners and call that an
+unbiased universe. Do not raise the model to 9/10 based on test counts alone.
+
+Sources and exact comparison results: validation-r11/sources/filings.json,
+independent-inline.json, terminal-events.json and filing-reconciliation.json.
+No system deployment or trading was performed. R11 supersedes earlier audit
+statements where these findings differ. Rescan after installing revision 28.

@@ -1,0 +1,5 @@
+{
+  "purpose": "Original-source event evidence; not a complete price history or unbiased sample",
+  "events": [{"security_id":"CIK0000886158-legacy-common","ticker_at_event":"BBBYQ","effective_date":"2023-09-29","published_at":"2023-09-29T20:23:06Z","kind":"equity_cancellation","terminal_common_consideration":0,"source":"https://www.sec.gov/Archives/edgar/data/886158/000119312523247428/d579010d8k.htm","source_section":"Cautionary Note to Holders of the Company's Common Stock and Series A Convertible Preferred Stock","interpretation":"All legacy common and Series A equity cancelled without consideration. This is not the later company using the BBBY brand/ticker."}],
+  "unresolved": [{"security_id":"CIK0000719739-common","ticker":"SIVB/SIVBQ","reason":"Bank closure, Nasdaq suspension and parent common-stock final recovery are distinct events. No zero-recovery assumption supplied."}]
+}

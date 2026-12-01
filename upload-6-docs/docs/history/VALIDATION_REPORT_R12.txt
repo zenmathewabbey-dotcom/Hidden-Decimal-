@@ -1,0 +1,82 @@
+R12 — leakage controls and honest evaluation status
+Date: 2026-10-21
+Scope: Python alpha_research engine, CLI, report, holdout, and input manifest.
+
+WHAT WAS FIXED
+1. Historical seals can no longer label observed, potentially inspected data as
+   a final holdout. seal/final accept synthetic fixtures only. Old adaptive seals
+   are rejected before any opening marker is written. Existing code/config/data
+   fingerprint and exclusive opening protections remain.
+2. Added backtest --evaluation-mode frozen. Only labels matured before the first
+   execution enter training. Model selection, medians, clipping quantiles, scales,
+   coefficients and residual bands are fixed once. Later features remain point-in-
+   time observations; later test outcomes never refit the frozen model. Insufficient
+   training history fails closed instead of becoming a benchmark-only apparent test.
+3. Rolling-adaptive evaluation remains supported and explicitly named. Learning
+   from earlier matured test outcomes can be a legitimate predeclared online policy,
+   but it is different from a frozen holdout. No claim of independent custody is made.
+4. Bundled observed data is explicitly marked DEVELOPMENT_EXPOSED. Readiness rejects
+   it as an untouched test even if all vendor completeness attestations are true.
+   JSON and newly generated HTML reports prominently label development status.
+5. register-forward creates an exclusive future-dated registration containing a
+   frozen fitted bundle, model/config/data/source hashes, primary metric, costs and
+   monthly execution policy. Past start dates and future training sessions are
+   rejected. Registration is local and not a trusted timestamp or execution service.
+
+WHAT CANNOT BE PROVEN LOCALLY
+All previously inspected prices, filings, samples and replay outcomes remain
+exposed. A new random split, filename, seal, or checksum cannot undo that exposure.
+No claim can be made that this assistant has never encountered public historical
+information in pretraining. Software perturbation tests show specific causal
+isolation properties; they do not prove that the dataset or research decisions
+are free of every form of leakage.
+
+The strongest practical next test is a prospectively registered future interval:
+- An independent custodian retains timestamped source, environment/dependency
+  versions, training data, frozen bundle and evaluation protocol before it begins.
+- Freeze universe eligibility, stable security identities, data availability rules,
+  benchmark, transaction costs, horizon, primary metric, test end and missing-data
+  treatment. Do not stop early because the result looks good.
+- Log inputs and predictions before execution in externally retained records.
+  Include all eligible companies and failures. Record missing predictions too.
+- Keep outcome-based tuning separate. Any strategy change starts a new candidate
+  and new future test; retain the count and identity of all attempted candidates.
+- At the predeclared end, have the custodian evaluate every scheduled observation,
+  including failed/delisted names, with independently verified total returns.
+- Report descriptive uncertainty and all registered comparisons; do not claim
+  significance from choosing the best of many unreported experiments.
+
+A custodian-held historical sample can help, but it cannot establish that public
+history was absent from a developer's or language model's prior knowledge.
+The register-forward command is preparation only. The current package does not
+supply a trusted custodian, automated prospective feed, or independently certified
+future evaluator. No live prospective trial has been started by this update.
+
+REMAINING DATA BLOCKER — NOT FIXED BY THIS RELEASE
+The observed input still contains 40 retrospectively chosen surviving companies,
+with no terminal events. Synthetic bankruptcy/acquisition tests do exercise code,
+but are not observed evidence of delisting-inclusive performance.
+A complete import needs:
+- stable security identifiers and dated ticker/identifier mappings;
+- historical eligible universe intervals with original known_at/end_known_at;
+- continuous security-level close and total-return histories, benchmark included;
+- original filing/publication times for every financial input, including revisions;
+- splits/dividends/spinoffs/merger treatment and terminal cash or equity recoveries;
+- a documented treatment of unresolved recoveries and independently audited coverage.
+Do not substitute zero for every delisting, carry stale prices as complete horizons,
+or silently drop a failed security. Existing data shape validation and readiness
+checks remain active. The prior BBBY cancellation reference alone cannot reconstruct
+a complete investable return history; SIVB recovery remains unresolved.
+
+VERIFICATION
+65 Python tests passed, including 10 new R12 checks.
+See validation-r12/python-tests.log for the actual suite result.
+New adversarial tests cover future feature/label mutation, future snapshots,
+single-fit frozen evaluation, inadequate history rejection, observed/legacy seal
+rejection, prospective date checks, exposure gates, and the full final CLI flow.
+Existing tests cover future price mutation, purged label horizons, filing field
+availability, splits and synthetic terminal losses.
+These are software checks, not an investment performance result. No new historical
+performance search was run to select or improve the strategy in R12.
+R11 API/dashboard and browser results remain documented in their own report; they
+were not rerun because this change is confined to the Python research workflow.

@@ -1,0 +1,176 @@
+{
+  "band": "all",
+  "modelRevision": 31,
+  "running": false,
+  "jobs": [
+    {
+      "ticker": "AAPL",
+      "name": "AAPL",
+      "cik": "0",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    },
+    {
+      "ticker": "JPM",
+      "name": "JPM",
+      "cik": "1",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    },
+    {
+      "ticker": "O",
+      "name": "O",
+      "cik": "2",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    },
+    {
+      "ticker": "BAD",
+      "name": "BAD",
+      "cik": "3",
+      "exchange": "TEST",
+      "floatB": 100,
+      "floatAsOf": "2024-12-31"
+    }
+  ],
+  "idx": 4,
+  "rows": [
+    {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "businessType": "Technology hardware",
+      "floatB": 100,
+      "price": 100,
+      "value": 89.61064130871489,
+      "gap": -0.10389358691285111,
+      "buyBelow": 71.68851304697192,
+      "call": "Fairly valued",
+      "overallCall": "Hold",
+      "lean": null,
+      "confidence": "Medium",
+      "industry": "mature",
+      "valuationIssues": [],
+      "valuationAssumptions": {
+        "growthPct": 5.3,
+        "marginNowPct": 31.5,
+        "marginTargetPct": 31.1,
+        "salesToCapital": 4.45,
+        "salesToCapitalTarget": 4.92,
+        "forecastYears": 5,
+        "waccPct": 9.166638882426136,
+        "stableGrowthPct": 2.5
+      },
+      "dataGrade": "A",
+      "error": null
+    },
+    {
+      "ticker": "JPM",
+      "name": "JPMORGAN CHASE & CO",
+      "businessType": "Bank / lender",
+      "floatB": 100,
+      "price": 100,
+      "value": 219.50624439254898,
+      "gap": 1.1950624439254898,
+      "buyBelow": 175.6049955140392,
+      "call": "Undervalued",
+      "overallCall": "Hold",
+      "lean": null,
+      "confidence": "Medium",
+      "industry": "bank",
+      "valuationIssues": [],
+      "dataGrade": "B",
+      "error": null
+    },
+    {
+      "ticker": "O",
+      "name": "REALTY INCOME CORPORATION",
+      "businessType": "Real estate investment trust",
+      "floatB": 100,
+      "price": 100,
+      "value": 60.82239298294999,
+      "gap": -0.3917760701705001,
+      "buyBelow": 48.65791438636,
+      "call": "Overvalued",
+      "overallCall": "Hold",
+      "lean": null,
+      "confidence": "Medium",
+      "industry": "reit",
+      "valuationIssues": [],
+      "dataGrade": "B",
+      "error": null
+    },
+    {
+      "ticker": "BAD",
+      "name": "BAD",
+      "businessType": "Classification unavailable",
+      "floatB": 100,
+      "price": null,
+      "value": null,
+      "gap": null,
+      "buyBelow": null,
+      "call": "No value",
+      "overallCall": "No call",
+      "lean": null,
+      "confidence": "Low",
+      "industry": null,
+      "valuationIssues": [
+        {
+          "code": "INVALID_MODEL_INPUT",
+          "message": "Price, revenue and shares must be positive and finite."
+        },
+        {
+          "code": "INVALID_MODEL_INPUT",
+          "message": "Cash and debt must be finite and nonnegative; other claims must be finite."
+        },
+        {
+          "code": "INVALID_MODEL_INPUT",
+          "message": "Non-recourse debt must be a reconciled subset of total debt."
+        },
+        {
+          "code": "INVALID_MODEL_INPUT",
+          "message": "A continuing-business perpetuity requires positive sustainable cash flow; use a finite-life or distress model otherwise."
+        },
+        {
+          "code": "INVALID_MODEL_INPUT",
+          "message": "Model did not produce a finite equity value."
+        },
+        {
+          "code": "DATA_NOT_READY",
+          "message": "Financial lookup has not produced a usable company snapshot."
+        },
+        {
+          "code": "DATA_QUALITY_BLOCK",
+          "message": "Valuation blocked by filing-data grade D. Financial data: Lookup failed: Price unavailable (Yahoo Finance: HTTP 404). Enter the price manually or add FMP_API_KEY as a fallback. BAD not found in SEC EDGAR (non-US listings, ETFs and funds aren't covered)."
+        },
+        {
+          "code": "UNSUPPORTED_MODEL",
+          "message": "No supported industry valuation model is assigned. Review the business classification."
+        },
+        {
+          "code": "INVALID_PRICE",
+          "message": "A positive, finite market price is unavailable. A valuation may exist, but a price/value comparison cannot be made."
+        }
+      ],
+      "valuationAssumptions": {
+        "growthPct": 28.999999999999996,
+        "marginNowPct": 40,
+        "marginTargetPct": 38,
+        "salesToCapital": 1.5,
+        "salesToCapitalTarget": 1.5,
+        "forecastYears": 5,
+        "waccPct": 9.47,
+        "stableGrowthPct": 3
+      },
+      "dataGrade": "D",
+      "error": "Lookup failed: Price unavailable (Yahoo Finance: HTTP 404). Enter the price manually or add FMP_API_KEY as a fallback. BAD not found in SEC EDGAR (non-US listings, ETFs and funds aren't covered)."
+    }
+  ],
+  "attempt": 0,
+  "streak": 1,
+  "note": null,
+  "startedAt": "2025-03-03T15:00:00.397Z",
+  "finishedAt": "2025-03-03T15:21:03.844Z"
+}

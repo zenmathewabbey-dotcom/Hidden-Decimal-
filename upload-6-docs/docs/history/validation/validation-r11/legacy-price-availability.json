@@ -1,0 +1,14 @@
+[
+  {
+    "symbol": "BBBYQ",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BBBYQ?period1=1640995200&period2=1704067200&interval=1d&events=div%2Csplit",
+    "status": "unavailable",
+    "error": "<urlopen error timed out>"
+  },
+  {
+    "symbol": "SIVBQ",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SIVBQ?period1=1640995200&period2=1704067200&interval=1d&events=div%2Csplit",
+    "status": "unavailable",
+    "error": "HTTP Error 404: Not Found"
+  }
+]

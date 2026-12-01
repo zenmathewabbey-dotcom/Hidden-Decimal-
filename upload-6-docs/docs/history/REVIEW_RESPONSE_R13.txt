@@ -1,0 +1,86 @@
+R13 EXTERNAL REVIEW RESPONSE — 2026-10-21
+
+ASSESSMENT
+The review's main distinction is correct: sound conditional valuation arithmetic
+and software tests do not establish a profitable stock-selection rule. A precise
+5/10 score is subjective; the evidence does not support calling this institutional-
+grade or a demonstrated market-beating strategy. Earlier feature expansion did not
+resolve that evidence gap.
+
+Verified from the existing R11 report, without rerunning strategy selection:
+- Python value-only control CAGR 13.5717%, benchmark-relative CAGR -1.2381 points.
+- Separate Python forecast CAGR 16.3016%, benchmark-relative CAGR +1.4918 points.
+- Descriptive 95% bootstrap difference interval -2.2432 to +5.1233 points.
+These results use a retrospectively selected 40-survivor dataset. The Python value
+control is not an end-to-end test of the dashboard's current valuation engine.
+The 2015-2019 assertion and exact code-size/version-count assertions were not
+independently re-audited in this pass. No new efficacy claim follows from R13.
+
+CONFIRMED DEFECTS AND CHANGES
+1. Debt overlap: LongTermDebt includes current and noncurrent amounts. Prefer this
+   aggregate over its component tags and do not add DebtCurrent/LongTermDebtCurrent
+   again. Independently tagged short-term borrowing and finance leases remain
+   included. Replaced truthiness with null checks so zero current maturities are
+   not replaced by a broader debt aggregate.
+   Taxonomy reference: FASB 2012 taxonomy release notes, LongTermDebt definition:
+   https://storage.fasb.org/US-GAAP-ReleaseNotes-2012-01-31Final.pdf
+2. SEC cache: expired responses were returned as successful values and then
+   re-stamped. Expired entries now fail closed after unsuccessful refresh. They
+   remain expired on repeated calls. A successful fetch restores service.
+   Tradeoff: financial-data availability decreases during SEC outages; identity
+   may remain available, but old financials are not presented as a fresh fetch.
+3. Alphabet: the date guard was intentional filing-specific verification, not a
+   safe generic rule to delete. The old code already issued an unreconciled-assets
+   warning, so 'without warning' was inaccurate. However, it still allowed an
+   indicative value omitting the balance. Unreconciled investment/convertible
+   bridges now receive grade D, blocking the displayed formula fair value. An
+   Alphabet filing after the verified date requires reconciliation even if the
+   investment tag disappears. June verification requires the investment fact
+   itself to match the verified date. Notes also survive the no-annual-history
+   fallback. No June amount is fabricated or carried forward as a current fact.
+4. Foreign listed-share basis: no reliable ratio conversion was implemented.
+   Foreign reporting forms (20-F/40-F/6-K, including amendments) now trigger a
+   conservative share-basis gate. Ordinary share counts are withheld, and the
+   quote route cannot restore them via the generic cover-page parser.
+   This is a coverage restriction, NOT complete ADR support or a comprehensive
+   ADR security master. It also restricts foreign ordinary-share listings until
+   their basis is verified. A production ratio pipeline needs effective dates,
+   corporate actions and authoritative security mappings. The quoted 13x example
+   was not independently verified and is not hardcoded.
+
+PRESENTATION AND DOCUMENTATION
+'Passed'/'Failed' became 'Favorable in sample'/'Unfavorable in sample'. Live value
+cards explicitly say exploratory results do not establish predictive skill or
+independent validation. Small sample thresholds remain descriptive display rules,
+not statistical significance gates. The old comment claiming thresholds were fixed
+before viewing results was removed because code cannot establish that history.
+Methodology/data-contract text now agrees with v1.3: valuation is an optional
+diagnostic, not a Python forecast feature. Holdout documentation now describes
+R12's actual restrictions rather than the retired adaptive seal protocol.
+
+WHAT WAS NOT DONE
+No frozen 2020+ 'untouched holdout' was run: those outcomes are already exposed.
+No predictor was re-added or tuned on those results. No historical performance
+files were deleted. The scan cache revision changes because existing displayed
+valuations need recomputation after debt/share-basis corrections; this is not a
+claim that the old data became unseen. No strategy promotion or deployment occurred.
+Optional tools and the Python research engine were not deleted in this review fix.
+The dashboard should be the explicit validation target for the undervaluation
+claim; the separate Python experiment cannot be used as substitute evidence.
+
+VERIFICATION
+92 API tests passed, including six new regression tests covering aggregate debt,
+zero-valued maturities, foreign-share gating, Alphabet date/tag behavior, and
+repeated JSON/text cache refresh failures plus recovery.
+208 dashboard tests passed, including the updated grade-D bridge expectation.
+Full typechecking and production API/dashboard build passed. Build emitted a
+non-fatal existing tooltip source-map warning. Logs are in validation-r13/.
+Python algorithm unchanged; its previous 65-test result belongs to R12 and was
+not rerun solely for documentation edits. No new full browser scan was run here.
+
+REMAINING PRIORITY
+Collect a complete independently reconciled historical universe including
+failures/delistings, then test the exact dashboard decision workflow against
+simple controls as development research. For genuinely untouched evidence, use
+future predictions timestamped before outcomes, a fixed protocol, no outcome-led
+retuning, complete coverage logging and independent custody/evaluation.

@@ -1,0 +1,425 @@
+--- a/START_HERE_R12.txt
++++ b/START_HERE_R12.txt
+@@ -0,0 +1,25 @@
++Hidden Decimal R12 — validation integrity update (2026-10-21)
++
++Read VALIDATION_REPORT_R12.txt before interpreting historical returns.
++This update changes the Python research evaluation controls. It does not claim
++that the dashboard DCF or the research strategy has passed independent validation.
++The dashboard valuation formulas are unchanged from R11.
++
++The supplied observed dataset is DEVELOPMENT_EXPOSED and survivor-only.
++Do not use it as an untouched final test. Local historical seals now accept only
++synthetic software fixtures. Legacy adaptive seals are rejected.
++
++From artifacts/api-server/alpha-research/package:
++  python3 -m unittest discover -s tests -v
++  python3 -m alpha_research.cli backtest --data ../data --config ../configs/config-63.json --start 2020-01-01 --end 2025-12-31 --evaluation-mode frozen --out /path/to/new-development-run
++
++The command above is a development experiment, not new out-of-sample evidence.
++Rolling-adaptive remains available explicitly or as the backtest default.
++
++Future protocol registration (substitute future dates and audited training data):
++  python3 -m alpha_research.cli register-forward --data /path/to/training-data --config /path/to/config.json --start YYYY-MM-DD --end YYYY-MM-DD --lock /path/to/new-registration.json
++
++Registration freezes a fitted bundle and the code/config/training-data hashes.
++It does not run a future evaluation, collect data, certify custody, or schedule
++anything. Have an independent custodian timestamp and retain the exact artifact
++before the start date. Training data freshness is recorded, not guaranteed.
+--- a/VALIDATION_REPORT_R12.txt
++++ b/VALIDATION_REPORT_R12.txt
+@@ -0,0 +1,82 @@
++R12 — leakage controls and honest evaluation status
++Date: 2026-10-21
++Scope: Python alpha_research engine, CLI, report, holdout, and input manifest.
++
++WHAT WAS FIXED
++1. Historical seals can no longer label observed, potentially inspected data as
++   a final holdout. seal/final accept synthetic fixtures only. Old adaptive seals
++   are rejected before any opening marker is written. Existing code/config/data
++   fingerprint and exclusive opening protections remain.
++2. Added backtest --evaluation-mode frozen. Only labels matured before the first
++   execution enter training. Model selection, medians, clipping quantiles, scales,
++   coefficients and residual bands are fixed once. Later features remain point-in-
++   time observations; later test outcomes never refit the frozen model. Insufficient
++   training history fails closed instead of becoming a benchmark-only apparent test.
++3. Rolling-adaptive evaluation remains supported and explicitly named. Learning
++   from earlier matured test outcomes can be a legitimate predeclared online policy,
++   but it is different from a frozen holdout. No claim of independent custody is made.
++4. Bundled observed data is explicitly marked DEVELOPMENT_EXPOSED. Readiness rejects
++   it as an untouched test even if all vendor completeness attestations are true.
++   JSON and newly generated HTML reports prominently label development status.
++5. register-forward creates an exclusive future-dated registration containing a
++   frozen fitted bundle, model/config/data/source hashes, primary metric, costs and
++   monthly execution policy. Past start dates and future training sessions are
++   rejected. Registration is local and not a trusted timestamp or execution service.
++
++WHAT CANNOT BE PROVEN LOCALLY
++All previously inspected prices, filings, samples and replay outcomes remain
++exposed. A new random split, filename, seal, or checksum cannot undo that exposure.
++No claim can be made that this assistant has never encountered public historical
++information in pretraining. Software perturbation tests show specific causal
++isolation properties; they do not prove that the dataset or research decisions
++are free of every form of leakage.
++
++The strongest practical next test is a prospectively registered future interval:
++- An independent custodian retains timestamped source, environment/dependency
++  versions, training data, frozen bundle and evaluation protocol before it begins.
++- Freeze universe eligibility, stable security identities, data availability rules,
++  benchmark, transaction costs, horizon, primary metric, test end and missing-data
++  treatment. Do not stop early because the result looks good.
++- Log inputs and predictions before execution in externally retained records.
++  Include all eligible companies and failures. Record missing predictions too.
++- Keep outcome-based tuning separate. Any strategy change starts a new candidate
++  and new future test; retain the count and identity of all attempted candidates.
++- At the predeclared end, have the custodian evaluate every scheduled observation,
++  including failed/delisted names, with independently verified total returns.
++- Report descriptive uncertainty and all registered comparisons; do not claim
++  significance from choosing the best of many unreported experiments.
++
++A custodian-held historical sample can help, but it cannot establish that public
++history was absent from a developer's or language model's prior knowledge.
++The register-forward command is preparation only. The current package does not
++supply a trusted custodian, automated prospective feed, or independently certified
++future evaluator. No live prospective trial has been started by this update.
++
++REMAINING DATA BLOCKER — NOT FIXED BY THIS RELEASE
++The observed input still contains 40 retrospectively chosen surviving companies,
++with no terminal events. Synthetic bankruptcy/acquisition tests do exercise code,
++but are not observed evidence of delisting-inclusive performance.
++A complete import needs:
++- stable security identifiers and dated ticker/identifier mappings;
++- historical eligible universe intervals with original known_at/end_known_at;
++- continuous security-level close and total-return histories, benchmark included;
++- original filing/publication times for every financial input, including revisions;
++- splits/dividends/spinoffs/merger treatment and terminal cash or equity recoveries;
++- a documented treatment of unresolved recoveries and independently audited coverage.
++Do not substitute zero for every delisting, carry stale prices as complete horizons,
++or silently drop a failed security. Existing data shape validation and readiness
++checks remain active. The prior BBBY cancellation reference alone cannot reconstruct
++a complete investable return history; SIVB recovery remains unresolved.
++
++VERIFICATION
++65 Python tests passed, including 10 new R12 checks.
++See validation-r12/python-tests.log for the actual suite result.
++New adversarial tests cover future feature/label mutation, future snapshots,
++single-fit frozen evaluation, inadequate history rejection, observed/legacy seal
++rejection, prospective date checks, exposure gates, and the full final CLI flow.
++Existing tests cover future price mutation, purged label horizons, filing field
++availability, splits and synthetic terminal losses.
++These are software checks, not an investment performance result. No new historical
++performance search was run to select or improve the strategy in R12.
++R11 API/dashboard and browser results remain documented in their own report; they
++were not rerun because this change is confined to the Python research workflow.
+--- a/artifacts/api-server/alpha-research/data/manifest.json
++++ b/artifacts/api-server/alpha-research/data/manifest.json
+@@ -17,5 +17,11 @@
+     "No exact historical S&P constituent membership",
+     "Manual broad industry labels",
+     "v1.1 development adapter: stricter debt checks, average bank ROE, fixed fade assumption; not an independently audited PIT feed"
+-  ]
+-}+  ],
++  "research_exposure": {
++    "status": "DEVELOPMENT_EXPOSED",
++    "scope": "Entire bundled observed dataset; includes inspected 2020-2025 replay results",
++    "untouched_test_eligible": false,
++    "reason": "Used during model development and evaluation before R12. Re-sealing, renaming, or changing hashes does not remove exposure."
++  }
++}
+--- a/artifacts/api-server/alpha-research/package/README.md
++++ b/artifacts/api-server/alpha-research/package/README.md
+@@ -28,3 +28,20 @@
+ ## What remains conditional
+ 
+ Bank valuation and fixed discount/growth assumptions remain research scenarios. Historical cash/debt inputs are checked for consistency but not independently audited. Industry categories are broad manual labels. Healthcare uses an operating-company FCFF diagnostic, not an asset-level pipeline valuation. Delisted companies and exact index total returns are missing. Neither v1.1 nor v1.3 is established as a world-class or live-profitable system.
++
++## R12 evaluation integrity
++
++The bundled observed data has already been used in development. It cannot become
++an untouched holdout by sealing it. Historical `seal` and `final` now support only
++synthetic reproducibility checks; old adaptive seals are rejected.
++
++`backtest --evaluation-mode frozen` fits once before the first test execution,
++including preprocessing, architecture/penalty selection and residual bands.
++`--evaluation-mode rolling-adaptive` retains past-only refitting. Both are explicitly
++labeled development evaluations. Neither verifies researcher non-exposure.
++
++`register-forward --data DATA --config CONFIG --start FUTURE_DATE --end END_DATE
++--lock NEW_JSON` freezes a trained bundle and records source/config/data fingerprints.
++Registration must precede the test dates. This is registration only: external custody,
++future collection and independent evaluation are still required. See the source
++archive's `VALIDATION_REPORT_R12.txt` for the complete protocol and data blockers.
+--- a/artifacts/api-server/alpha-research/package/alpha_research/cli.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/cli.py
+@@ -4,7 +4,7 @@
+ from .data import Dataset
+ from .engine import backtest,predict,write_run,clean
+ from .demo import make_demo
+-from .holdout import seal,open_seal
++from .holdout import seal,open_seal,register_forward
+ from .sec_extract import extract
+ 
+ def parser():
+@@ -12,14 +12,16 @@
+     sub=p.add_subparsers(dest="command",required=True)
+     d=sub.add_parser("demo",help="Generate explicitly synthetic test inputs")
+     d.add_argument("--out",required=True);d.add_argument("--seed",type=int,default=419)
+-    for name in ("audit","backtest","predict","seal","final"):
++    for name in ("audit","backtest","predict","seal","final","register-forward"):
+         s=sub.add_parser(name);s.add_argument("--data",required=True)
+         if name!="audit":s.add_argument("--config",required=True)
+         if name in ("backtest","predict","final"):s.add_argument("--out",required=True)
+-        if name=="backtest":s.add_argument("--start",required=True);s.add_argument("--end",required=True)
++        if name=="backtest":
++            s.add_argument("--start",required=True);s.add_argument("--end",required=True)
++            s.add_argument("--evaluation-mode",choices=("rolling-adaptive","frozen"),default="rolling-adaptive")
+         if name=="predict":s.add_argument("--as-of",required=True)
+-        if name in ("seal","final"):s.add_argument("--lock",required=True)
+-        if name=="seal":s.add_argument("--start",required=True);s.add_argument("--end",required=True)
++        if name in ("seal","final","register-forward"):s.add_argument("--lock",required=True)
++        if name in ("seal","register-forward"):s.add_argument("--start",required=True);s.add_argument("--end",required=True)
+     s=sub.add_parser("extract-sec",help="Offline SEC fact extraction with acceptance timestamps")
+     s.add_argument("--facts",required=True);s.add_argument("--submissions",nargs="+",required=True);s.add_argument("--out",required=True)
+     return p
+@@ -33,6 +35,8 @@
+         data=Dataset(args.data)
+         if args.command=="audit":print(json.dumps(data.audit(),indent=2));return 0
+         config=Config.load(args.config)
++        if args.command=="register-forward":
++            print(json.dumps(register_forward(data,config,args.lock,args.start,args.end),indent=2));return 0
+         if args.command=="seal":print(json.dumps(seal(data,config,args.lock,args.start,args.end),indent=2));return 0
+         if args.command=="predict":
+             out=Path(args.out)
+@@ -47,8 +51,8 @@
+             locked=open_seal(data,config,args.lock)
+             start,end=locked["holdout_start"],locked["holdout_end"]
+         else:start,end=args.start,args.end
+-        result=backtest(data,config,start,end)
+-        if args.command=="final":result["holdout_protocol"]="Sealed adaptive algorithm, one-time local opening; external custody unverified"
++        result=backtest(data,config,start,end,evaluation_mode="frozen" if args.command=="final" else args.evaluation_mode)
++        if args.command=="final":result["holdout_protocol"]="Synthetic frozen software test only; not independent performance evidence"
+         write_run(result,args.out)
+         print(json.dumps(clean({"evidence_status":result["evidence_status"],"model":result["metrics"]["model"],"coverage":result["coverage"],"report":str(Path(args.out)/"report.html")}),indent=2))
+         return 0
+--- a/artifacts/api-server/alpha-research/package/alpha_research/engine.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/engine.py
+@@ -37,7 +37,9 @@
+     signals=recommend(features_at(data,date,config),bundle,config,reason)
+     return signals,bundle
+ 
+-def backtest(data,config,start,end):
++def backtest(data,config,start,end,*,evaluation_mode="rolling-adaptive"):
++    if evaluation_mode not in ("rolling-adaptive","frozen"):
++        raise ValueError("Unknown evaluation mode")
+     config.validate()
+     if config.benchmark!=data.benchmark:raise ValueError("Config/manifest benchmark mismatch")
+     start,end=day(start),day(end)
+@@ -47,7 +49,11 @@
+     first=dates[0];calendar=data.sessions[(data.sessions>=first)&(data.sessions<=end)]
+     baseline=data.sessions[data.sessions<first][-1]
+     # Labels only through test end are built. At each prediction, availability is checked again.
+-    panel=training_panel(data,config,through=end)
++    training_end=data.cutoff(first).tz_localize(None) if evaluation_mode=="frozen" else end
++    panel=training_panel(data,config,through=training_end)
++    frozen_bundle,frozen_reason=trained_at(panel,data.cutoff(first),config) if evaluation_mode=="frozen" else (None,"")
++    if evaluation_mode=="frozen" and frozen_bundle is None:
++        raise ValueError("Cannot freeze untrained model: "+frozen_reason)
+     cost=(config.cost_bps+config.slippage_bps)/10000
+     accounts={s:Account(config.benchmark,cost) for s in STRATEGIES}
+     curve=[{"date":baseline,"benchmark":1.,**{s:1. for s in STRATEGIES}}]
+@@ -58,7 +64,11 @@
+             account.mark(data,previous,date)
+             account.settle_terminal(data,date)
+         if date in formation:
+-            signals,bundle=predict(data,config,date,panel)
++            if evaluation_mode=="frozen":
++                bundle=frozen_bundle
++                signals=recommend(features_at(data,date,config),bundle,config)
++            else:
++                signals,bundle=predict(data,config,date,panel)
+             cutoff=data.cutoff(date)
+             # Execution-date terminal events cannot be bought; ex-ante signal stays in audit log.
+             allowed=[sid for sid in data.members(date,cutoff) if not data.row(sid,date).terminal]
+@@ -83,6 +93,9 @@
+         "statuses":sig.status.value_counts().to_dict() if len(sig) else {},
+         "unavailable_reasons":sig[sig.status=="INSUFFICIENT_EVIDENCE"].reason.value_counts().to_dict() if len(sig) else {}}
+     return {"version":"1.3.0","evidence_status":"SYNTHETIC_SOFTWARE_TEST_ONLY" if data.manifest["data_type"]=="synthetic" else "OBSERVED_DATA_UNVERIFIED_RESEARCH",
++        "evaluation_mode":evaluation_mode,
++        "evaluation_integrity":{"status":"DEVELOPMENT_EVALUATION", "untouched_test_verified":False,
++            "reason":"Historical replay and local seals do not establish researcher non-exposure. Use independent custody or a prospectively registered future test."},
+         "objective":"Outperform S&P 500 total return after explicit costs; no guarantee of outperformance",
+         "code_sha256":source_hash(),"data_audit":data.audit(),"performance_readiness":data.audit()["performance_readiness"],"config":config.dictionary(),
+         "start":str(first.date()),"end":str(calendar[-1].date()),"metrics":metrics,"coverage":coverage,
+--- a/artifacts/api-server/alpha-research/package/alpha_research/holdout.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/holdout.py
+@@ -1,6 +1,7 @@
+ """Local reproducibility seals, not cryptographic custody against the computer owner."""
+ from pathlib import Path
+-import json,os,hashlib
++import json,hashlib
++from datetime import datetime,timezone
+ from .engine import source_hash
+ from .data import day
+ 
+@@ -8,18 +9,58 @@
+     return {"data":data.hashes,"config":config.dictionary(),"source_sha256":source_hash()}
+ 
+ def seal(data,config,path,start,end):
++    if data.manifest["data_type"]!="synthetic":
++        raise ValueError("Historical observed data cannot be certified unseen by a local seal. Use backtest --evaluation-mode frozen for development, and independent custody or prospective registration for an untouched evaluation.")
+     start,end=day(start),day(end)
+     if start>end or start<=data.sessions[0] or end>data.sessions[-1]:raise ValueError("Invalid holdout interval")
+-    obj={"protocol":"rolling-adaptive-v1","identity":identity(data,config),"holdout_start":str(start.date()),"holdout_end":str(end.date()),
+-         "notice":"Source/config/data sealed. Algorithm may refit using earlier matured holdout outcomes, exactly as specified before opening. Custody and researcher non-peeking must be enforced externally."}
++    obj={"protocol":"synthetic-frozen-software-test-v2","identity":identity(data,config),"holdout_start":str(start.date()),"holdout_end":str(end.date()),
++         "untouched_test_verified":False,
++         "notice":"Synthetic reproducibility exercise only. Coefficients, preprocessing, hyperparameters and residual bands freeze before the first test execution. Not independent performance evidence."}
+     p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
+     with p.open("x") as f:json.dump(obj,f,indent=2)
+     return obj
+ 
+ def open_seal(data,config,path):
+     p=Path(path);obj=json.loads(p.read_text())
++    if data.manifest["data_type"]!="synthetic" or obj.get("protocol")!="synthetic-frozen-software-test-v2":
++        raise ValueError("Legacy or observed historical seals are not valid final tests")
+     if obj["identity"]!=json.loads(json.dumps(identity(data,config))):raise ValueError("Code, configuration, or data changed after seal")
+     # Exclusive creation before evaluating returns. Failure consumes opening; no silent retries.
+     marker=Path(str(p)+".opened")
+     with marker.open("x") as f:json.dump({"status":"HOLDOUT_OPENED","seal_sha256":hashlib.sha256(p.read_bytes()).hexdigest()},f)
+     return obj
++
++
++def register_forward(data,config,path,start,end):
++    """Register a future protocol; no claim of trusted timestamp or external custody."""
++    from .engine import clean
++    from .features import training_panel
++    from .model import trained_at
++    now=datetime.now(timezone.utc)
++    start,end=day(start),day(end)
++    if start<=day(now) or end<start:
++        raise ValueError("Forward test must start after the actual UTC registration day")
++    if data.sessions[-1]>day(now):
++        raise ValueError("Training dataset contains sessions after registration day")
++    if data.sessions[-1]>=start:
++        raise ValueError("Training dataset contains forward-test sessions")
++    config.validate()
++    if config.benchmark!=data.benchmark:raise ValueError("Config/manifest benchmark mismatch")
++    # Last observed close; all labels used for fitting must have matured by this close.
++    cutoff=data.sessions[-1].tz_localize("UTC")
++    bundle,reason=trained_at(training_panel(data,config,through=data.sessions[-1]),cutoff,config)
++    if bundle is None:raise ValueError("Cannot register untrained model: "+reason)
++    obj={"protocol":"prospective-frozen-registration-v1", "registered_at":now.isoformat(),
++         "test_start":str(start.date()),"test_end":str(end.date()),"identity":identity(data,config),
++         "training_data_last_session":str(data.sessions[-1].date()),
++         "frozen_bundle":{**bundle,"model":bundle["model"].dictionary()},
++         "primary_metric":"net model CAGR minus benchmark total-return CAGR",
++         "evaluation_rule":"Monthly execution; frozen coefficients, preprocessing, thresholds and residual bands. Costs, bootstrap, universe and missing-data policies fixed by config and source hash. No interim tuning or early stopping.",
++         "custody_verified":False,"untouched_test_verified":False,"status":"REGISTRATION_ONLY_NOT_EVALUATED",
++         "requirements":["Independent custodian must timestamp and retain this exact file and source/config before test_start.",
++             "Record every candidate/trial; any change starts a new future test.",
++             "Collect timestamped point-in-time inputs and pre-execution signals with complete universe and terminal outcomes.",
++             "Final evaluation requires an independently reviewed data export and evaluator; this command does not execute or certify it."]}
++    p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
++    with p.open("x") as f:json.dump(clean(obj),f,indent=2,allow_nan=False)
++    return clean(obj)
+--- a/artifacts/api-server/alpha-research/package/alpha_research/readiness.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/readiness.py
+@@ -11,6 +11,8 @@
+     evidence=manifest.get('verification',{})
+     blockers=[message for key,message in required.items() if evidence.get(key) is not True]
+     if manifest.get('data_type')!='observed':blockers.insert(0,'Synthetic data cannot establish investment performance')
++    if manifest.get('research_exposure',{}).get('status')=='DEVELOPMENT_EXPOSED':
++        blockers.append('Dataset is development-exposed and cannot serve as an untouched final test')
+     if not terminal_events:blockers.append('Dataset has no terminal events; failed/delisted outcomes have not been exercised')
+     if not evidence.get('audit_reference'):blockers.append('No source-verification audit reference supplied')
+     return {'eligible_for_performance_claims':not blockers,'blockers':blockers,'scope':'Manifest attestations are required inputs, not independent proof; reviewer must verify supporting evidence.'}
+--- a/artifacts/api-server/alpha-research/package/alpha_research/report.py
++++ b/artifacts/api-server/alpha-research/package/alpha_research/report.py
+@@ -24,7 +24,7 @@
+     return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alpha Research | S&amp;P 500 relative performance</title>
+ <style>body{{margin:0;background:#0b1120;color:#e2e8f0;font:15px system-ui,sans-serif}}main{{max-width:1100px;margin:auto;padding:40px 24px}}h1{{font-size:34px;margin:10px 0}}h2{{font-size:21px}}p{{line-height:1.6}}.muted{{color:#a7b4c7}}.banner{{background:#3b2d12;border:1px solid #b98a28;padding:15px;border-radius:8px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:24px 0}}.card,section{{background:#121c30;border:1px solid #26344e;border-radius:10px;padding:22px;margin-bottom:20px}}.big{{font-size:30px;font-weight:700}}table{{width:100%;border-collapse:collapse;font-size:13px}}td,th{{text-align:right;padding:11px;border-bottom:1px solid #26344e}}td:first-child,th:first-child{{text-align:left}}.scroll{{overflow:auto}}svg{{width:100%;height:auto}}code{{overflow-wrap:anywhere;font-size:11px}}li{{margin:9px 0}}@media print{{body{{background:white;color:black}}.card,section{{background:white;border:1px solid #ccc}}.muted{{color:#555}}}}</style>
+ <main><p class="muted">ALPHA RESEARCH / REPRODUCIBLE PORTFOLIO EXPERIMENT</p><h1>Can this portfolio beat the S&amp;P 500?</h1><p>{result['start']} → {result['end']} · Total returns, including dividends · After specified trading costs</p>
+-<div class="banner"><strong>{escape(result['evidence_status'])}</strong><br>Software execution is not evidence of investment skill. Synthetic data must never be presented as actual market performance.</div>
++<div class="banner"><strong>{escape(result['evidence_status'])}</strong><br>Software execution is not evidence of investment skill. Synthetic data must never be presented as actual market performance.<br><strong>DEVELOPMENT EVALUATION — untouched test not verified.</strong> Mode: {escape(result.get("evaluation_mode","legacy / unspecified"))}. Local seals do not establish independent custody or researcher non-exposure.</div>
+ <div class="grid"><div class="card">Model CAGR<div class="big">{pct(model['cagr'])}</div></div><div class="card">S&amp;P benchmark CAGR<div class="big">{pct(model['benchmark_cagr'])}</div></div><div class="card">Annualized difference<div class="big">{pct(model['cagr_excess'])}</div></div><div class="card">Model max drawdown<div class="big">{pct(model['max_drawdown'])}</div></div></div>
+ <section><h2>Growth of one initial dollar</h2><p>{legend}</p><svg role="img" aria-label="Log-scale total-return equity curves" viewBox="0 0 980 355">{ticks}{''.join(polylines)}<text x="60" y="350" fill="#a7b4c7">{result['start']}</text><text x="860" y="350" fill="#a7b4c7">{result['end']}</text></svg><p class="muted">Logarithmic vertical scale. The synthetic benchmark is only an S&amp;P-shaped placeholder in demo mode.</p></section>
+ <section><h2>Identical-cost strategy controls</h2><div class="scroll"><table><tr><th>Strategy</th><th>CAGR</th><th>Excess CAGR</th><th>Max drawdown</th><th>Information ratio</th></tr>{table}</table></div><p class="muted">Controls use matched data coverage. Equal is equal-weight coverage, not the historical S&amp;P 500 universe.</p></section>
+--- a/artifacts/api-server/alpha-research/package/tests/test_leakage_r12.py
++++ b/artifacts/api-server/alpha-research/package/tests/test_leakage_r12.py
+@@ -0,0 +1,76 @@
++"""Adversarial software checks do not certify unseen investment returns."""
++import copy,json,tempfile,unittest
++from pathlib import Path
++from dataclasses import replace
++from unittest.mock import patch
++import pandas as pd
++from alpha_research.config import Config
++from alpha_research.data import Dataset
++from alpha_research.demo import make_demo
++from alpha_research.engine import backtest,clean
++from alpha_research.features import training_panel,features_at
++from alpha_research.model import trained_at
++from alpha_research.holdout import seal,open_seal,register_forward
++from alpha_research.cli import main
++from alpha_research.readiness import readiness
++
++class LeakageTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.tmp=tempfile.TemporaryDirectory();cls.root=Path(cls.tmp.name)/'data'
++        make_demo(cls.root,start='2010-01-04',end='2022-12-30')
++        cls.data=Dataset(cls.root);cls.cfg=replace(Config(),bootstrap_draws=10)
++        cls.panel=training_panel(cls.data,cls.cfg,through='2017-12-29')
++    @classmethod
++    def tearDownClass(cls):cls.tmp.cleanup()
++    def test_future_features_labels_cannot_change_preprocessing_or_selection(self):
++        cutoff=self.data.cutoff(pd.Timestamp('2015-06-01'));a,_=trained_at(self.panel,cutoff,self.cfg)
++        p=self.panel.copy(deep=True);future=p.label_end>cutoff.tz_localize(None)
++        for col in ['quality','growth','leverage','momentum','volatility','target']:p.loc[future,col]=1e12
++        b,_=trained_at(p,cutoff,self.cfg)
++        self.assertEqual(clean({k:v for k,v in a.items() if k!='model'}),clean({k:v for k,v in b.items() if k!='model'}))
++        self.assertEqual(a['model'].dictionary(),b['model'].dictionary())
++    def test_future_snapshots_cannot_change_features(self):
++        d=copy.deepcopy(self.data);date=pd.Timestamp('2015-06-01');before=features_at(d,date,self.cfg)
++        for rows in d.by_security.values():
++            for row in rows:
++                if pd.Timestamp(row['available_at'])>d.cutoff(date):row['inputs']['data_usable']=False
++        self.assertEqual(clean(before),clean(features_at(d,date,self.cfg)))
++    def test_frozen_fits_once_without_test_labels(self):
++        with patch('alpha_research.engine.trained_at',wraps=trained_at) as fit:
++            r=backtest(self.data,self.cfg,'2015-01-01','2015-06-30',evaluation_mode='frozen')
++        self.assertEqual(fit.call_count,1);self.assertEqual(len({m['model_hash'] for m in r['models']}),1)
++        self.assertTrue(all(m['trained_through']<'2015-01-01' for m in r['models']))
++        self.assertFalse(r['evaluation_integrity']['untouched_test_verified'])
++    def test_frozen_insufficient_history_fails_closed(self):
++        with self.assertRaisesRegex(ValueError,'Cannot freeze'):backtest(self.data,self.cfg,'2010-02-01','2010-05-31',evaluation_mode='frozen')
++    def test_observed_seal_rejected_without_exposure_annotation(self):
++        d=copy.deepcopy(self.data);d.manifest['data_type']='observed'
++        with tempfile.TemporaryDirectory() as t:
++            with self.assertRaisesRegex(ValueError,'cannot be certified unseen'):seal(d,self.cfg,Path(t)/'seal.json','2020-01-01','2021-01-01')
++    def test_legacy_seal_rejected(self):
++        with tempfile.TemporaryDirectory() as t:
++            p=Path(t)/'seal.json';s=seal(self.data,self.cfg,p,'2020-01-01','2021-01-01');s['protocol']='rolling-adaptive-v1';p.write_text(json.dumps(s))
++            with self.assertRaisesRegex(ValueError,'Legacy'):open_seal(self.data,self.cfg,p)
++            self.assertFalse(Path(str(p)+'.opened').exists())
++    def test_forward_registration_rejects_retrospective_start(self):
++        with tempfile.TemporaryDirectory() as t:
++            with self.assertRaisesRegex(ValueError,'actual UTC'):register_forward(self.data,self.cfg,Path(t)/'forward.json','2020-01-01','2021-01-01')
++    def test_forward_registration_freezes_without_certifying_custody(self):
++        from datetime import datetime,timezone,timedelta
++        start=(datetime.now(timezone.utc)+timedelta(days=10)).date();end=start+timedelta(days=365)
++        with tempfile.TemporaryDirectory() as t:
++            p=Path(t)/'forward.json';r=register_forward(self.data,self.cfg,p,str(start),str(end))
++            self.assertFalse(r['untouched_test_verified']);self.assertFalse(r['custody_verified']);self.assertIn('coef',r['frozen_bundle']['model'])
++            self.assertEqual(r['status'],'REGISTRATION_ONLY_NOT_EVALUATED')
++            with self.assertRaises(FileExistsError):register_forward(self.data,self.cfg,p,str(start),str(end))
++    def test_exposure_blocks_claim_despite_vendor_attestations(self):
++        m={'data_type':'observed','verification':dict.fromkeys(['historical_universe_verified','survivorship_complete','security_identity_verified','terminal_outcomes_verified','publication_timestamps_verified','corporate_actions_verified'],True),'research_exposure':{'status':'DEVELOPMENT_EXPOSED'}}
++        m['verification']['audit_reference']='test';r=readiness(m,1)
++        self.assertFalse(r['eligible_for_performance_claims']);self.assertIn('development-exposed',' '.join(r['blockers']))
++    def test_cli_final_frozen_software_protocol(self):
++        with tempfile.TemporaryDirectory() as t:
++            t=Path(t);cfg=t/'config.json';cfg.write_text(json.dumps(self.cfg.dictionary()));lock=t/'lock.json'
++            seal(self.data,self.cfg,lock,'2015-01-01','2015-03-31')
++            self.assertEqual(main(['final','--data',str(self.root),'--config',str(cfg),'--lock',str(lock),'--out',str(t/'run')]),0)
++            r=json.loads((t/'run/report.json').read_text());self.assertEqual(r['evaluation_mode'],'frozen');self.assertFalse(r['evaluation_integrity']['untouched_test_verified'])

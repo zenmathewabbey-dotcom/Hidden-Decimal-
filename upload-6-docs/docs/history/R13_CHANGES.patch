@@ -1,0 +1,410 @@
+--- a/REVIEW_RESPONSE_R13.txt
++++ b/REVIEW_RESPONSE_R13.txt
+@@ -0,0 +1,86 @@
++R13 EXTERNAL REVIEW RESPONSE — 2026-10-21
++
++ASSESSMENT
++The review's main distinction is correct: sound conditional valuation arithmetic
++and software tests do not establish a profitable stock-selection rule. A precise
++5/10 score is subjective; the evidence does not support calling this institutional-
++grade or a demonstrated market-beating strategy. Earlier feature expansion did not
++resolve that evidence gap.
++
++Verified from the existing R11 report, without rerunning strategy selection:
++- Python value-only control CAGR 13.5717%, benchmark-relative CAGR -1.2381 points.
++- Separate Python forecast CAGR 16.3016%, benchmark-relative CAGR +1.4918 points.
++- Descriptive 95% bootstrap difference interval -2.2432 to +5.1233 points.
++These results use a retrospectively selected 40-survivor dataset. The Python value
++control is not an end-to-end test of the dashboard's current valuation engine.
++The 2015-2019 assertion and exact code-size/version-count assertions were not
++independently re-audited in this pass. No new efficacy claim follows from R13.
++
++CONFIRMED DEFECTS AND CHANGES
++1. Debt overlap: LongTermDebt includes current and noncurrent amounts. Prefer this
++   aggregate over its component tags and do not add DebtCurrent/LongTermDebtCurrent
++   again. Independently tagged short-term borrowing and finance leases remain
++   included. Replaced truthiness with null checks so zero current maturities are
++   not replaced by a broader debt aggregate.
++   Taxonomy reference: FASB 2012 taxonomy release notes, LongTermDebt definition:
++   https://storage.fasb.org/US-GAAP-ReleaseNotes-2012-01-31Final.pdf
++2. SEC cache: expired responses were returned as successful values and then
++   re-stamped. Expired entries now fail closed after unsuccessful refresh. They
++   remain expired on repeated calls. A successful fetch restores service.
++   Tradeoff: financial-data availability decreases during SEC outages; identity
++   may remain available, but old financials are not presented as a fresh fetch.
++3. Alphabet: the date guard was intentional filing-specific verification, not a
++   safe generic rule to delete. The old code already issued an unreconciled-assets
++   warning, so 'without warning' was inaccurate. However, it still allowed an
++   indicative value omitting the balance. Unreconciled investment/convertible
++   bridges now receive grade D, blocking the displayed formula fair value. An
++   Alphabet filing after the verified date requires reconciliation even if the
++   investment tag disappears. June verification requires the investment fact
++   itself to match the verified date. Notes also survive the no-annual-history
++   fallback. No June amount is fabricated or carried forward as a current fact.
++4. Foreign listed-share basis: no reliable ratio conversion was implemented.
++   Foreign reporting forms (20-F/40-F/6-K, including amendments) now trigger a
++   conservative share-basis gate. Ordinary share counts are withheld, and the
++   quote route cannot restore them via the generic cover-page parser.
++   This is a coverage restriction, NOT complete ADR support or a comprehensive
++   ADR security master. It also restricts foreign ordinary-share listings until
++   their basis is verified. A production ratio pipeline needs effective dates,
++   corporate actions and authoritative security mappings. The quoted 13x example
++   was not independently verified and is not hardcoded.
++
++PRESENTATION AND DOCUMENTATION
++'Passed'/'Failed' became 'Favorable in sample'/'Unfavorable in sample'. Live value
++cards explicitly say exploratory results do not establish predictive skill or
++independent validation. Small sample thresholds remain descriptive display rules,
++not statistical significance gates. The old comment claiming thresholds were fixed
++before viewing results was removed because code cannot establish that history.
++Methodology/data-contract text now agrees with v1.3: valuation is an optional
++diagnostic, not a Python forecast feature. Holdout documentation now describes
++R12's actual restrictions rather than the retired adaptive seal protocol.
++
++WHAT WAS NOT DONE
++No frozen 2020+ 'untouched holdout' was run: those outcomes are already exposed.
++No predictor was re-added or tuned on those results. No historical performance
++files were deleted. The scan cache revision changes because existing displayed
++valuations need recomputation after debt/share-basis corrections; this is not a
++claim that the old data became unseen. No strategy promotion or deployment occurred.
++Optional tools and the Python research engine were not deleted in this review fix.
++The dashboard should be the explicit validation target for the undervaluation
++claim; the separate Python experiment cannot be used as substitute evidence.
++
++VERIFICATION
++92 API tests passed, including six new regression tests covering aggregate debt,
++zero-valued maturities, foreign-share gating, Alphabet date/tag behavior, and
++repeated JSON/text cache refresh failures plus recovery.
++208 dashboard tests passed, including the updated grade-D bridge expectation.
++Full typechecking and production API/dashboard build passed. Build emitted a
++non-fatal existing tooltip source-map warning. Logs are in validation-r13/.
++Python algorithm unchanged; its previous 65-test result belongs to R12 and was
++not rerun solely for documentation edits. No new full browser scan was run here.
++
++REMAINING PRIORITY
++Collect a complete independently reconciled historical universe including
++failures/delistings, then test the exact dashboard decision workflow against
++simple controls as development research. For genuinely untouched evidence, use
++future predictions timestamped before outcomes, a fixed protocol, no outcome-led
++retuning, complete coverage logging and independent custody/evaluation.
+--- a/START_HERE_R13.txt
++++ b/START_HERE_R13.txt
+@@ -0,0 +1,6 @@
++R13 — response to external code review, 2026-10-21
++Read REVIEW_RESPONSE_R13.txt. This is a data-integrity and presentation correction,
++not a claim of improved investment performance. Dashboard model version R13;
++scanner revision 29 requires rechecking earlier cached scan rows.
++Existing historical reports remain in the archive. They are development evidence.
++Run API/dashboard tests and build with the commands recorded in validation-r13.
+--- a/artifacts/api-server/alpha-research/package/docs/DATA_CONTRACT.md
++++ b/artifacts/api-server/alpha-research/package/docs/DATA_CONTRACT.md
+@@ -51,7 +51,7 @@
+ - `growth_feature`: historical growth signal, decimal.
+ - `leverage`: leverage ratio with sector-appropriate meaning.
+ 
+-Missing optional features are imputed using training data ONLY, with missing indicators. Missing required valuation inputs cause Insufficient Evidence, not invented defaults. A fair value <= 0 also abstains; distressed negative-equity opportunities are outside this implementation.
++Training preprocessing uses training rows only. Missing required observed quality, growth or leverage inputs cause Insufficient Evidence. Intrinsic valuation is an optional diagnostic; missing or nonpositive fair value does not veto the separate return forecast. No intrinsic-value gap is a forecasting input.
+ 
+ ## Sector valuation inputs
+ 
+--- a/artifacts/api-server/alpha-research/package/docs/METHODOLOGY.md
++++ b/artifacts/api-server/alpha-research/package/docs/METHODOLOGY.md
+@@ -1,3 +1,5 @@
++R13 clarification: this is the separate Python return-forecasting experiment. Intrinsic valuation is an optional diagnostic and is NOT a prediction feature. Its returns do not validate the dashboard valuation. All existing historical results are development-exposed. R12 frozen/prospective controls supersede any historical holdout descriptions below.
++
+ # Frozen research protocol, version 1.0
+ 
+ ## Objective
+@@ -14,7 +16,7 @@
+ 
+ ## Forecast model
+ 
+-Features: log(fair value / prior close), profitability, growth, leverage, trailing momentum (~12 months excluding the last month where available), and trailing annualized volatility. At least 64 earlier price observations are required; momentum uses a shortened lookback if fewer than 253 observations exist.
++Features: profitability, growth, leverage, trailing momentum (~12 months excluding the last month where available), and trailing annualized volatility. At least 64 earlier price observations are required; momentum uses a shortened lookback if fewer than 253 observations exist.
+ 
+ Features are median-imputed, clipped to training-only 2nd/98th percentiles, and scaled with training-only statistics. Missing indicators are retained. Shared coefficients, sector intercepts and sector-feature interactions are ridge-regularized. Sector terms are scaled by 0.5 to increase their effective shrinkage. The common intercept is unpenalized. Each formation date receives equal aggregate fitting weight.
+ 
+@@ -49,11 +51,21 @@
+ 
+ Daily NAV captures within-period drawdowns. Information ratio uses daily portfolio-minus-benchmark returns and sqrt(252) annualization. Ex-post market beta assumes zero risk-free rate and is a diagnostic, not factor-adjusted alpha. HAC t statistics and circular block-bootstrap CAGR intervals preserve some serial dependence but do NOT adjust for the number of strategies the researcher tried. No automatic 'proven alpha' label is issued.
+ 
+-## Holdout
++## Holdout (R12 controls)
+ 
+-Seal source bytes, data and configuration BEFORE viewing final outcomes. Local one-time opening is procedural protection; it cannot stop an owner copying files, using another command, or deleting a lock. External custody, provenance auditing and an experiment ledger remain necessary.
++Observed historical replays are development evaluations. The bundled 40-company
++panel has already been examined. Historical seal/final commands accept synthetic
++software fixtures only and reject legacy adaptive seals.
+ 
+-The frozen adaptive algorithm may learn from earlier holdout outcomes only after they mature, as it would live. Researchers may not change rules after opening and still call the same holdout untouched. Opening is consumed before calculation, including failed runs. Any recovery must be documented.
++`backtest --evaluation-mode frozen` fixes preprocessing, selected model and residual
++bands before the first execution. The rolling-adaptive mode refits using only earlier
++matured labels. Neither mode certifies researcher non-exposure.
++
++`register-forward` writes a future-dated protocol with a frozen fitted bundle and
++source/config/data hashes. It does not collect future data or execute a certified
++final evaluation. Independent custody, timestamped pre-execution predictions, complete
++universe and terminal outcomes, and a prespecified evaluator are still required.
++A local owner can copy or change files; local locks are not independent custody.
+ 
+ ## Further research needed
+ 
+--- a/artifacts/api-server/src/lib/stock-valuation/profile.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/profile.ts
+@@ -528,7 +528,11 @@
+   const nonmarketableSecurities = currentOf(["OtherLongTermInvestments"]);
+   // Alphabet's 2026-06-30 10-Q reconciles this aggregate: $124.259bn measurement-alternative
+   // securities plus $7.202bn equity-method investments and other, total $131.461bn.
+-  const alphabetInvestmentBreakdownVerified = cf.cik === 1652044 && latestBs === "2026-06-30";
++  const alphabetInvestmentBreakdownVerified = cf.cik === 1652044 && latestBs === "2026-06-30"
++    && latestInstant(["OtherLongTermInvestments"])?.end === latestBs;
++  if (cf.cik === 1652044 && !alphabetInvestmentBreakdownVerified) {
++    notes.push("Unreconciled long-term/nonmarketable investments: Alphabet requires a filing-specific investment and convertible-claim reconciliation for this balance-sheet date. Common-equity fair value is withheld; a missing bridge component must not be treated as zero.");
++  }
+   const alphabetConvertibleTermsVerified = cf.cik === 1652044 && latestBs === "2026-06-30";
+   const claims = {
+     leaseLiabilityB: leaseB,
+@@ -589,7 +593,7 @@
+       stockCompB: null, stockCompPctRevenue: null, freeCashFlowAfterStockCompB: null, dilutedSharesCagr3yPct: null, operatingMarginAvg10yPct: null,
+       amortizationPctRevenue: null, adjustedOperatingMarginPct: null, acquisitionsHistory: [], acquisitionsPctRevenue3y: null, salesToCapitalHistory: [], salesToCapitalExAcquisitions: null, depreciationPctRevenue: null, depreciableAssetsB: null,
+       financials: fin, ...claims,
+-      notes: ["No annual revenue history found in SEC data.", ...(interim ? [`Operating margin (${round(interim.pct, 1)}%) is from the latest quarterly report, ${interim.months} months to ${interim.end}; there is no annual report yet, so it is provisional.`] : [])],
++      notes: [...notes, "No annual revenue history found in SEC data.", ...(interim ? [`Operating margin (${round(interim.pct, 1)}%) is from the latest quarterly report, ${interim.months} months to ${interim.end}; there is no annual report yet, so it is provisional.`] : [])],
+     };
+   }
+   const recent = revYears.filter((fy) => fy > last - 10);
+--- a/artifacts/api-server/src/lib/stock-valuation/sec.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/sec.ts
+@@ -34,6 +34,14 @@
+ type Units = Record<string, Fact[]>;
+ type Taxonomy = Record<string, { label?: string; units: Units }>;
+ export type CompanyFacts = { cik: number; entityName: string; facts: Record<string, Taxonomy> };
++
++export function unverifiedListedShareBasis(cf: CompanyFacts): boolean {
++  // Conservative coverage boundary, not an ADR detector: foreign ordinary listings
++  // are also withheld until an effective-dated listed/ordinary-share mapping exists.
++  return Object.values(cf.facts ?? {}).some(tax => Object.values(tax).some(concept =>
++    Object.values(concept.units ?? {}).some(facts => facts.some(f => /^(20-F|40-F|6-K)(\/A)?$/.test(f.form)))));
++}
++
+ 
+ const DAY = 86400000;
+ const days = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / DAY;
+@@ -138,12 +146,9 @@
+     }
+   }
+ 
+-  // An expired cache entry is safer than turning a known company into an unknown
+-  // company because EDGAR is temporarily rate-limited.
+-  if (hit) {
+-    const body = typeof hit.value === "string" ? hit.value : JSON.stringify(hit.value);
+-    return new Response(body, { status: 200, headers: { "content-type": accept, "x-sec-cache": "stale" } });
+-  }
++  // Expired data must not be re-stamped as fresh by secJson/secText. Reject it
++  // until a successful refresh; callers preserve identity and surface unavailability.
++  if (hit) throw new Error(`SEC cache expired and refresh failed for ${url}; stale financial data withheld`);
+   if (lastResponse) throw new Error(`SEC request failed (${lastResponse.status}) for ${url}`);
+   throw new Error(`SEC request failed for ${url}: ${lastError instanceof Error ? lastError.message : "network error"}`);
+ }
+@@ -649,16 +654,16 @@
+       const current = g("LongTermDebtAndCapitalLeaseObligationsCurrent") ?? g("LongTermDebtCurrent") ?? g("DebtCurrent") ?? 0;
+       total = g("LongTermDebtAndCapitalLeaseObligations")! + current;
+       tag = `LongTermDebtAndCapitalLeaseObligations + current debt (${current ? "included" : "not reported"})`;
++    } else if (g("LongTermDebt") != null) {
++      // US-GAAP LongTermDebt includes current AND noncurrent long-term debt.
++      // DebtCurrent is an overlapping aggregate, not an extra liability.
++      total = g("LongTermDebt")!;
++      tag = "LongTermDebt (current and noncurrent)";
+     } else if (g("LongTermDebtNoncurrent") != null || g("LongTermDebtCurrent") != null) {
+-      // Version 5.20: a filer with only the current portion tagged as LongTermDebtCurrent may report the rest as notes.
+       const notesNc = g("LongTermDebtNoncurrent") == null ? NOTES_NONCURRENT.filter((t) => !NOTES_TOTALS.includes(t)).find((t) => g(t) != null) : undefined;
+-      if (!g("LongTermDebtCurrent") && g("DebtCurrent")) currentIncludesShortTerm = true;
+-      total = (g("LongTermDebtNoncurrent") ?? (notesNc ? g(notesNc)! : 0)) + (g("LongTermDebtCurrent") || g("DebtCurrent") || 0);
+-      tag = `${notesNc ?? "LongTermDebtNoncurrent"} + LongTermDebtCurrent`;
+-    } else if (g("LongTermDebt") != null) {
+       if (g("LongTermDebtCurrent") == null && g("DebtCurrent") != null) currentIncludesShortTerm = true;
+-      total = g("LongTermDebt")! + (g("LongTermDebtCurrent") ?? g("DebtCurrent") ?? 0);
+-      tag = "LongTermDebt + current debt";
++      total = (g("LongTermDebtNoncurrent") ?? (notesNc ? g(notesNc)! : 0)) + (g("LongTermDebtCurrent") ?? g("DebtCurrent") ?? 0);
++      tag = `${notesNc ?? "LongTermDebtNoncurrent"} + current debt`;
+     } else if (g("DebtInstrumentCarryingAmount") != null) {
+       // DebtInstrumentCarryingAmount is the consolidated debt total for issuers whose
+       // current/noncurrent LongTermDebt facts are only reported on dimensional rows.
+@@ -788,6 +793,10 @@
+     const debtWarning = debtConsistencyWarning(debt.value, interest.val, revenue?.value ?? null, debtAt(priorYearEnd).total ?? null);
+     if (debtWarning) warnings.push(debtWarning);
+   }
++  if (unverifiedListedShareBasis(cf)) {
++    shares = null;
++    warnings.push("Listed share basis unverified: foreign-filer ordinary shares may differ from depositary shares. Per-share valuation withheld until an effective-dated share ratio is verified.");
++  }
+   return { cik, entityName: cf.entityName, revenue, shares, cash, debt, warnings };
+ }
+ 
+--- a/artifacts/api-server/src/routes/quote.ts
++++ b/artifacts/api-server/src/routes/quote.ts
+@@ -6,6 +6,7 @@
+ } from "@workspace/api-zod";
+ import {
+   extractFundamentals,
++  unverifiedListedShareBasis,
+   fetchBerkshireEquivalentShares,
+   fetchCompanyFacts,
+   fetchCrwvDebtBreakdown,
+@@ -84,7 +85,7 @@
+       const coverShares = shareAccession
+         ? await fetchCoverPageSharesForAccession(company.cik, shareAccession).catch(() => null)
+         : null;
+-      if (coverShares && (!asOf || coverShares.filed < asOf)) {
++      if (!unverifiedListedShareBasis(facts) && coverShares && (!asOf || coverShares.filed < asOf)) {
+         const weightedAverage = base.shares;
+         base.shares = {
+           ...coverShares,
+--- a/artifacts/api-server/tests/review-r13.test.ts
++++ b/artifacts/api-server/tests/review-r13.test.ts
+@@ -0,0 +1,45 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {extractFundamentals,secJson,secText,unverifiedListedShareBasis,type CompanyFacts} from '../src/lib/stock-valuation/sec';
++import {extractProfile} from '../src/lib/stock-valuation/profile';
++const cf=(values:Record<string,number>,form='10-Q',end='2026-06-30'):CompanyFacts=>({cik:1,entityName:'Test',facts:{'us-gaap':Object.fromEntries(Object.entries(values).map(([k,val])=>[k,{units:{[k.includes('Shares')?'shares':'USD']:[{val,end,form,filed:'2026-08-01',accn:'test'}]}}]))}});
++test('total long-term debt does not add overlapping current aggregates; separate short-term borrowings still count',()=>{
++  for(const current of [{DebtCurrent:20},{LongTermDebtCurrent:20},{LongTermDebtCurrent:20,LongTermDebtNoncurrent:80}]){
++    const f=extractFundamentals(cf({CashAndCashEquivalentsAtCarryingValue:50,LongTermDebt:100,...current,ShortTermBorrowings:7}));
++    assert.equal(f.debt?.value,107);
++  }
++});
++test('a zero current maturity is not replaced by a broader current-debt aggregate',()=>{
++  const f=extractFundamentals(cf({CashAndCashEquivalentsAtCarryingValue:50,LongTermDebtNoncurrent:100,LongTermDebtCurrent:0,DebtCurrent:7,ShortTermBorrowings:7}));
++  assert.equal(f.debt?.value,107);
++});
++test('foreign reporting forms withhold unverified listed-share counts',()=>{
++  for(const form of ['20-F','40-F','20-F/A']){
++    const data=cf({CashAndCashEquivalentsAtCarryingValue:50,CommonStockSharesOutstanding:130},form);
++    assert.equal(unverifiedListedShareBasis(data),true);assert.equal(extractFundamentals(data).shares,null);
++    assert.match(extractFundamentals(data).warnings.join(' '),/Listed share basis unverified/);
++  }
++  assert.equal(unverifiedListedShareBasis(cf({Assets:1})),false);
++});
++test('Alphabet future filing requires reconciliation even when the investment tag disappears',()=>{
++  const data=cf({Assets:1e12},'10-Q','2026-09-30');data.cik=1652044;
++  const p=extractProfile(data,12e9);
++  assert.equal(p.equityInvestmentsB,null);assert.match(p.notes.join(' '),/Common-equity fair value is withheld/);
++});
++test('Alphabet June verification cannot bless an older investment balance',()=>{
++  const data=cf({Assets:1e12,OtherLongTermInvestments:131.461e9});data.cik=1652044;
++  data.facts['us-gaap'].OtherLongTermInvestments.units.USD[0].end='2026-03-31';
++  assert.equal(extractProfile(data,12e9).equityInvestmentsB,null);
++});
++test('expired JSON and text caches reject repeated refresh failures and recover on fresh fetch',async()=>{
++  const original=globalThis.fetch;const oldAgent=process.env.SEC_USER_AGENT;process.env.SEC_USER_AGENT="Regression Test tests@example.com";let fail=false;let calls=0;
++  globalThis.fetch=(async(url:any)=>{calls++;if(fail)return new Response('unavailable',{status:404});return new Response(String(url).endsWith('json')?'{"generation":2}':'fresh');}) as typeof fetch;
++  try{
++    for(const [url,load] of [['https://test.invalid/r13-json',secJson],['https://test.invalid/r13-text',(url:string,ttl:number)=>secText(url,'text/html',ttl)]] as const){
++      fail=false;await load(url,1);await new Promise(r=>setTimeout(r,5));fail=true;
++      await assert.rejects(load(url,1),/cache expired/);
++      const before=calls;await assert.rejects(load(url,1),/cache expired/);assert.ok(calls>before);
++      fail=false;assert.ok(await load(url,1));
++    }
++  }finally{globalThis.fetch=original;if(oldAgent===undefined)delete process.env.SEC_USER_AGENT;else process.env.SEC_USER_AGENT=oldAgent;}
++});
+--- a/artifacts/stock-valuation-dashboard/src/components/backtest-simple.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/backtest-simple.tsx
+@@ -105,10 +105,10 @@
+             </table>
+           </div>
+           <div className="mt-2 grid gap-1 text-[11px] leading-4 text-[hsl(var(--muted-foreground))] sm:grid-cols-2">
+-            <div><span className="font-semibold">1.</span> Only the final quality-adjusted Buy calls, including business and data checks, are tested against the S&amp;P 500. Passed: ahead on average and on at least 60% of start dates.</div>
+-            <div><span className="font-semibold">2.</span> Share of the gap between price and value that closed, relative to the market. Passed: a third or more.</div>
+-            <div><span className="font-semibold">3.</span> The formula&apos;s revenue and margin forecast against what was later reported, compared with assuming no change. Passed: better on both.</div>
+-            <div><span className="font-semibold">4.</span> Final overall Buy calls against the cheapest third on P/E in the same industry and year. Passed: ahead on average and on at least 60% of start dates.</div>
++            <div><span className="font-semibold">1.</span> Only the final quality-adjusted Buy calls, including business and data checks, are tested against the S&amp;P 500. Favorable in sample: ahead on average and on at least 60% of start dates.</div>
++            <div><span className="font-semibold">2.</span> Share of the gap between price and value that closed, relative to the market. Favorable in sample: a third or more.</div>
++            <div><span className="font-semibold">3.</span> The formula&apos;s revenue and margin forecast against what was later reported, compared with assuming no change. Favorable in sample: better on both.</div>
++            <div><span className="font-semibold">4.</span> Final overall Buy calls against the cheapest third on P/E in the same industry and year. Favorable in sample: ahead on average and on at least 60% of start dates.</div>
+           </div>
+           <p className="mt-2 text-[11px] leading-4 text-[hsl(var(--muted-foreground))]">Read with care: the companies are chosen today, so ones that later failed are missing, which flatters every test. Returns are before costs and taxes. Past results do not predict future ones.</p>
+ 
+--- a/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
+@@ -6,7 +6,7 @@
+ // quality-adjusted overall Buys. Valuation-only price gaps rank eligible Buys but never qualify a stock by themselves.
+ 
+ export type ScanBand = 'all' | 'large' | 'small';
+-export const SCANNER_MODEL_REVISION = 28; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
++export const SCANNER_MODEL_REVISION = 29; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
+ export type ScanCompany = { ticker: string; name: string; cik: string; exchange: string; floatB: number | null; floatAsOf: string };
+ export type ScanRow = {
+   valuationIssues?: ValuationIssue[];
+--- a/artifacts/stock-valuation-dashboard/src/components/value-card.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/value-card.tsx
+@@ -8,7 +8,7 @@
+ 
+ const money = (v: number | null | undefined) => (v == null || !Number.isFinite(v) ? '—' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+ const CALL_COLOR: Record<Call['tone'], string> = { good: 'hsl(145 47% 34%)', mid: 'hsl(38 80% 36%)', bad: 'hsl(var(--destructive))', none: 'hsl(var(--muted-foreground))' };
+-export const MARK_LABEL: Record<Mark, string> = { green: 'Passed', amber: 'Mixed', red: 'Failed', na: 'Not tested yet' };
++export const MARK_LABEL: Record<Mark, string> = { green: 'Favorable in sample', amber: 'Mixed in sample', red: 'Unfavorable in sample', na: 'Insufficient sample' };
+ export const MARK_COLOR: Record<Mark, string> = { green: 'hsl(145 47% 34%)', amber: 'hsl(38 80% 36%)', red: 'hsl(var(--destructive))', na: 'hsl(var(--muted-foreground))' };
+ 
+ type Props = {
+@@ -56,7 +56,7 @@
+             <div className="section-label">Formula</div>
+             <p className="mt-1 text-sm leading-6">{f.formula}</p>
+             <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">This is the strong-case value, not the automatic Sell trigger. A Sell can occur above 1.5× this value when data is verified, or above it when business results are deteriorating.</p>
+-            <p className="mt-1 text-xs"><span className="text-[hsl(var(--muted-foreground))]">Backtest of this formula: </span><span className="font-semibold" style={{ color: MARK_COLOR[trust] }}>{MARK_LABEL[trust]}</span><span className="text-[hsl(var(--muted-foreground))]"> (did its undervalued stocks beat the market?)</span></p>
++            <p className="mt-1 text-xs"><span className="text-[hsl(var(--muted-foreground))]">Exploratory historical result: </span><span className="font-semibold" style={{ color: MARK_COLOR[trust] }}>{MARK_LABEL[trust]}</span><span className="text-[hsl(var(--muted-foreground))]"> (does not establish predictive skill or independent validation)</span></p>
+           </div>
+           <div>
+             <div className="section-label">Inputs</div>
+--- a/artifacts/stock-valuation-dashboard/src/lib/data-quality.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/data-quality.ts
+@@ -97,7 +97,7 @@
+   const debtWarning = !x.debtOptional && (x.debtUnverified === true || x.warnings.some((w) => /^debt is unverified/i.test(w)));
+   const accountingWarning = x.warnings.some((w) => /^(Unreconciled long-term\/nonmarketable investments|Mandatory convertible preferred stock)/i.test(w));
+   if (accountingWarning) {
+-    checks.push({ label: 'Accounting bridge', status: 'warn', detail: 'Material investment assets or convertible preferred claims are not reconciled with the common-equity bridge.' });
++    checks.push({ label: 'Accounting bridge', status: 'missing', detail: 'Material investment assets or convertible preferred claims are not reconciled with the common-equity bridge.' });
+   }
+   const warnings = (x.revenueOptional ? x.warnings.filter((w) => !/revenue not found/i.test(w)) : x.warnings)
+     .filter((w) => !(x.debtOptional && /^debt is unverified/i.test(w)));
+@@ -127,7 +127,7 @@
+   const status = (label: string) => checks.find((c) => c.label === label)?.status;
+   let grade: Grade = 'A';
+   // Revenue typed in by the user (not found in filings) is usable but unverified: grade C at best.
+-  if (currencyMismatch || timingBlock || status('Revenue') === 'missing' || status('Share count') === 'missing' || status('Market price') === 'missing' || status('Consistency') === 'missing') grade = 'D';
++  if (accountingWarning || currencyMismatch || timingBlock || status('Revenue') === 'missing' || status('Share count') === 'missing' || status('Market price') === 'missing' || status('Consistency') === 'missing') grade = 'D';
+   else if (accountingWarning || revenueWarning || debtWarning || status('Revenue') !== 'ok' || status('Cash') === 'missing' || status('Debt') === 'missing' || status('Share count') !== 'ok' || yrs < 3 || (!x.marginHistoryOptional && marginYears != null && marginYears < 3)) grade = 'C';
+   else if (yrs < 5 || warnings.length > 0 || status('Market price') === 'warn' || checks.some((c) => c.status === 'warn')) grade = 'B';
+   return { grade, ...MODES[grade], checks };
+--- a/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
+@@ -1,3 +1,3 @@
+ /** Bump whenever valuation or source-validation rules change. Included in reports. */
+-export const MODEL_VERSION = '2026.10.21-r11';
+-export const MODEL_REVISION = 10;
++export const MODEL_VERSION = '2026.10.21-r13';
++export const MODEL_REVISION = 11;
+--- a/artifacts/stock-valuation-dashboard/src/lib/scorecard.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/scorecard.ts
+@@ -6,7 +6,8 @@
+ //      simply assuming no change? (Cash-flow industries only; the equity and property formulas are not measured yet.)
+ //   4. Beats a simple rule: did the formula's undervalued stocks beat the cheapest third on P/E in the same industry?
+ //
+-// The marks use fixed thresholds set before any results were seen, and nothing in the model is tuned on them.
++// Descriptive thresholds only. Sample counts and green marks do not establish
++// independent observations, statistical significance, or untouched validation.
+ 
+ import { atHorizon, bucketFor, yearlyExcess, type BacktestRow } from '@/components/backtest-panel';
+ import { industryOf, INDUSTRY_ORDER, type Industry } from '@/lib/industry-formula';
+--- a/artifacts/stock-valuation-dashboard/tests/forecast-v5-2.test.ts
++++ b/artifacts/stock-valuation-dashboard/tests/forecast-v5-2.test.ts
+@@ -106,7 +106,7 @@
+     ...base,
+     warnings: ['Unreconciled long-term/nonmarketable investments of $131.46bn are excluded from the bridge.'],
+   });
+-  assert.equal(result.grade, 'C');
+-  assert.match(result.mode, /Reverse valuation first/);
++  assert.equal(result.grade, 'D');
++  assert.match(result.mode, /no fair value/);
+   assert.ok(result.checks.some((check) => check.label === 'Accounting bridge'));
+ });

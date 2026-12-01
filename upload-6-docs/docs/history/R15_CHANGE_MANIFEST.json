@@ -1,0 +1,102 @@
+{
+  "baseline": "delivered R14 source",
+  "baseline_sha256": "5884e92181e9fbfb6e389ce3b449f57573e55793c3736c707c1c96da8d827fbd",
+  "release": "R15 acceptance validation; scanner revision 31",
+  "changes": [
+    {
+      "path": "ACCEPTANCE_R15.txt",
+      "status": "added",
+      "sha256": "538a6705f22e5d80193f66c6704186ea57fb18e585048779bf052cc5f606b301"
+    },
+    {
+      "path": "START_HERE_R15.txt",
+      "status": "added",
+      "sha256": "0a76e9e6c44541d0c4e6464a87f95b8d0ffa31e6f4b56f3b64c03af7d3df5403"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/App.tsx",
+      "status": "modified",
+      "sha256": "99c9be556baa25f0cd68470fc80a6880ea47d64316294b1520ca91f2bd9868c0"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx",
+      "status": "modified",
+      "sha256": "0b460caef4cae3d74cce547fdacdc048f5afed76d505e1af88a540c1b87f651b"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/value-card.tsx",
+      "status": "modified",
+      "sha256": "0c81148addd166e27d5a83df6d8c8e19b896945ee88b55055a0a21496d7fdbf3"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/model-version.ts",
+      "status": "modified",
+      "sha256": "d03578332ab0442745c9ed65e178d5cdeb12aad4a12132670e59080d3fa5cf18"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/tests/independent-r15.test.ts",
+      "status": "added",
+      "sha256": "8be27bcd64b2a090d19281e3b5875e9054f299b4896c2f839549339f5a91f7f4"
+    },
+    {
+      "path": "validation-r15/acceptance.json",
+      "status": "added",
+      "sha256": "8b19d1ef52b1de7a0b1926337b471cad357d300c8b1f83988768a361f6ba5237"
+    },
+    {
+      "path": "validation-r15/api-tests.log",
+      "status": "added",
+      "sha256": "dc2963230e8e7f6f612b1a865b1ed8f2ad226429b405cbb1d978461e04bfbe38"
+    },
+    {
+      "path": "validation-r15/browser-scan-state.json",
+      "status": "added",
+      "sha256": "c5fa05b06f8a125f03023dc6a2eb2bdd4f021c5d45b031010735033f4a8b0dc3"
+    },
+    {
+      "path": "validation-r15/browser-verification.log",
+      "status": "added",
+      "sha256": "9c5d2328492ef1327e867e8b3156b4279610f2cf63e9734ea959c9aa4b43c40b"
+    },
+    {
+      "path": "validation-r15/browser-workflow.cjs",
+      "status": "added",
+      "sha256": "6c342fe26dcc2fce1d2030db72e824fdf26f230dd9c355015a6a0d77e6997f9e"
+    },
+    {
+      "path": "validation-r15/browser-workflow.json",
+      "status": "added",
+      "sha256": "46e647f05f251b67db76d1d992b2ac66460915736c7c643b4edeb29f6a56d638"
+    },
+    {
+      "path": "validation-r15/build.log",
+      "status": "added",
+      "sha256": "02939194dc8b8bf4b8ade8287b08651d92b0344cf697ca55a2a08e96d717a99b"
+    },
+    {
+      "path": "validation-r15/dashboard-tests.log",
+      "status": "added",
+      "sha256": "2c37b23888c7541aaeb1e1249f89b83f05108714cf8ada421d3667754df38260"
+    },
+    {
+      "path": "validation-r15/generate-independent-cases.py",
+      "status": "added",
+      "sha256": "ea99155ccfac2914608049fb0818f710b7143c991b4fbc5fedcc916297ef571f"
+    },
+    {
+      "path": "validation-r15/independent-cases.json",
+      "status": "added",
+      "sha256": "01b82d90d1fa27dc14192ba12d415cfd246b0b2de2ddb520b5c12b3fd4eab1e6"
+    },
+    {
+      "path": "validation-r15/python-tests.log",
+      "status": "added",
+      "sha256": "89cbd5920f1ae5e8fa90b1648bdf479739d7f068dbc6a5e3da8633247171d3ca"
+    },
+    {
+      "path": "validation-r15/replayed-AAPL-quote.json",
+      "status": "added",
+      "sha256": "023b6b6da8d39d032028296be2339b059535e386d7782e93d4df0f13cef50859"
+    }
+  ]
+}

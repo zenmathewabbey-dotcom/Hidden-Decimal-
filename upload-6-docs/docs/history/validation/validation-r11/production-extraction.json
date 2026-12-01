@@ -1,0 +1,4328 @@
+[
+  {
+    "symbol": "NKE",
+    "cik": 320187,
+    "accession": "0000320187-24-000044",
+    "filed": "2024-07-25",
+    "period_end": "2024-05-31",
+    "cutoff": "2024-07-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+    "accepted_at": "2024-07-26T00:16:58.000Z",
+    "bytes": 2651213,
+    "sha256": "c923f08c23005781ebaece572c6c888b3d6fe6e6835f79a46d8ce578496a079a",
+    "status": "retrieved",
+    "valuationDate": "2024-07-26",
+    "fundamentals": {
+      "cik": "0000320187",
+      "entityName": "NIKE, Inc.",
+      "revenue": {
+        "value": 51362000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "periodEnd": "2024-05-31",
+        "periodStart": "2023-06-01",
+        "form": "10-K",
+        "filed": "2024-07-25",
+        "accn": "0000320187-24-000044",
+        "unit": "USD",
+        "method": "Latest fiscal year"
+      },
+      "shares": {
+        "value": 1529700000,
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "periodEnd": "2024-05-31",
+        "periodStart": "2023-06-01",
+        "form": "10-K",
+        "filed": "2024-07-25",
+        "accn": "0000320187-24-000044",
+        "unit": "shares",
+        "method": "Weighted-average diluted, latest reported period"
+      },
+      "cash": {
+        "value": 11582000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue + short-term investments",
+        "periodEnd": "2024-05-31",
+        "form": "10-K",
+        "filed": "2024-07-25",
+        "accn": "0000320187-24-000044",
+        "unit": "USD"
+      },
+      "debt": {
+        "value": 8909000000,
+        "tag": "LongTermDebtNoncurrent + LongTermDebtCurrent + ShortTermBorrowings/CommercialPaper (operating leases excluded; rent remains in operating expenses)",
+        "periodEnd": "2024-05-31",
+        "form": "10-K",
+        "filed": "2024-07-25",
+        "accn": "0000320187-24-000044",
+        "unit": "USD"
+      },
+      "warnings": [
+        "The company-facts share count is a weighted-average diluted count, not a current share count; the quote route attempts a current cover-page reconciliation."
+      ]
+    },
+    "profile": {
+      "historyYears": 10,
+      "revenueHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-05-31",
+          "value": 30.601
+        },
+        {
+          "fy": 2016,
+          "end": "2016-05-31",
+          "value": 32.376
+        },
+        {
+          "fy": 2017,
+          "end": "2017-05-31",
+          "value": 34.35
+        },
+        {
+          "fy": 2018,
+          "end": "2018-05-31",
+          "value": 36.397
+        },
+        {
+          "fy": 2019,
+          "end": "2019-05-31",
+          "value": 39.117
+        },
+        {
+          "fy": 2020,
+          "end": "2020-05-31",
+          "value": 37.403
+        },
+        {
+          "fy": 2021,
+          "end": "2021-05-31",
+          "value": 44.538
+        },
+        {
+          "fy": 2022,
+          "end": "2022-05-31",
+          "value": 46.71
+        },
+        {
+          "fy": 2023,
+          "end": "2023-05-31",
+          "value": 51.217
+        },
+        {
+          "fy": 2024,
+          "end": "2024-05-31",
+          "value": 51.362
+        }
+      ],
+      "operatingMarginHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-05-31",
+          "value": 13.74
+        },
+        {
+          "fy": 2016,
+          "end": "2016-05-31",
+          "value": 14.28
+        },
+        {
+          "fy": 2017,
+          "end": "2017-05-31",
+          "value": 14.22
+        },
+        {
+          "fy": 2018,
+          "end": "2018-05-31",
+          "value": 11.88
+        },
+        {
+          "fy": 2019,
+          "end": "2019-05-31",
+          "value": 12.27
+        },
+        {
+          "fy": 2020,
+          "end": "2020-05-31",
+          "value": 7.72
+        },
+        {
+          "fy": 2021,
+          "end": "2021-05-31",
+          "value": 14.96
+        },
+        {
+          "fy": 2022,
+          "end": "2022-05-31",
+          "value": 14.04
+        },
+        {
+          "fy": 2023,
+          "end": "2023-05-31",
+          "value": 11.53
+        },
+        {
+          "fy": 2024,
+          "end": "2024-05-31",
+          "value": 12.21
+        }
+      ],
+      "operatingMarginEstimated": true,
+      "debtUnverified": false,
+      "quarterlyOperatingMarginHistory": [],
+      "roicHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-05-31",
+          "value": 37.03
+        },
+        {
+          "fy": 2016,
+          "end": "2016-05-31",
+          "value": 39.56
+        },
+        {
+          "fy": 2017,
+          "end": "2017-05-31",
+          "value": 37.62
+        },
+        {
+          "fy": 2018,
+          "end": "2018-05-31",
+          "value": 30.77
+        },
+        {
+          "fy": 2019,
+          "end": "2019-05-31",
+          "value": 51.3
+        },
+        {
+          "fy": 2020,
+          "end": "2020-05-31",
+          "value": 31.61
+        },
+        {
+          "fy": 2021,
+          "end": "2021-05-31",
+          "value": 65.95
+        },
+        {
+          "fy": 2022,
+          "end": "2022-05-31",
+          "value": 64.72
+        },
+        {
+          "fy": 2023,
+          "end": "2023-05-31",
+          "value": 31.45
+        },
+        {
+          "fy": 2024,
+          "end": "2024-05-31",
+          "value": 34.78
+        }
+      ],
+      "operatingMarginPct": 12.21,
+      "operatingMarginVolatilityPts": 1.59,
+      "grossMarginPct": 44.56,
+      "rdIntensityPct": null,
+      "effectiveTaxPct": 14.09,
+      "salesToCapital": 1.43,
+      "roicPct": 34.78,
+      "roicAvgPct": 45.7,
+      "revenueCagr5yPct": 5.6,
+      "revenueCagr10yPct": 6.33,
+      "eps3yrAvg": 3.57,
+      "eps3yrAvgTenYearsAgo": 2.01,
+      "profitableYearsOf10": 10,
+      "dividendYears": 17,
+      "bookValuePerShare": 9.43,
+      "currentAssetsB": 25.382,
+      "currentLiabilitiesB": 10.593,
+      "totalLiabilitiesB": 23.68,
+      "longTermDebtB": 8.903,
+      "interestCoverage": null,
+      "operatingCashFlowB": 7.429,
+      "capexB": 0.812,
+      "freeCashFlowB": 6.617,
+      "fcfPositiveYearsOf5": 5,
+      "revenueGrowth1yPct": 0.28,
+      "sectorFlag": null,
+      "stockCompB": 0.804,
+      "stockCompPctRevenue": 1.57,
+      "freeCashFlowAfterStockCompB": 5.813,
+      "dilutedSharesCagr3yPct": -1.68,
+      "operatingMarginAvg10yPct": 12.68,
+      "amortizationPctRevenue": null,
+      "depreciationPctRevenue": 1.55,
+      "depreciableAssetsB": 10.914,
+      "adjustedOperatingMarginPct": null,
+      "acquisitionsHistory": [],
+      "acquisitionsPctRevenue3y": 0,
+      "salesToCapitalHistory": [
+        {
+          "fy": 2021,
+          "end": "2021-05-31",
+          "value": 10
+        },
+        {
+          "fy": 2022,
+          "end": "2022-05-31",
+          "value": 0.92
+        },
+        {
+          "fy": 2023,
+          "end": "2023-05-31",
+          "value": 2.03
+        },
+        {
+          "fy": 2024,
+          "end": "2024-05-31",
+          "value": 1.43
+        }
+      ],
+      "salesToCapitalExAcquisitions": 1.43,
+      "financials": {
+        "years": 11,
+        "commonEquityB": [
+          {
+            "fy": 2014,
+            "end": "2014-05-31",
+            "value": 10.824
+          },
+          {
+            "fy": 2015,
+            "end": "2015-05-31",
+            "value": 12.707
+          },
+          {
+            "fy": 2016,
+            "end": "2016-05-31",
+            "value": 12.258
+          },
+          {
+            "fy": 2017,
+            "end": "2017-05-31",
+            "value": 12.407
+          },
+          {
+            "fy": 2018,
+            "end": "2018-05-31",
+            "value": 9.812
+          },
+          {
+            "fy": 2019,
+            "end": "2019-05-31",
+            "value": 9.04
+          },
+          {
+            "fy": 2020,
+            "end": "2020-05-31",
+            "value": 8.055
+          },
+          {
+            "fy": 2021,
+            "end": "2021-05-31",
+            "value": 12.767
+          },
+          {
+            "fy": 2022,
+            "end": "2022-05-31",
+            "value": 15.281
+          },
+          {
+            "fy": 2023,
+            "end": "2023-05-31",
+            "value": 14.004
+          },
+          {
+            "fy": 2024,
+            "end": "2024-05-31",
+            "value": 14.43
+          }
+        ],
+        "netIncomeCommonB": [
+          {
+            "fy": 2014,
+            "end": "2014-05-31",
+            "value": 2.693
+          },
+          {
+            "fy": 2015,
+            "end": "2015-05-31",
+            "value": 3.273
+          },
+          {
+            "fy": 2016,
+            "end": "2016-05-31",
+            "value": 3.76
+          },
+          {
+            "fy": 2017,
+            "end": "2017-05-31",
+            "value": 4.24
+          },
+          {
+            "fy": 2018,
+            "end": "2018-05-31",
+            "value": 1.933
+          },
+          {
+            "fy": 2019,
+            "end": "2019-05-31",
+            "value": 4.029
+          },
+          {
+            "fy": 2020,
+            "end": "2020-05-31",
+            "value": 2.539
+          },
+          {
+            "fy": 2021,
+            "end": "2021-05-31",
+            "value": 5.727
+          },
+          {
+            "fy": 2022,
+            "end": "2022-05-31",
+            "value": 6.046
+          },
+          {
+            "fy": 2023,
+            "end": "2023-05-31",
+            "value": 5.07
+          },
+          {
+            "fy": 2024,
+            "end": "2024-05-31",
+            "value": 5.7
+          }
+        ],
+        "roePct": [
+          {
+            "fy": 2014,
+            "end": "2014-05-31",
+            "value": 24.88
+          },
+          {
+            "fy": 2015,
+            "end": "2015-05-31",
+            "value": 27.82
+          },
+          {
+            "fy": 2016,
+            "end": "2016-05-31",
+            "value": 30.12
+          },
+          {
+            "fy": 2017,
+            "end": "2017-05-31",
+            "value": 34.38
+          },
+          {
+            "fy": 2018,
+            "end": "2018-05-31",
+            "value": 17.4
+          },
+          {
+            "fy": 2019,
+            "end": "2019-05-31",
+            "value": 42.74
+          },
+          {
+            "fy": 2020,
+            "end": "2020-05-31",
+            "value": 29.7
+          },
+          {
+            "fy": 2021,
+            "end": "2021-05-31",
+            "value": 55.01
+          },
+          {
+            "fy": 2022,
+            "end": "2022-05-31",
+            "value": 43.11
+          },
+          {
+            "fy": 2023,
+            "end": "2023-05-31",
+            "value": 34.63
+          },
+          {
+            "fy": 2024,
+            "end": "2024-05-31",
+            "value": 40.09
+          }
+        ],
+        "preferredB": null,
+        "goodwillB": 0.24,
+        "intangiblesB": 0.259,
+        "tangibleCommonB": 13.931,
+        "payoutPct3y": 117.52,
+        "dividendPayoutPct3y": 35.79,
+        "dpsHistory": [
+          {
+            "fy": 2015,
+            "end": "2015-05-31",
+            "value": 0.54
+          },
+          {
+            "fy": 2016,
+            "end": "2016-05-31",
+            "value": 0.62
+          },
+          {
+            "fy": 2017,
+            "end": "2017-05-31",
+            "value": 0.7
+          },
+          {
+            "fy": 2018,
+            "end": "2018-05-31",
+            "value": 0.78
+          },
+          {
+            "fy": 2019,
+            "end": "2019-05-31",
+            "value": 0.86
+          },
+          {
+            "fy": 2020,
+            "end": "2020-05-31",
+            "value": 0.955
+          },
+          {
+            "fy": 2021,
+            "end": "2021-05-31",
+            "value": 1.07
+          },
+          {
+            "fy": 2022,
+            "end": "2022-05-31",
+            "value": 1.19
+          },
+          {
+            "fy": 2023,
+            "end": "2023-05-31",
+            "value": 1.325
+          },
+          {
+            "fy": 2024,
+            "end": "2024-05-31",
+            "value": 1.45
+          }
+        ],
+        "bookGrowth5yPct": 9.8,
+        "ffoB": [
+          {
+            "fy": 2015,
+            "end": "2015-05-31",
+            "value": 3.879
+          },
+          {
+            "fy": 2016,
+            "end": "2016-05-31",
+            "value": 4.409
+          },
+          {
+            "fy": 2017,
+            "end": "2017-05-31",
+            "value": 4.946
+          },
+          {
+            "fy": 2018,
+            "end": "2018-05-31",
+            "value": 2.68
+          },
+          {
+            "fy": 2019,
+            "end": "2019-05-31",
+            "value": 4.734
+          },
+          {
+            "fy": 2020,
+            "end": "2020-05-31",
+            "value": 3.26
+          },
+          {
+            "fy": 2021,
+            "end": "2021-05-31",
+            "value": 6.471
+          },
+          {
+            "fy": 2022,
+            "end": "2022-05-31",
+            "value": 6.763
+          },
+          {
+            "fy": 2023,
+            "end": "2023-05-31",
+            "value": 5.773
+          },
+          {
+            "fy": 2024,
+            "end": "2024-05-31",
+            "value": 6.496
+          }
+        ],
+        "ffoPerShare": [
+          {
+            "fy": 2015,
+            "end": "2015-05-31",
+            "value": 2.19
+          },
+          {
+            "fy": 2016,
+            "end": "2016-05-31",
+            "value": 2.53
+          },
+          {
+            "fy": 2017,
+            "end": "2017-05-31",
+            "value": 2.92
+          },
+          {
+            "fy": 2018,
+            "end": "2018-05-31",
+            "value": 1.62
+          },
+          {
+            "fy": 2019,
+            "end": "2019-05-31",
+            "value": 2.93
+          },
+          {
+            "fy": 2020,
+            "end": "2020-05-31",
+            "value": 2.05
+          },
+          {
+            "fy": 2021,
+            "end": "2021-05-31",
+            "value": 4.02
+          },
+          {
+            "fy": 2022,
+            "end": "2022-05-31",
+            "value": 4.2
+          },
+          {
+            "fy": 2023,
+            "end": "2023-05-31",
+            "value": 3.68
+          },
+          {
+            "fy": 2024,
+            "end": "2024-05-31",
+            "value": 4.25
+          }
+        ],
+        "affoPerShare": [],
+        "capImprovementsB": null,
+        "operatingCashFlowB": 7.429,
+        "burnB": 0,
+        "rdB": null,
+        "totalAssetsB": 38.11,
+        "notes": [
+          "No gains on property sales are tagged in the filings, so funds from operations may include them."
+        ]
+      },
+      "leaseLiabilityB": 3.043,
+      "nonRecourseDebtB": null,
+      "minorityInterestB": null,
+      "equityInvestmentsB": null,
+      "mandatoryConvertibleSharesLowB": null,
+      "mandatoryConvertibleSharesHighB": null,
+      "redeemableNciB": null,
+      "preferredB": 0,
+      "derivativeLiabilitiesB": null,
+      "backlogB": null,
+      "notes": [
+        "The filings show no operating-income line, so operating income is estimated for 17 years as pre-tax income + interest expense − income from equity affiliates − interest income. Check it against the income statement.",
+        "Dividend record counts the 17 years available in SEC data (structured filings start around 2009); the true record may be longer."
+      ]
+    }
+  },
+  {
+    "symbol": "SIVB",
+    "cik": 719739,
+    "accession": "0000719739-23-000021",
+    "filed": "2023-02-24",
+    "period_end": "2022-12-31",
+    "cutoff": "2023-02-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+    "accepted_at": "2023-02-24T21:43:08.000Z",
+    "bytes": 9797356,
+    "sha256": "c718d05a953ab3108abff4d643723e9b58ac2bba810603570f4087b0e60b6bf0",
+    "status": "retrieved",
+    "valuationDate": "2023-02-25",
+    "fundamentals": {
+      "cik": "0000719739",
+      "entityName": "SVB Financial Group",
+      "revenue": {
+        "value": 6213000000,
+        "tag": "InterestIncomeExpenseNet + NoninterestIncome",
+        "periodEnd": "2022-12-31",
+        "periodStart": "2022-01-01",
+        "form": "10-K",
+        "filed": "2023-02-24",
+        "accn": "0000719739-23-000021",
+        "unit": "USD",
+        "method": "Bank net interest income plus noninterest income; matching periods"
+      },
+      "shares": {
+        "value": 59516000,
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "periodEnd": "2022-12-31",
+        "periodStart": "2022-01-01",
+        "form": "10-K",
+        "filed": "2023-02-24",
+        "accn": "0000719739-23-000021",
+        "unit": "shares",
+        "method": "Weighted-average diluted, latest reported period"
+      },
+      "cash": {
+        "value": 13803000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "periodEnd": "2022-12-31",
+        "form": "10-K",
+        "filed": "2023-02-24",
+        "accn": "0000719739-23-000021",
+        "unit": "USD"
+      },
+      "debt": {
+        "value": 18935000000,
+        "tag": "LongTermDebt + current debt + ShortTermBorrowings/CommercialPaper (operating leases excluded; rent remains in operating expenses)",
+        "periodEnd": "2022-12-31",
+        "form": "10-K",
+        "filed": "2023-02-24",
+        "accn": "0000719739-23-000021",
+        "unit": "USD"
+      },
+      "warnings": [
+        "The company-facts share count is a weighted-average diluted count, not a current share count; the quote route attempts a current cover-page reconciliation."
+      ]
+    },
+    "profile": {
+      "historyYears": 10,
+      "revenueHistory": [
+        {
+          "fy": 2013,
+          "end": "2013-12-31",
+          "value": 1.371
+        },
+        {
+          "fy": 2014,
+          "end": "2014-12-31",
+          "value": 1.429
+        },
+        {
+          "fy": 2015,
+          "end": "2015-12-31",
+          "value": 1.479
+        },
+        {
+          "fy": 2016,
+          "end": "2016-12-31",
+          "value": 1.607
+        },
+        {
+          "fy": 2017,
+          "end": "2017-12-31",
+          "value": 1.978
+        },
+        {
+          "fy": 2018,
+          "end": "2018-12-31",
+          "value": 2.639
+        },
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 3.318
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 3.997
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 5.917
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 6.213
+        }
+      ],
+      "operatingMarginHistory": [],
+      "operatingMarginEstimated": false,
+      "debtUnverified": false,
+      "quarterlyOperatingMarginHistory": [],
+      "roicHistory": [],
+      "operatingMarginPct": null,
+      "operatingMarginVolatilityPts": null,
+      "grossMarginPct": null,
+      "rdIntensityPct": null,
+      "effectiveTaxPct": 25.18,
+      "salesToCapital": 0.2,
+      "roicPct": null,
+      "roicAvgPct": null,
+      "revenueCagr5yPct": 25.73,
+      "revenueCagr10yPct": 20.62,
+      "eps3yrAvg": 26.49,
+      "eps3yrAvgTenYearsAgo": 4.17,
+      "profitableYearsOf10": 10,
+      "dividendYears": null,
+      "bookValuePerShare": 268.9,
+      "currentAssetsB": null,
+      "currentLiabilitiesB": null,
+      "totalLiabilitiesB": 195.498,
+      "longTermDebtB": 18.935,
+      "interestCoverage": null,
+      "operatingCashFlowB": 2.864,
+      "capexB": 0.215,
+      "freeCashFlowB": 2.649,
+      "fcfPositiveYearsOf5": 5,
+      "revenueGrowth1yPct": 5,
+      "sectorFlag": "bank",
+      "stockCompB": 0.183,
+      "stockCompPctRevenue": 2.95,
+      "freeCashFlowAfterStockCompB": 2.466,
+      "dilutedSharesCagr3yPct": 4.4,
+      "operatingMarginAvg10yPct": null,
+      "amortizationPctRevenue": 0.39,
+      "depreciationPctRevenue": 3.19,
+      "depreciableAssetsB": 0.923,
+      "adjustedOperatingMarginPct": null,
+      "acquisitionsHistory": [
+        {
+          "fy": 2018,
+          "end": "2018-12-31",
+          "value": 0
+        },
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 0.102
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 0.027
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": -1.081
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 0
+        }
+      ],
+      "acquisitionsPctRevenue3y": -6.54,
+      "salesToCapitalHistory": [
+        {
+          "fy": 2017,
+          "end": "2017-12-31",
+          "value": 0.36
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 2.31
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 0.14
+        }
+      ],
+      "salesToCapitalExAcquisitions": 0.13,
+      "financials": {
+        "years": 11,
+        "commonEquityB": [
+          {
+            "fy": 2012,
+            "end": "2012-12-31",
+            "value": 1.831
+          },
+          {
+            "fy": 2013,
+            "end": "2013-12-31",
+            "value": 1.966
+          },
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 2.813
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 3.198
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 3.643
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 4.18
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 5.116
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 6.13
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 7.88
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 12.59
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 12.358
+          }
+        ],
+        "netIncomeCommonB": [
+          {
+            "fy": 2012,
+            "end": "2012-12-31",
+            "value": 0.175
+          },
+          {
+            "fy": 2013,
+            "end": "2013-12-31",
+            "value": 0.215
+          },
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 0.264
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 0.344
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 0.383
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 0.491
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 0.974
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 1.137
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 1.191
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 1.77
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 1.509
+          }
+        ],
+        "roePct": [
+          {
+            "fy": 2012,
+            "end": "2012-12-31",
+            "value": 9.57
+          },
+          {
+            "fy": 2013,
+            "end": "2013-12-31",
+            "value": 11.3
+          },
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 11.04
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 11.44
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 11.19
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 12.54
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 20.95
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 20.22
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 17
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 17.29
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 12.1
+          }
+        ],
+        "preferredB": 3.646,
+        "goodwillB": 0.375,
+        "intangiblesB": 0.136,
+        "tangibleCommonB": 11.847,
+        "payoutPct3y": 6.78,
+        "dividendPayoutPct3y": 5.44,
+        "dpsHistory": [],
+        "bookGrowth5yPct": 24.21,
+        "ffoB": [
+          {
+            "fy": 2013,
+            "end": "2013-12-31",
+            "value": 0.245
+          },
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 0.294
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 0.395
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 0.417
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 0.529
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 1.019
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 1.184
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 1.274
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 1.873
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 1.602
+          }
+        ],
+        "ffoPerShare": [
+          {
+            "fy": 2013,
+            "end": "2013-12-31",
+            "value": 5.33
+          },
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 5.92
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 7.62
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 7.96
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 9.91
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 18.95
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 22.63
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 24.46
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 33.07
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 26.92
+          }
+        ],
+        "affoPerShare": [],
+        "capImprovementsB": null,
+        "operatingCashFlowB": 2.864,
+        "burnB": 0,
+        "rdB": null,
+        "totalAssetsB": 211.793,
+        "notes": [
+          "No gains on property sales are tagged in the filings, so funds from operations may include them."
+        ]
+      },
+      "leaseLiabilityB": 0.413,
+      "nonRecourseDebtB": null,
+      "minorityInterestB": 0.291,
+      "equityInvestmentsB": null,
+      "mandatoryConvertibleSharesLowB": null,
+      "mandatoryConvertibleSharesHighB": null,
+      "redeemableNciB": null,
+      "preferredB": 3.646,
+      "derivativeLiabilitiesB": null,
+      "backlogB": null,
+      "notes": [
+        "Bank revenue uses net interest income plus noninterest income, not customer-contract revenue alone.",
+        "Operating margins exclude non-cash impairment charges in 2015 (write-downs of past acquisitions or assets, not ongoing costs).",
+        "Invested capital was zero or negative in some years (often from large buybacks); those years are left out of return on capital."
+      ]
+    }
+  },
+  {
+    "symbol": "BBBY",
+    "cik": 886158,
+    "accession": "0000886158-22-000047",
+    "filed": "2022-04-21",
+    "period_end": "2022-02-26",
+    "cutoff": "2022-04-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+    "accepted_at": "2022-04-21T20:44:19.000Z",
+    "bytes": 2030688,
+    "sha256": "13149ff38619a30ab379f7c8bd4f64b33717fe2f362a41d02f89b660d74c7381",
+    "status": "retrieved",
+    "valuationDate": "2022-04-22",
+    "fundamentals": {
+      "cik": "0000886158",
+      "entityName": "20230930-DK-BUTTERFLY-1, INC.",
+      "revenue": {
+        "value": 7867778000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "periodEnd": "2022-02-26",
+        "periodStart": "2021-02-28",
+        "form": "10-K",
+        "filed": "2022-04-21",
+        "accn": "0000886158-22-000047",
+        "unit": "USD",
+        "method": "Latest fiscal year"
+      },
+      "shares": {
+        "value": 99249000,
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "periodEnd": "2022-02-26",
+        "periodStart": "2021-02-28",
+        "form": "10-K",
+        "filed": "2022-04-21",
+        "accn": "0000886158-22-000047",
+        "unit": "shares",
+        "method": "Weighted-average diluted, latest reported period"
+      },
+      "cash": {
+        "value": 458708000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue + long-term investments",
+        "periodEnd": "2022-02-26",
+        "form": "10-K",
+        "filed": "2022-04-21",
+        "accn": "0000886158-22-000047",
+        "unit": "USD"
+      },
+      "debt": {
+        "value": 1217717000,
+        "tag": "LongTermDebtNoncurrent + LongTermDebtCurrent + FinanceLeaseLiability (operating leases excluded; rent remains in operating expenses)",
+        "periodEnd": "2022-02-26",
+        "form": "10-K",
+        "filed": "2022-04-21",
+        "accn": "0000886158-22-000047",
+        "unit": "USD"
+      },
+      "warnings": [
+        "The company-facts share count is a weighted-average diluted count, not a current share count; the quote route attempts a current cover-page reconciliation."
+      ]
+    },
+    "profile": {
+      "historyYears": 7,
+      "revenueHistory": [
+        {
+          "fy": 2016,
+          "end": "2016-02-27",
+          "value": 12.104
+        },
+        {
+          "fy": 2017,
+          "end": "2017-02-25",
+          "value": 12.216
+        },
+        {
+          "fy": 2018,
+          "end": "2018-03-03",
+          "value": 12.349
+        },
+        {
+          "fy": 2019,
+          "end": "2019-03-02",
+          "value": 12.029
+        },
+        {
+          "fy": 2020,
+          "end": "2020-02-29",
+          "value": 11.159
+        },
+        {
+          "fy": 2021,
+          "end": "2021-02-27",
+          "value": 9.233
+        },
+        {
+          "fy": 2022,
+          "end": "2022-02-26",
+          "value": 7.868
+        }
+      ],
+      "operatingMarginHistory": [
+        {
+          "fy": 2016,
+          "end": "2016-02-27",
+          "value": 10.15
+        },
+        {
+          "fy": 2017,
+          "end": "2017-02-25",
+          "value": 7.76
+        },
+        {
+          "fy": 2018,
+          "end": "2018-03-03",
+          "value": 4.63
+        },
+        {
+          "fy": 2019,
+          "end": "2019-03-02",
+          "value": 1.98
+        },
+        {
+          "fy": 2020,
+          "end": "2020-02-29",
+          "value": -3.25
+        },
+        {
+          "fy": 2021,
+          "end": "2021-02-27",
+          "value": -3.81
+        },
+        {
+          "fy": 2022,
+          "end": "2022-02-26",
+          "value": -6.25
+        }
+      ],
+      "operatingMarginEstimated": false,
+      "debtUnverified": false,
+      "quarterlyOperatingMarginHistory": [
+        {
+          "start": "2017-05-28",
+          "end": "2017-08-26",
+          "value": 5.75
+        },
+        {
+          "start": "2017-08-27",
+          "end": "2017-11-25",
+          "value": 3.67
+        },
+        {
+          "start": "2018-03-04",
+          "end": "2018-06-02",
+          "value": 2.95
+        },
+        {
+          "start": "2018-06-03",
+          "end": "2018-09-01",
+          "value": 2.69
+        },
+        {
+          "start": "2018-09-02",
+          "end": "2018-12-01",
+          "value": 1.63
+        },
+        {
+          "start": "2019-03-03",
+          "end": "2019-06-01",
+          "value": -15.81
+        },
+        {
+          "start": "2019-06-02",
+          "end": "2019-08-31",
+          "value": -6.7
+        },
+        {
+          "start": "2019-09-01",
+          "end": "2019-11-30",
+          "value": -1.08
+        },
+        {
+          "start": "2020-03-01",
+          "end": "2020-05-30",
+          "value": -35.25
+        },
+        {
+          "start": "2020-05-31",
+          "end": "2020-08-29",
+          "value": 10.06
+        },
+        {
+          "start": "2020-08-30",
+          "end": "2020-11-28",
+          "value": -4.69
+        },
+        {
+          "start": "2021-02-28",
+          "end": "2021-05-29",
+          "value": -3.68
+        },
+        {
+          "start": "2021-05-30",
+          "end": "2021-08-28",
+          "value": -4.24
+        },
+        {
+          "start": "2021-08-29",
+          "end": "2021-11-27",
+          "value": -4.59
+        }
+      ],
+      "roicHistory": [
+        {
+          "fy": 2016,
+          "end": "2016-02-27",
+          "value": 30.72
+        },
+        {
+          "fy": 2017,
+          "end": "2017-02-25",
+          "value": 22.16
+        },
+        {
+          "fy": 2018,
+          "end": "2018-03-03",
+          "value": 12.43
+        },
+        {
+          "fy": 2019,
+          "end": "2019-03-02",
+          "value": 5.17
+        },
+        {
+          "fy": 2020,
+          "end": "2020-02-29",
+          "value": -9.44
+        },
+        {
+          "fy": 2021,
+          "end": "2021-02-27",
+          "value": -15.03
+        },
+        {
+          "fy": 2022,
+          "end": "2022-02-26",
+          "value": -35.5
+        }
+      ],
+      "operatingMarginPct": -6.25,
+      "operatingMarginVolatilityPts": 4.49,
+      "grossMarginPct": 31.57,
+      "rdIntensityPct": null,
+      "effectiveTaxPct": null,
+      "salesToCapital": 8.79,
+      "roicPct": -35.5,
+      "roicAvgPct": -8.48,
+      "revenueCagr5yPct": -8.42,
+      "revenueCagr10yPct": null,
+      "eps3yrAvg": -3.94,
+      "eps3yrAvgTenYearsAgo": 3.9,
+      "profitableYearsOf10": 0,
+      "dividendYears": 0,
+      "bookValuePerShare": 1.75,
+      "currentAssetsB": 2.363,
+      "currentLiabilitiesB": 2.075,
+      "totalLiabilitiesB": 4.956,
+      "longTermDebtB": 1.18,
+      "interestCoverage": null,
+      "operatingCashFlowB": 0.018,
+      "capexB": 0.354,
+      "freeCashFlowB": -0.336,
+      "fcfPositiveYearsOf5": 4,
+      "revenueGrowth1yPct": -14.79,
+      "sectorFlag": null,
+      "stockCompB": 0.035,
+      "stockCompPctRevenue": 0.45,
+      "freeCashFlowAfterStockCompB": -0.371,
+      "dilutedSharesCagr3yPct": -9.59,
+      "operatingMarginAvg10yPct": 1.6,
+      "amortizationPctRevenue": null,
+      "depreciationPctRevenue": 3.72,
+      "depreciableAssetsB": null,
+      "adjustedOperatingMarginPct": null,
+      "acquisitionsHistory": [
+        {
+          "fy": 2018,
+          "end": "2018-03-03",
+          "value": 0.006
+        },
+        {
+          "fy": 2019,
+          "end": "2019-03-02",
+          "value": 0
+        },
+        {
+          "fy": 2020,
+          "end": "2020-02-29",
+          "value": 0
+        }
+      ],
+      "acquisitionsPctRevenue3y": 0,
+      "salesToCapitalHistory": [],
+      "salesToCapitalExAcquisitions": null,
+      "financials": {
+        "years": 11,
+        "commonEquityB": [
+          {
+            "fy": 2012,
+            "end": "2012-02-25",
+            "value": 3.923
+          },
+          {
+            "fy": 2013,
+            "end": "2013-03-02",
+            "value": 4.08
+          },
+          {
+            "fy": 2014,
+            "end": "2014-03-01",
+            "value": 3.941
+          },
+          {
+            "fy": 2015,
+            "end": "2015-02-28",
+            "value": 2.743
+          },
+          {
+            "fy": 2016,
+            "end": "2016-02-27",
+            "value": 2.56
+          },
+          {
+            "fy": 2017,
+            "end": "2017-02-25",
+            "value": 2.719
+          },
+          {
+            "fy": 2018,
+            "end": "2018-03-03",
+            "value": 2.889
+          },
+          {
+            "fy": 2019,
+            "end": "2019-03-02",
+            "value": 2.56
+          },
+          {
+            "fy": 2020,
+            "end": "2020-02-29",
+            "value": 1.765
+          },
+          {
+            "fy": 2021,
+            "end": "2021-02-27",
+            "value": 1.277
+          },
+          {
+            "fy": 2022,
+            "end": "2022-02-26",
+            "value": 0.174
+          }
+        ],
+        "netIncomeCommonB": [
+          {
+            "fy": 2012,
+            "end": "2012-02-25",
+            "value": 0.99
+          },
+          {
+            "fy": 2013,
+            "end": "2013-03-02",
+            "value": 1.038
+          },
+          {
+            "fy": 2014,
+            "end": "2014-03-01",
+            "value": 1.022
+          },
+          {
+            "fy": 2015,
+            "end": "2015-02-28",
+            "value": 0.957
+          },
+          {
+            "fy": 2016,
+            "end": "2016-02-27",
+            "value": 0.841
+          },
+          {
+            "fy": 2017,
+            "end": "2017-02-25",
+            "value": 0.685
+          },
+          {
+            "fy": 2018,
+            "end": "2018-03-03",
+            "value": 0.425
+          },
+          {
+            "fy": 2019,
+            "end": "2019-03-02",
+            "value": -0.137
+          },
+          {
+            "fy": 2020,
+            "end": "2020-02-29",
+            "value": -0.614
+          },
+          {
+            "fy": 2021,
+            "end": "2021-02-27",
+            "value": -0.151
+          },
+          {
+            "fy": 2022,
+            "end": "2022-02-26",
+            "value": -0.56
+          }
+        ],
+        "roePct": [
+          {
+            "fy": 2012,
+            "end": "2012-02-25",
+            "value": 25.23
+          },
+          {
+            "fy": 2013,
+            "end": "2013-03-02",
+            "value": 25.94
+          },
+          {
+            "fy": 2014,
+            "end": "2014-03-01",
+            "value": 25.49
+          },
+          {
+            "fy": 2015,
+            "end": "2015-02-28",
+            "value": 28.65
+          },
+          {
+            "fy": 2016,
+            "end": "2016-02-27",
+            "value": 31.74
+          },
+          {
+            "fy": 2017,
+            "end": "2017-02-25",
+            "value": 25.96
+          },
+          {
+            "fy": 2018,
+            "end": "2018-03-03",
+            "value": 15.15
+          },
+          {
+            "fy": 2019,
+            "end": "2019-03-02",
+            "value": -5.04
+          },
+          {
+            "fy": 2020,
+            "end": "2020-02-29",
+            "value": -28.38
+          },
+          {
+            "fy": 2021,
+            "end": "2021-02-27",
+            "value": -9.91
+          },
+          {
+            "fy": 2022,
+            "end": "2022-02-26",
+            "value": -77.13
+          }
+        ],
+        "preferredB": 0,
+        "goodwillB": null,
+        "intangiblesB": null,
+        "tangibleCommonB": 0.174,
+        "payoutPct3y": null,
+        "dividendPayoutPct3y": null,
+        "dpsHistory": [
+          {
+            "fy": 2017,
+            "end": "2017-02-25",
+            "value": 0.5
+          },
+          {
+            "fy": 2018,
+            "end": "2018-03-03",
+            "value": 0.6
+          },
+          {
+            "fy": 2019,
+            "end": "2019-03-02",
+            "value": 0.64
+          },
+          {
+            "fy": 2020,
+            "end": "2020-02-29",
+            "value": 0.68
+          },
+          {
+            "fy": 2021,
+            "end": "2021-02-27",
+            "value": 0
+          },
+          {
+            "fy": 2022,
+            "end": "2022-02-26",
+            "value": 0
+          }
+        ],
+        "bookGrowth5yPct": -42.28,
+        "ffoB": [
+          {
+            "fy": 2013,
+            "end": "2013-03-02",
+            "value": 1.233
+          },
+          {
+            "fy": 2014,
+            "end": "2014-03-01",
+            "value": 1.242
+          },
+          {
+            "fy": 2015,
+            "end": "2015-02-28",
+            "value": 1.197
+          },
+          {
+            "fy": 2016,
+            "end": "2016-02-27",
+            "value": 1.115
+          },
+          {
+            "fy": 2017,
+            "end": "2017-02-25",
+            "value": 0.976
+          },
+          {
+            "fy": 2018,
+            "end": "2018-03-03",
+            "value": 0.738
+          },
+          {
+            "fy": 2019,
+            "end": "2019-03-02",
+            "value": 0.202
+          },
+          {
+            "fy": 2020,
+            "end": "2020-02-29",
+            "value": 0.238
+          },
+          {
+            "fy": 2021,
+            "end": "2021-02-27",
+            "value": 0.317
+          },
+          {
+            "fy": 2022,
+            "end": "2022-02-26",
+            "value": -0.229
+          }
+        ],
+        "ffoPerShare": [
+          {
+            "fy": 2013,
+            "end": "2013-03-02",
+            "value": 5.41
+          },
+          {
+            "fy": 2014,
+            "end": "2014-03-01",
+            "value": 5.82
+          },
+          {
+            "fy": 2015,
+            "end": "2015-02-28",
+            "value": 6.34
+          },
+          {
+            "fy": 2016,
+            "end": "2016-02-27",
+            "value": 6.76
+          },
+          {
+            "fy": 2017,
+            "end": "2017-02-25",
+            "value": 6.52
+          },
+          {
+            "fy": 2018,
+            "end": "2018-03-03",
+            "value": 5.28
+          },
+          {
+            "fy": 2019,
+            "end": "2019-03-02",
+            "value": 1.5
+          },
+          {
+            "fy": 2020,
+            "end": "2020-02-29",
+            "value": 1.91
+          },
+          {
+            "fy": 2021,
+            "end": "2021-02-27",
+            "value": 2.61
+          },
+          {
+            "fy": 2022,
+            "end": "2022-02-26",
+            "value": -2.31
+          }
+        ],
+        "affoPerShare": [],
+        "capImprovementsB": null,
+        "operatingCashFlowB": 0.018,
+        "burnB": 0,
+        "rdB": null,
+        "totalAssetsB": 5.131,
+        "notes": [
+          "No gains on property sales are tagged in the filings, so funds from operations may include them."
+        ]
+      },
+      "leaseLiabilityB": 1.855,
+      "nonRecourseDebtB": null,
+      "minorityInterestB": null,
+      "equityInvestmentsB": null,
+      "mandatoryConvertibleSharesLowB": null,
+      "mandatoryConvertibleSharesHighB": null,
+      "redeemableNciB": null,
+      "preferredB": 0,
+      "derivativeLiabilitiesB": null,
+      "backlogB": null,
+      "notes": [
+        "Impairment charges recur (2019, 2020, 2021), so instead of excluding them, their 7-year average of 1.5% of revenue is charged against every year's operating margin.",
+        "Average revenue ÷ invested capital is descriptive only because capital did not grow over the last 3 years. The valuation uses valid rolling incremental history instead, or leaves the DCF input blank.",
+        "Only 4 years of net income are available in SEC data."
+      ]
+    }
+  },
+  {
+    "symbol": "AAPL",
+    "cik": 320193,
+    "accession": "0000320193-24-000123",
+    "filed": "2024-11-01",
+    "period_end": "2024-09-28",
+    "cutoff": "2024-11-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+    "accepted_at": "2024-11-01T14:01:36.000Z",
+    "bytes": 1503895,
+    "sha256": "b2c1f78393520ed32b09eeb9bb38956092c150c2ed18fad878ccc023e25a16b4",
+    "status": "retrieved",
+    "valuationDate": "2024-11-02",
+    "fundamentals": {
+      "cik": "0000320193",
+      "entityName": "Apple Inc.",
+      "revenue": {
+        "value": 391035000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "periodEnd": "2024-09-28",
+        "periodStart": "2023-10-01",
+        "form": "10-K",
+        "filed": "2024-11-01",
+        "accn": "0000320193-24-000123",
+        "unit": "USD",
+        "method": "Latest fiscal year"
+      },
+      "shares": {
+        "value": 15408095000,
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "periodEnd": "2024-09-28",
+        "periodStart": "2023-10-01",
+        "form": "10-K",
+        "filed": "2024-11-01",
+        "accn": "0000320193-24-000123",
+        "unit": "shares",
+        "method": "Weighted-average diluted, latest reported period"
+      },
+      "cash": {
+        "value": 156650000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue + short-term investments + long-term marketable securities",
+        "periodEnd": "2024-09-28",
+        "form": "10-K",
+        "filed": "2024-11-01",
+        "accn": "0000320193-24-000123",
+        "unit": "USD"
+      },
+      "debt": {
+        "value": 107525000000,
+        "tag": "LongTermDebtNoncurrent + LongTermDebtCurrent + ShortTermBorrowings/CommercialPaper + FinanceLeaseLiability (operating leases excluded; rent remains in operating expenses)",
+        "periodEnd": "2024-09-28",
+        "form": "10-K",
+        "filed": "2024-11-01",
+        "accn": "0000320193-24-000123",
+        "unit": "USD"
+      },
+      "warnings": [
+        "The company-facts share count is a weighted-average diluted count, not a current share count; the quote route attempts a current cover-page reconciliation."
+      ]
+    },
+    "profile": {
+      "historyYears": 10,
+      "revenueHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-09-26",
+          "value": 233.715
+        },
+        {
+          "fy": 2016,
+          "end": "2016-09-24",
+          "value": 215.639
+        },
+        {
+          "fy": 2017,
+          "end": "2017-09-30",
+          "value": 229.234
+        },
+        {
+          "fy": 2018,
+          "end": "2018-09-29",
+          "value": 265.595
+        },
+        {
+          "fy": 2019,
+          "end": "2019-09-28",
+          "value": 260.174
+        },
+        {
+          "fy": 2020,
+          "end": "2020-09-26",
+          "value": 274.515
+        },
+        {
+          "fy": 2021,
+          "end": "2021-09-25",
+          "value": 365.817
+        },
+        {
+          "fy": 2022,
+          "end": "2022-09-24",
+          "value": 394.328
+        },
+        {
+          "fy": 2023,
+          "end": "2023-09-30",
+          "value": 383.285
+        },
+        {
+          "fy": 2024,
+          "end": "2024-09-28",
+          "value": 391.035
+        }
+      ],
+      "operatingMarginHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-09-26",
+          "value": 30.48
+        },
+        {
+          "fy": 2016,
+          "end": "2016-09-24",
+          "value": 27.84
+        },
+        {
+          "fy": 2017,
+          "end": "2017-09-30",
+          "value": 26.76
+        },
+        {
+          "fy": 2018,
+          "end": "2018-09-29",
+          "value": 26.69
+        },
+        {
+          "fy": 2019,
+          "end": "2019-09-28",
+          "value": 24.57
+        },
+        {
+          "fy": 2020,
+          "end": "2020-09-26",
+          "value": 24.15
+        },
+        {
+          "fy": 2021,
+          "end": "2021-09-25",
+          "value": 29.78
+        },
+        {
+          "fy": 2022,
+          "end": "2022-09-24",
+          "value": 30.29
+        },
+        {
+          "fy": 2023,
+          "end": "2023-09-30",
+          "value": 29.82
+        },
+        {
+          "fy": 2024,
+          "end": "2024-09-28",
+          "value": 31.51
+        }
+      ],
+      "operatingMarginEstimated": false,
+      "debtUnverified": false,
+      "quarterlyOperatingMarginHistory": [
+        {
+          "start": "2017-12-31",
+          "end": "2018-03-31",
+          "value": 26
+        },
+        {
+          "start": "2018-04-01",
+          "end": "2018-06-30",
+          "value": 23.68
+        },
+        {
+          "start": "2018-09-30",
+          "end": "2018-12-29",
+          "value": 27.69
+        },
+        {
+          "start": "2018-12-30",
+          "end": "2019-03-30",
+          "value": 23.12
+        },
+        {
+          "start": "2019-03-31",
+          "end": "2019-06-29",
+          "value": 21.45
+        },
+        {
+          "start": "2019-09-29",
+          "end": "2019-12-28",
+          "value": 27.85
+        },
+        {
+          "start": "2019-12-29",
+          "end": "2020-03-28",
+          "value": 22.04
+        },
+        {
+          "start": "2020-03-29",
+          "end": "2020-06-27",
+          "value": 21.93
+        },
+        {
+          "start": "2020-09-27",
+          "end": "2020-12-26",
+          "value": 30.09
+        },
+        {
+          "start": "2020-12-27",
+          "end": "2021-03-27",
+          "value": 30.7
+        },
+        {
+          "start": "2021-03-28",
+          "end": "2021-06-26",
+          "value": 29.63
+        },
+        {
+          "start": "2021-09-26",
+          "end": "2021-12-25",
+          "value": 33.47
+        },
+        {
+          "start": "2021-12-26",
+          "end": "2022-03-26",
+          "value": 30.82
+        },
+        {
+          "start": "2022-03-27",
+          "end": "2022-06-25",
+          "value": 27.82
+        },
+        {
+          "start": "2022-09-25",
+          "end": "2022-12-31",
+          "value": 30.74
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-04-01",
+          "value": 29.86
+        },
+        {
+          "start": "2023-04-02",
+          "end": "2023-07-01",
+          "value": 28.12
+        },
+        {
+          "start": "2023-10-01",
+          "end": "2023-12-30",
+          "value": 33.76
+        },
+        {
+          "start": "2023-12-31",
+          "end": "2024-03-30",
+          "value": 30.74
+        },
+        {
+          "start": "2024-03-31",
+          "end": "2024-06-29",
+          "value": 29.56
+        }
+      ],
+      "roicHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-09-26",
+          "value": 45.91
+        },
+        {
+          "fy": 2016,
+          "end": "2016-09-24",
+          "value": 31.82
+        },
+        {
+          "fy": 2017,
+          "end": "2017-09-30",
+          "value": 26.83
+        },
+        {
+          "fy": 2018,
+          "end": "2018-09-29",
+          "value": 26.62
+        },
+        {
+          "fy": 2024,
+          "end": "2024-09-28",
+          "value": 1953.79
+        }
+      ],
+      "operatingMarginPct": 31.51,
+      "operatingMarginVolatilityPts": 0.81,
+      "grossMarginPct": 46.21,
+      "rdIntensityPct": 8.02,
+      "effectiveTaxPct": 18.34,
+      "salesToCapital": 4.45,
+      "roicPct": 1953.79,
+      "roicAvgPct": 417,
+      "revenueCagr5yPct": 8.49,
+      "revenueCagr10yPct": 7.9,
+      "eps3yrAvg": 6.11,
+      "eps3yrAvgTenYearsAgo": 7.12,
+      "profitableYearsOf10": 10,
+      "dividendYears": 13,
+      "bookValuePerShare": 3.7,
+      "currentAssetsB": 152.987,
+      "currentLiabilitiesB": 176.392,
+      "totalLiabilitiesB": 308.03,
+      "longTermDebtB": 96.662,
+      "interestCoverage": null,
+      "operatingCashFlowB": 118.254,
+      "capexB": 9.447,
+      "freeCashFlowB": 108.807,
+      "fcfPositiveYearsOf5": 5,
+      "revenueGrowth1yPct": 2.02,
+      "sectorFlag": null,
+      "stockCompB": 11.688,
+      "stockCompPctRevenue": 2.99,
+      "freeCashFlowAfterStockCompB": 97.119,
+      "dilutedSharesCagr3yPct": -2.97,
+      "operatingMarginAvg10yPct": 28.19,
+      "amortizationPctRevenue": null,
+      "depreciationPctRevenue": 2.1,
+      "depreciableAssetsB": 119.128,
+      "adjustedOperatingMarginPct": null,
+      "acquisitionsHistory": [
+        {
+          "fy": 2020,
+          "end": "2020-09-26",
+          "value": 1.524
+        },
+        {
+          "fy": 2021,
+          "end": "2021-09-25",
+          "value": 0.033
+        },
+        {
+          "fy": 2022,
+          "end": "2022-09-24",
+          "value": 0.306
+        }
+      ],
+      "acquisitionsPctRevenue3y": 0.03,
+      "salesToCapitalHistory": [
+        {
+          "fy": 2021,
+          "end": "2021-09-25",
+          "value": 5.35
+        },
+        {
+          "fy": 2022,
+          "end": "2022-09-24",
+          "value": 10
+        },
+        {
+          "fy": 2023,
+          "end": "2023-09-30",
+          "value": 4.49
+        },
+        {
+          "fy": 2024,
+          "end": "2024-09-28",
+          "value": 4.45
+        }
+      ],
+      "salesToCapitalExAcquisitions": 4.7,
+      "financials": {
+        "years": 11,
+        "commonEquityB": [
+          {
+            "fy": 2014,
+            "end": "2014-09-27",
+            "value": 111.547
+          },
+          {
+            "fy": 2015,
+            "end": "2015-09-26",
+            "value": 119.355
+          },
+          {
+            "fy": 2016,
+            "end": "2016-09-24",
+            "value": 128.249
+          },
+          {
+            "fy": 2017,
+            "end": "2017-09-30",
+            "value": 134.047
+          },
+          {
+            "fy": 2018,
+            "end": "2018-09-29",
+            "value": 107.147
+          },
+          {
+            "fy": 2019,
+            "end": "2019-09-28",
+            "value": 90.488
+          },
+          {
+            "fy": 2020,
+            "end": "2020-09-26",
+            "value": 65.339
+          },
+          {
+            "fy": 2021,
+            "end": "2021-09-25",
+            "value": 63.09
+          },
+          {
+            "fy": 2022,
+            "end": "2022-09-24",
+            "value": 50.672
+          },
+          {
+            "fy": 2023,
+            "end": "2023-09-30",
+            "value": 62.146
+          },
+          {
+            "fy": 2024,
+            "end": "2024-09-28",
+            "value": 56.95
+          }
+        ],
+        "netIncomeCommonB": [
+          {
+            "fy": 2014,
+            "end": "2014-09-27",
+            "value": 39.51
+          },
+          {
+            "fy": 2015,
+            "end": "2015-09-26",
+            "value": 53.394
+          },
+          {
+            "fy": 2016,
+            "end": "2016-09-24",
+            "value": 45.687
+          },
+          {
+            "fy": 2017,
+            "end": "2017-09-30",
+            "value": 48.351
+          },
+          {
+            "fy": 2018,
+            "end": "2018-09-29",
+            "value": 59.531
+          },
+          {
+            "fy": 2019,
+            "end": "2019-09-28",
+            "value": 55.256
+          },
+          {
+            "fy": 2020,
+            "end": "2020-09-26",
+            "value": 57.411
+          },
+          {
+            "fy": 2021,
+            "end": "2021-09-25",
+            "value": 94.68
+          },
+          {
+            "fy": 2022,
+            "end": "2022-09-24",
+            "value": 99.803
+          },
+          {
+            "fy": 2023,
+            "end": "2023-09-30",
+            "value": 96.995
+          },
+          {
+            "fy": 2024,
+            "end": "2024-09-28",
+            "value": 93.736
+          }
+        ],
+        "roePct": [
+          {
+            "fy": 2014,
+            "end": "2014-09-27",
+            "value": 35.42
+          },
+          {
+            "fy": 2015,
+            "end": "2015-09-26",
+            "value": 46.25
+          },
+          {
+            "fy": 2016,
+            "end": "2016-09-24",
+            "value": 36.9
+          },
+          {
+            "fy": 2017,
+            "end": "2017-09-30",
+            "value": 36.87
+          },
+          {
+            "fy": 2018,
+            "end": "2018-09-29",
+            "value": 49.36
+          },
+          {
+            "fy": 2019,
+            "end": "2019-09-28",
+            "value": 55.92
+          },
+          {
+            "fy": 2020,
+            "end": "2020-09-26",
+            "value": 73.69
+          },
+          {
+            "fy": 2021,
+            "end": "2021-09-25",
+            "value": 147.44
+          },
+          {
+            "fy": 2022,
+            "end": "2022-09-24",
+            "value": 175.46
+          },
+          {
+            "fy": 2023,
+            "end": "2023-09-30",
+            "value": 171.95
+          },
+          {
+            "fy": 2024,
+            "end": "2024-09-28",
+            "value": 157.41
+          }
+        ],
+        "preferredB": null,
+        "goodwillB": null,
+        "intangiblesB": null,
+        "tangibleCommonB": 56.95,
+        "payoutPct3y": 105.67,
+        "dividendPayoutPct3y": 15.52,
+        "dpsHistory": [
+          {
+            "fy": 2015,
+            "end": "2015-09-26",
+            "value": 1.98
+          },
+          {
+            "fy": 2016,
+            "end": "2016-09-24",
+            "value": 2.18
+          },
+          {
+            "fy": 2017,
+            "end": "2017-09-30",
+            "value": 2.4
+          },
+          {
+            "fy": 2018,
+            "end": "2018-09-29",
+            "value": 0.68
+          },
+          {
+            "fy": 2019,
+            "end": "2019-09-28",
+            "value": 0.75
+          },
+          {
+            "fy": 2020,
+            "end": "2020-09-26",
+            "value": 0.795
+          },
+          {
+            "fy": 2021,
+            "end": "2021-09-25",
+            "value": 0.85
+          },
+          {
+            "fy": 2022,
+            "end": "2022-09-24",
+            "value": 0.9
+          },
+          {
+            "fy": 2023,
+            "end": "2023-09-30",
+            "value": 0.94
+          },
+          {
+            "fy": 2024,
+            "end": "2024-09-28",
+            "value": 0.98
+          }
+        ],
+        "bookGrowth5yPct": -8.84,
+        "ffoB": [
+          {
+            "fy": 2015,
+            "end": "2015-09-26",
+            "value": 62.594
+          },
+          {
+            "fy": 2016,
+            "end": "2016-09-24",
+            "value": 56.192
+          },
+          {
+            "fy": 2017,
+            "end": "2017-09-30",
+            "value": 58.508
+          },
+          {
+            "fy": 2018,
+            "end": "2018-09-29",
+            "value": 70.434
+          },
+          {
+            "fy": 2019,
+            "end": "2019-09-28",
+            "value": 67.803
+          },
+          {
+            "fy": 2020,
+            "end": "2020-09-26",
+            "value": 68.467
+          },
+          {
+            "fy": 2021,
+            "end": "2021-09-25",
+            "value": 105.964
+          },
+          {
+            "fy": 2022,
+            "end": "2022-09-24",
+            "value": 110.907
+          },
+          {
+            "fy": 2023,
+            "end": "2023-09-30",
+            "value": 108.514
+          },
+          {
+            "fy": 2024,
+            "end": "2024-09-28",
+            "value": 105.181
+          }
+        ],
+        "ffoPerShare": [
+          {
+            "fy": 2015,
+            "end": "2015-09-26",
+            "value": 10.8
+          },
+          {
+            "fy": 2016,
+            "end": "2016-09-24",
+            "value": 10.22
+          },
+          {
+            "fy": 2017,
+            "end": "2017-09-30",
+            "value": 11.14
+          },
+          {
+            "fy": 2018,
+            "end": "2018-09-29",
+            "value": 3.52
+          },
+          {
+            "fy": 2019,
+            "end": "2019-09-28",
+            "value": 3.65
+          },
+          {
+            "fy": 2020,
+            "end": "2020-09-26",
+            "value": 3.91
+          },
+          {
+            "fy": 2021,
+            "end": "2021-09-25",
+            "value": 6.28
+          },
+          {
+            "fy": 2022,
+            "end": "2022-09-24",
+            "value": 6.79
+          },
+          {
+            "fy": 2023,
+            "end": "2023-09-30",
+            "value": 6.86
+          },
+          {
+            "fy": 2024,
+            "end": "2024-09-28",
+            "value": 6.83
+          }
+        ],
+        "affoPerShare": [],
+        "capImprovementsB": null,
+        "operatingCashFlowB": 118.254,
+        "burnB": 0,
+        "rdB": 31.37,
+        "totalAssetsB": 364.98,
+        "notes": [
+          "No gains on property sales are tagged in the filings, so funds from operations may include them."
+        ]
+      },
+      "leaseLiabilityB": 11.534,
+      "nonRecourseDebtB": null,
+      "minorityInterestB": null,
+      "equityInvestmentsB": null,
+      "mandatoryConvertibleSharesLowB": null,
+      "mandatoryConvertibleSharesHighB": null,
+      "redeemableNciB": null,
+      "preferredB": null,
+      "derivativeLiabilitiesB": null,
+      "backlogB": null,
+      "notes": [
+        "Invested capital was zero or negative in some years (often from large buybacks); those years are left out of return on capital."
+      ]
+    }
+  },
+  {
+    "symbol": "XOM",
+    "cik": 34088,
+    "accession": "0000034088-25-000010",
+    "filed": "2025-02-19",
+    "period_end": "2024-12-31",
+    "cutoff": "2025-02-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+    "accepted_at": "2025-02-19T21:39:37.000Z",
+    "bytes": 5981015,
+    "sha256": "6c4e677047342c8d8b8449babe38d5a64db215ef07f677416d0daf0819a00e87",
+    "status": "retrieved",
+    "valuationDate": "2025-02-20",
+    "fundamentals": {
+      "cik": "0000034088",
+      "entityName": "Exxon Mobil Corporation",
+      "revenue": {
+        "value": 349585000000,
+        "tag": "us-gaap:Revenues",
+        "periodEnd": "2024-12-31",
+        "periodStart": "2024-01-01",
+        "form": "10-K",
+        "filed": "2025-02-19",
+        "accn": "0000034088-25-000010",
+        "unit": "USD",
+        "method": "Latest fiscal year"
+      },
+      "shares": {
+        "value": 4353000000,
+        "tag": "us-gaap:CommonStockSharesOutstanding",
+        "periodEnd": "2024-12-31",
+        "form": "10-K",
+        "filed": "2025-02-19",
+        "accn": "0000034088-25-000010",
+        "unit": "shares",
+        "method": "Period-end common shares; potential dilution not separately included"
+      },
+      "cash": {
+        "value": 23029000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "periodEnd": "2024-12-31",
+        "form": "10-K",
+        "filed": "2025-02-19",
+        "accn": "0000034088-25-000010",
+        "unit": "USD"
+      },
+      "debt": {
+        "value": 41710000000,
+        "tag": "LongTermDebtAndCapitalLeaseObligations + current debt (included) + ShortTermBorrowings/CommercialPaper (operating leases excluded; rent remains in operating expenses)",
+        "periodEnd": "2024-12-31",
+        "form": "10-K",
+        "filed": "2025-02-19",
+        "accn": "0000034088-25-000010",
+        "unit": "USD"
+      },
+      "warnings": []
+    },
+    "profile": {
+      "historyYears": 10,
+      "revenueHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-12-31",
+          "value": 239.854
+        },
+        {
+          "fy": 2016,
+          "end": "2016-12-31",
+          "value": 200.628
+        },
+        {
+          "fy": 2017,
+          "end": "2017-12-31",
+          "value": 244.363
+        },
+        {
+          "fy": 2018,
+          "end": "2018-12-31",
+          "value": 290.212
+        },
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 264.938
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 181.502
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 285.64
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 413.68
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 344.582
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 349.585
+        }
+      ],
+      "operatingMarginHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-12-31",
+          "value": 6.08
+        },
+        {
+          "fy": 2016,
+          "end": "2016-12-31",
+          "value": 3.58
+        },
+        {
+          "fy": 2017,
+          "end": "2017-12-31",
+          "value": 6.49
+        },
+        {
+          "fy": 2018,
+          "end": "2018-12-31",
+          "value": 8.61
+        },
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 5.84
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": -15.92
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 9.34
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 16.11
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 14.2
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 14.27
+        }
+      ],
+      "operatingMarginEstimated": true,
+      "debtUnverified": false,
+      "quarterlyOperatingMarginHistory": [],
+      "roicHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-12-31",
+          "value": 6.49
+        },
+        {
+          "fy": 2016,
+          "end": "2016-12-31",
+          "value": 3.1
+        },
+        {
+          "fy": 2017,
+          "end": "2017-12-31",
+          "value": 6.55
+        },
+        {
+          "fy": 2018,
+          "end": "2018-12-31",
+          "value": 9.53
+        },
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 5.97
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": -11.14
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 11.13
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 27.28
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 20.58
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 19.92
+        }
+      ],
+      "operatingMarginPct": 14.27,
+      "operatingMarginVolatilityPts": 2.9,
+      "grossMarginPct": null,
+      "rdIntensityPct": 0.28,
+      "effectiveTaxPct": 27.81,
+      "salesToCapital": 0.89,
+      "roicPct": 19.92,
+      "roicAvgPct": 13.55,
+      "revenueCagr5yPct": 5.7,
+      "revenueCagr10yPct": -1.19,
+      "eps3yrAvg": 10,
+      "eps3yrAvgTenYearsAgo": 6.27,
+      "profitableYearsOf10": 9,
+      "dividendYears": 17,
+      "bookValuePerShare": 60.58,
+      "currentAssetsB": 91.99,
+      "currentLiabilitiesB": 70.307,
+      "totalLiabilitiesB": 182.869,
+      "longTermDebtB": 41.647,
+      "interestCoverage": 50.1,
+      "operatingCashFlowB": 55.022,
+      "capexB": 24.306,
+      "freeCashFlowB": 30.716,
+      "fcfPositiveYearsOf5": 4,
+      "revenueGrowth1yPct": 1.45,
+      "sectorFlag": null,
+      "stockCompB": null,
+      "stockCompPctRevenue": null,
+      "freeCashFlowAfterStockCompB": 30.716,
+      "dilutedSharesCagr3yPct": null,
+      "operatingMarginAvg10yPct": 6.86,
+      "amortizationPctRevenue": null,
+      "depreciationPctRevenue": 6.71,
+      "depreciableAssetsB": 553.903,
+      "adjustedOperatingMarginPct": null,
+      "acquisitionsHistory": [],
+      "acquisitionsPctRevenue3y": null,
+      "salesToCapitalHistory": [
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 5.15
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 10
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 0.89
+        }
+      ],
+      "salesToCapitalExAcquisitions": null,
+      "financials": {
+        "years": 11,
+        "commonEquityB": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 174.399
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 170.811
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 167.325
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 187.688
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 191.794
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 191.65
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 157.15
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 168.577
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 195.049
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 204.802
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 263.705
+          }
+        ],
+        "netIncomeCommonB": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 32.52
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 16.15
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 7.84
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 19.71
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 20.84
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 14.34
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": -22.44
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 23.04
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 55.74
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 36.01
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 33.68
+          }
+        ],
+        "roePct": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 18.65
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 9.36
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 4.64
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 11.1
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 10.98
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 7.48
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": -12.87
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 14.15
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 30.66
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 18.01
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 14.38
+          }
+        ],
+        "preferredB": null,
+        "goodwillB": null,
+        "intangiblesB": null,
+        "tangibleCommonB": 263.705,
+        "payoutPct3y": 79.02,
+        "dividendPayoutPct3y": 37.14,
+        "dpsHistory": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 2.88
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 2.98
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 3.06
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 3.23
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 3.43
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 3.48
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 3.49
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 3.55
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 3.68
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 3.84
+          }
+        ],
+        "bookGrowth5yPct": 6.59,
+        "ffoB": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 33.972
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 32.066
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 41.269
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 38.292
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 31.728
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 23.573
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 43.64
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 78.746
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 56.138
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 55.899
+          }
+        ],
+        "ffoPerShare": [],
+        "affoPerShare": [],
+        "capImprovementsB": null,
+        "operatingCashFlowB": 55.022,
+        "burnB": 0,
+        "rdB": 0.987,
+        "totalAssetsB": 453.475,
+        "notes": []
+      },
+      "leaseLiabilityB": 6.478,
+      "nonRecourseDebtB": null,
+      "minorityInterestB": 6.901,
+      "equityInvestmentsB": 34.01,
+      "mandatoryConvertibleSharesLowB": null,
+      "mandatoryConvertibleSharesHighB": null,
+      "redeemableNciB": null,
+      "preferredB": null,
+      "derivativeLiabilitiesB": null,
+      "backlogB": null,
+      "notes": [
+        "The filings show no operating-income line, so operating income is estimated for 16 years as pre-tax income + interest expense − income from equity affiliates − interest income. Check it against the income statement.",
+        "Operating margins exclude non-cash impairment charges in 2016 (write-downs of past acquisitions or assets, not ongoing costs).",
+        "Dividend record counts the 17 years available in SEC data (structured filings start around 2009); the true record may be longer."
+      ]
+    }
+  },
+  {
+    "symbol": "JPM",
+    "cik": 19617,
+    "accession": "0000019617-25-000270",
+    "filed": "2025-02-14",
+    "period_end": "2024-12-31",
+    "cutoff": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+    "accepted_at": "2025-02-15T02:17:07.000Z",
+    "bytes": 12849295,
+    "sha256": "b76c9bcc8894225d6ac4e2eeaff994b588266f20f9606368bc5e427628379de7",
+    "status": "retrieved",
+    "valuationDate": "2025-02-15",
+    "fundamentals": {
+      "cik": "0000019617",
+      "entityName": "JPMORGAN CHASE & CO",
+      "revenue": {
+        "value": 177556000000,
+        "tag": "us-gaap:RevenuesNetOfInterestExpense",
+        "periodEnd": "2024-12-31",
+        "periodStart": "2024-01-01",
+        "form": "10-K",
+        "filed": "2025-02-14",
+        "accn": "0000019617-25-000270",
+        "unit": "USD",
+        "method": "Latest fiscal year"
+      },
+      "shares": {
+        "value": 2879000000,
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "periodEnd": "2024-12-31",
+        "periodStart": "2024-01-01",
+        "form": "10-K",
+        "filed": "2025-02-14",
+        "accn": "0000019617-25-000270",
+        "unit": "shares",
+        "method": "Weighted-average diluted, latest reported period"
+      },
+      "cash": {
+        "value": 469317000000,
+        "tag": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "periodEnd": "2024-12-31",
+        "form": "10-K",
+        "filed": "2025-02-14",
+        "accn": "0000019617-25-000270",
+        "unit": "USD"
+      },
+      "debt": {
+        "value": 454311000000,
+        "tag": "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities + ShortTermBorrowings/CommercialPaper (operating leases excluded; rent remains in operating expenses)",
+        "periodEnd": "2024-12-31",
+        "form": "10-K",
+        "filed": "2025-02-14",
+        "accn": "0000019617-25-000270",
+        "unit": "USD"
+      },
+      "warnings": [
+        "The company-facts share count is a weighted-average diluted count, not a current share count; the quote route attempts a current cover-page reconciliation."
+      ]
+    },
+    "profile": {
+      "historyYears": 10,
+      "revenueHistory": [
+        {
+          "fy": 2015,
+          "end": "2015-12-31",
+          "value": 93.543
+        },
+        {
+          "fy": 2016,
+          "end": "2016-12-31",
+          "value": 96.569
+        },
+        {
+          "fy": 2017,
+          "end": "2017-12-31",
+          "value": 100.705
+        },
+        {
+          "fy": 2018,
+          "end": "2018-12-31",
+          "value": 108.783
+        },
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 115.72
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 119.951
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 121.649
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 128.695
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 158.104
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 177.556
+        }
+      ],
+      "operatingMarginHistory": [],
+      "operatingMarginEstimated": false,
+      "debtUnverified": false,
+      "quarterlyOperatingMarginHistory": [],
+      "roicHistory": [],
+      "operatingMarginPct": null,
+      "operatingMarginVolatilityPts": null,
+      "grossMarginPct": null,
+      "rdIntensityPct": null,
+      "effectiveTaxPct": 20.03,
+      "salesToCapital": 0.2,
+      "roicPct": null,
+      "roicAvgPct": null,
+      "revenueCagr5yPct": 8.94,
+      "revenueCagr10yPct": 6.44,
+      "eps3yrAvg": 16.02,
+      "eps3yrAvgTenYearsAgo": 5.21,
+      "profitableYearsOf10": 10,
+      "dividendYears": 18,
+      "bookValuePerShare": 119.75,
+      "currentAssetsB": null,
+      "currentLiabilitiesB": null,
+      "totalLiabilitiesB": 3658.056,
+      "longTermDebtB": 52.893,
+      "interestCoverage": null,
+      "operatingCashFlowB": -42.012,
+      "capexB": null,
+      "freeCashFlowB": -42.012,
+      "fcfPositiveYearsOf5": 3,
+      "revenueGrowth1yPct": 12.3,
+      "sectorFlag": "bank",
+      "stockCompB": 3.504,
+      "stockCompPctRevenue": 1.97,
+      "freeCashFlowAfterStockCompB": -45.516,
+      "dilutedSharesCagr3yPct": -1.65,
+      "operatingMarginAvg10yPct": null,
+      "amortizationPctRevenue": 0.19,
+      "depreciationPctRevenue": 4.28,
+      "depreciableAssetsB": null,
+      "adjustedOperatingMarginPct": null,
+      "acquisitionsHistory": [
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 0
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 0
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 9.92
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 2.362
+        }
+      ],
+      "acquisitionsPctRevenue3y": 2.64,
+      "salesToCapitalHistory": [
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 0.14
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 0.17
+        }
+      ],
+      "salesToCapitalExAcquisitions": 0.18,
+      "financials": {
+        "years": 11,
+        "commonEquityB": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 211.664
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 221.505
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 228.122
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 229.625
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 230.447
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 234.337
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 249.291
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 259.289
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 264.928
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 300.474
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 324.708
+          }
+        ],
+        "netIncomeCommonB": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 20.077
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 22.651
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 22.834
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 22.567
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 30.709
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 34.642
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 27.41
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 46.503
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 35.892
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 47.76
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 56.868
+          }
+        ],
+        "roePct": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 9.49
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 10.46
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 10.16
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 9.86
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 13.35
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 14.91
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 11.34
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 18.29
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 13.69
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 16.89
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 18.19
+          }
+        ],
+        "preferredB": 20.05,
+        "goodwillB": 52.565,
+        "intangiblesB": 1.7,
+        "tangibleCommonB": 270.443,
+        "payoutPct3y": 52.39,
+        "dividendPayoutPct3y": 29.75,
+        "dpsHistory": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 1.72
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 1.88
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 2.12
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 2.72
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 3.4
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 3.6
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 3.8
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 4
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 4.1
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 4.8
+          }
+        ],
+        "bookGrowth5yPct": 6.74,
+        "ffoB": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 27.591
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 28.312
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 28.746
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 38.5
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 43.01
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 36.024
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 54.435
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 42.943
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 55.272
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 64.806
+          }
+        ],
+        "ffoPerShare": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 7.31
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 7.67
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 8.04
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 11.28
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 13.31
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 11.67
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 17.99
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 14.46
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 18.78
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 22.51
+          }
+        ],
+        "affoPerShare": [],
+        "capImprovementsB": null,
+        "operatingCashFlowB": -42.012,
+        "burnB": 14.519,
+        "rdB": null,
+        "totalAssetsB": 4002.814,
+        "notes": [
+          "No gains on property sales are tagged in the filings, so funds from operations may include them."
+        ]
+      },
+      "leaseLiabilityB": 8.9,
+      "nonRecourseDebtB": null,
+      "minorityInterestB": null,
+      "equityInvestmentsB": null,
+      "mandatoryConvertibleSharesLowB": null,
+      "mandatoryConvertibleSharesHighB": null,
+      "redeemableNciB": null,
+      "preferredB": null,
+      "derivativeLiabilitiesB": null,
+      "backlogB": null,
+      "notes": [
+        "Invested capital was zero or negative in some years (often from large buybacks); those years are left out of return on capital.",
+        "Dividend record counts the 18 years available in SEC data (structured filings start around 2009); the true record may be longer."
+      ]
+    }
+  },
+  {
+    "symbol": "O",
+    "cik": 726728,
+    "accession": "0000726728-25-000055",
+    "filed": "2025-02-25",
+    "period_end": "2024-12-31",
+    "cutoff": "2025-02-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/o-20241231.htm",
+    "accepted_at": "2025-02-25T21:09:40.000Z",
+    "bytes": 4000777,
+    "sha256": "cf45b6251e649c2e782eeca2c3db60d5ff309eb8b66b24ca72f7b0a7e877cf6e",
+    "status": "retrieved",
+    "valuationDate": "2025-02-26",
+    "fundamentals": {
+      "cik": "0000726728",
+      "entityName": "REALTY INCOME CORPORATION",
+      "revenue": {
+        "value": 5271142000,
+        "tag": "us-gaap:Revenues",
+        "periodEnd": "2024-12-31",
+        "periodStart": "2024-01-01",
+        "form": "10-K",
+        "filed": "2025-02-25",
+        "accn": "0000726728-25-000055",
+        "unit": "USD",
+        "method": "Latest fiscal year"
+      },
+      "shares": {
+        "value": 863792000,
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "periodEnd": "2024-12-31",
+        "periodStart": "2024-01-01",
+        "form": "10-K",
+        "filed": "2025-02-25",
+        "accn": "0000726728-25-000055",
+        "unit": "shares",
+        "method": "Weighted-average diluted, latest reported period"
+      },
+      "cash": {
+        "value": 444962000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "periodEnd": "2024-12-31",
+        "form": "10-K",
+        "filed": "2025-02-25",
+        "accn": "0000726728-25-000055",
+        "unit": "USD"
+      },
+      "debt": null,
+      "warnings": [
+        "Debt is unverified: incomplete: notes/secured debt require original-filing reconciliation. No partial debt total is supplied.",
+        "The company-facts share count is a weighted-average diluted count, not a current share count; the quote route attempts a current cover-page reconciliation."
+      ]
+    },
+    "profile": {
+      "historyYears": 9,
+      "revenueHistory": [
+        {
+          "fy": 2016,
+          "end": "2016-12-31",
+          "value": 1.103
+        },
+        {
+          "fy": 2017,
+          "end": "2017-12-31",
+          "value": 1.216
+        },
+        {
+          "fy": 2018,
+          "end": "2018-12-31",
+          "value": 1.328
+        },
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 1.488
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 1.647
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 2.08
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 3.344
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 4.079
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 5.271
+        }
+      ],
+      "operatingMarginHistory": [
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 49.36
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 43.75
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 34.36
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 41.55
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 40.62
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 17.57
+        }
+      ],
+      "operatingMarginEstimated": true,
+      "debtUnverified": false,
+      "quarterlyOperatingMarginHistory": [],
+      "roicHistory": [
+        {
+          "fy": 2019,
+          "end": "2019-12-31",
+          "value": 8.56
+        },
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 6.98
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 6.62
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 5.27
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 5.46
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 2.66
+        }
+      ],
+      "operatingMarginPct": 17.57,
+      "operatingMarginVolatilityPts": 4.02,
+      "grossMarginPct": null,
+      "rdIntensityPct": null,
+      "effectiveTaxPct": 5.89,
+      "salesToCapital": 0.23,
+      "roicPct": 2.66,
+      "roicAvgPct": 5.4,
+      "revenueCagr5yPct": 28.78,
+      "revenueCagr10yPct": null,
+      "eps3yrAvg": 1.22,
+      "eps3yrAvgTenYearsAgo": 1.06,
+      "profitableYearsOf10": 10,
+      "dividendYears": 8,
+      "bookValuePerShare": 44.97,
+      "currentAssetsB": null,
+      "currentLiabilitiesB": null,
+      "totalLiabilitiesB": 29.783,
+      "longTermDebtB": 0,
+      "interestCoverage": null,
+      "operatingCashFlowB": 3.573,
+      "capexB": null,
+      "freeCashFlowB": 3.573,
+      "fcfPositiveYearsOf5": 5,
+      "revenueGrowth1yPct": 29.23,
+      "sectorFlag": "reit",
+      "stockCompB": 0.057,
+      "stockCompPctRevenue": 1.09,
+      "freeCashFlowAfterStockCompB": 3.516,
+      "dilutedSharesCagr3yPct": 27.7,
+      "operatingMarginAvg10yPct": 37.87,
+      "amortizationPctRevenue": null,
+      "depreciationPctRevenue": 45.45,
+      "depreciableAssetsB": null,
+      "adjustedOperatingMarginPct": null,
+      "acquisitionsHistory": [
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 0
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 0.366
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 0
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 0
+        }
+      ],
+      "acquisitionsPctRevenue3y": 0,
+      "salesToCapitalHistory": [
+        {
+          "fy": 2020,
+          "end": "2020-12-31",
+          "value": 0.15
+        },
+        {
+          "fy": 2021,
+          "end": "2021-12-31",
+          "value": 0.05
+        },
+        {
+          "fy": 2022,
+          "end": "2022-12-31",
+          "value": 0.1
+        },
+        {
+          "fy": 2023,
+          "end": "2023-12-31",
+          "value": 0.11
+        },
+        {
+          "fy": 2024,
+          "end": "2024-12-31",
+          "value": 0.23
+        }
+      ],
+      "salesToCapitalExAcquisitions": 0.23,
+      "financials": {
+        "years": 11,
+        "commonEquityB": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 5.613
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 6.532
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 6.767
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 7.372
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 8.089
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 9.774
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 10.985
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 25.053
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 28.713
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 32.941
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 38.841
+          }
+        ],
+        "netIncomeCommonB": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 0.228
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 0.257
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 0.288
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 0.302
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 0.364
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 0.436
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 0.395
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 0.359
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 0.869
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 0.872
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 0.848
+          }
+        ],
+        "roePct": [
+          {
+            "fy": 2014,
+            "end": "2014-12-31",
+            "value": 4.05
+          },
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 4.23
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 4.34
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 4.27
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 4.7
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 4.89
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 3.81
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 1.99
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 3.23
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 2.83
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 2.36
+          }
+        ],
+        "preferredB": null,
+        "goodwillB": 4.932,
+        "intangiblesB": 6.323,
+        "tangibleCommonB": 27.586,
+        "payoutPct3y": 150,
+        "dividendPayoutPct3y": 150,
+        "dpsHistory": [
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 2.527
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 2.6305
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 2.7105
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 2.794
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 2.833
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 2.967
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 3.051
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 3.1255
+          }
+        ],
+        "bookGrowth5yPct": 31.78,
+        "ffoB": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 0.654
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 0.737
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 0.774
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 0.905
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 1.041
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 1.144
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 1.24
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 2.463
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 2.829
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 3.552
+          }
+        ],
+        "ffoPerShare": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 2.77
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 2.88
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 2.83
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 3.12
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 3.29
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 3.31
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 2.99
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 4.02
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 4.08
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 4.11
+          }
+        ],
+        "affoPerShare": [
+          {
+            "fy": 2015,
+            "end": "2015-12-31",
+            "value": 2.72
+          },
+          {
+            "fy": 2016,
+            "end": "2016-12-31",
+            "value": 2.83
+          },
+          {
+            "fy": 2017,
+            "end": "2017-12-31",
+            "value": 2.77
+          },
+          {
+            "fy": 2018,
+            "end": "2018-12-31",
+            "value": 3.03
+          },
+          {
+            "fy": 2019,
+            "end": "2019-12-31",
+            "value": 3.22
+          },
+          {
+            "fy": 2020,
+            "end": "2020-12-31",
+            "value": 3.29
+          },
+          {
+            "fy": 2021,
+            "end": "2021-12-31",
+            "value": 2.94
+          },
+          {
+            "fy": 2022,
+            "end": "2022-12-31",
+            "value": 3.87
+          },
+          {
+            "fy": 2023,
+            "end": "2023-12-31",
+            "value": 3.98
+          },
+          {
+            "fy": 2024,
+            "end": "2024-12-31",
+            "value": 3.97
+          }
+        ],
+        "capImprovementsB": 0.121,
+        "operatingCashFlowB": 3.573,
+        "burnB": 0,
+        "rdB": null,
+        "totalAssetsB": 68.835,
+        "notes": []
+      },
+      "leaseLiabilityB": 0.453,
+      "nonRecourseDebtB": null,
+      "minorityInterestB": 0.211,
+      "equityInvestmentsB": null,
+      "mandatoryConvertibleSharesLowB": null,
+      "mandatoryConvertibleSharesHighB": null,
+      "redeemableNciB": null,
+      "preferredB": 0,
+      "derivativeLiabilitiesB": null,
+      "backlogB": null,
+      "notes": [
+        "The filings show no operating-income line, so operating income is estimated for 6 years as pre-tax income + interest expense − income from equity affiliates − interest income. Check it against the income statement.",
+        "Operating margins exclude non-cash impairment charges in 2016 (write-downs of past acquisitions or assets, not ongoing costs).",
+        "Dividend record counts the 8 years available in SEC data (structured filings start around 2009); the true record may be longer."
+      ]
+    }
+  }
+]

@@ -1,0 +1,138 @@
+{
+  "baseline": "previous delivered R9 archive",
+  "baseline_sha256": "884ef36667e63b5fd42e22e9faac497bf8f8ad8a25ecd5d15ba081b756c97e65",
+  "model_version": "2026.10.21-r10",
+  "scanner_revision": 27,
+  "changes": [
+    {
+      "path": "FINANCIAL_MODEL_AUDIT_R10.txt",
+      "status": "added",
+      "sha256": "56b0b840ebfa68538d2184c05e2a36ae8568eb6d3e1f9736cde6bc308342a743"
+    },
+    {
+      "path": "START_HERE_R10.txt",
+      "status": "added",
+      "sha256": "e6e47d020c8f6dc367006208565f63355354e5c47b3dc392fe6aa121699c1772"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/stock-valuation/riskfree.ts",
+      "status": "modified",
+      "sha256": "9f3aeb9b989b54f2efa170d0a1da87e53b31ea222f022c99d16739fb5a52ea81"
+    },
+    {
+      "path": "artifacts/api-server/tests/zero-curve-r10.test.ts",
+      "status": "added",
+      "sha256": "3e6caa99e2251b0d77205a8138fbbacc5cdf2bf51d12118e7cb991e376be8125"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/App.tsx",
+      "status": "modified",
+      "sha256": "34c66b086e4ee037d353c43cbe99fea2503d59a43894276b29e64470b4b74059"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/advanced-workbench.tsx",
+      "status": "added",
+      "sha256": "09b82e9b96ac1dc19f6adce6ca87c0e2e92ea197068a5871d3a3e72aff54cd25"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/cash-flow-valuation-panel.tsx",
+      "status": "modified",
+      "sha256": "8fad588ae88de947168882443ee51598b6475d983acc126a23aa9f7a48c22fa9"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/monte-carlo-panel.tsx",
+      "status": "modified",
+      "sha256": "fa3f3ef4a6f25a4c74b73cc4d41a399cde9275207642bd7dfec71d8f18e7ee44"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx",
+      "status": "modified",
+      "sha256": "a9f2956a46f90f8ad5dfc1806e1b4794ad2514ae016130c72b22395727758022"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/valuation-summary.tsx",
+      "status": "modified",
+      "sha256": "c5f42c8b0ede21c75232b1dbbf2aa28817c435509911f60c6e4ae59091e4234d"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/curves.ts",
+      "status": "added",
+      "sha256": "ee0cdd2212be578065d13af93ee82efd74ccdc2240dc912654e00ac0ce9d0d41"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/math.ts",
+      "status": "added",
+      "sha256": "efd6ab0b26c77957b906908e092b396201beb95475adff0786cee1715b4a6e17"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/portfolio.ts",
+      "status": "added",
+      "sha256": "ac13b1afb27bb86d896b128eef3ddf2b815bf3e004743a28a8a2e21b57ff420e"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/real-options.ts",
+      "status": "added",
+      "sha256": "c17df091945399b98eea5daf6ee242d3bd5b02d69f3c0ef6ba1d2648042f5515"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/reverse.ts",
+      "status": "added",
+      "sha256": "c6338d624f5ebae13c97f3a48de9b95a4055c3edc7bac26ebc45d43c17b6df57"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/statements.ts",
+      "status": "added",
+      "sha256": "4e9bd445aaa1079f1176e2a31db257f48fee76a0d038added6f4206511ba54a0"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/advanced/storage.ts",
+      "status": "added",
+      "sha256": "674c3cb56b9753d08ea054aa178713d5806e0ac1071320cb87222cbb7857c0ab"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/assumptions.ts",
+      "status": "modified",
+      "sha256": "676ca890934d6562c48d29720c5c0b344dab20a00376e7f819a6f42f01c25d1b"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/model-version.ts",
+      "status": "modified",
+      "sha256": "b91a4a6347fbef8805b0de61d4103763f2eaf42dd3fa60f42cd0b01dfceda7a3"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/valuation-engine.ts",
+      "status": "modified",
+      "sha256": "6b34c5d7d83fbedcde121b78ba5e0d62296953c38b058d31874f3365bb23ead7"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/tests/advanced-r10.test.ts",
+      "status": "added",
+      "sha256": "98123825f4c66e9190d071680a7882125c6839f439e1bab9947fb1ded772a9c4"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/tests/v5-16.test.ts",
+      "status": "modified",
+      "sha256": "30ac3ec310c453262c5773da2624c58e9da5bab47a65acbc39dbcc1e5ed971f8"
+    },
+    {
+      "path": "validation-r10/api.log",
+      "status": "added",
+      "sha256": "f40f7190881d28d0169afc98cf813054a56e39ac2097a6d6ae8e5110534fe3a6"
+    },
+    {
+      "path": "validation-r10/build.log",
+      "status": "added",
+      "sha256": "fa767b172c1b494564f4ac73a775fc7aff6a953438d8dc9a530d6fad904e464c"
+    },
+    {
+      "path": "validation-r10/dashboard.log",
+      "status": "added",
+      "sha256": "d2f13da81a9e13b243526c1c9505e765d99d42be5b17232a67f4386e4042abfb"
+    },
+    {
+      "path": "validation-r10/python.log",
+      "status": "added",
+      "sha256": "0e7c09788fb53cfe6b928f64682a787065eee695b11c9c7a497d0c5b630028f7"
+    }
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "checks": [
+    {
+      "symbol": "NKE",
+      "check": "balance sheet identity (including noncontrolling equity)",
+      "expected": 38110000000.0,
+      "actual": 38110000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+      "period_end": "2024-05-31"
+    },
+    {
+      "symbol": "NKE",
+      "check": "annual revenue",
+      "expected": 51362000000.0,
+      "actual": 51362000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+      "period_end": "2024-05-31"
+    },
+    {
+      "symbol": "NKE",
+      "check": "reported cash and selected investments (economic availability needs review)",
+      "expected": 11582000000.0,
+      "actual": 11582000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+      "period_end": "2024-05-31"
+    },
+    {
+      "symbol": "NKE",
+      "check": "debt carrying amount (bank deposits/repo excluded)",
+      "expected": 8909000000.0,
+      "actual": 8909000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+      "period_end": "2024-05-31"
+    },
+    {
+      "symbol": "NKE",
+      "check": "reported share basis: WeightedAverageNumberOfDilutedSharesOutstanding",
+      "expected": 1529700000.0,
+      "actual": 1529700000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+      "period_end": "2024-05-31"
+    },
+    {
+      "symbol": "NKE",
+      "check": "CFO less purchases of PP&E",
+      "expected": 6617000000.0,
+      "actual": 6617000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm",
+      "period_end": "2024-05-31"
+    },
+    {
+      "symbol": "SIVB",
+      "check": "balance sheet identity (including noncontrolling equity)",
+      "expected": 211793000000.0,
+      "actual": 211793000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+      "period_end": "2022-12-31"
+    },
+    {
+      "symbol": "SIVB",
+      "check": "annual revenue",
+      "expected": 6213000000.0,
+      "actual": 6213000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+      "period_end": "2022-12-31"
+    },
+    {
+      "symbol": "SIVB",
+      "check": "reported cash and selected investments (economic availability needs review)",
+      "expected": 13803000000.0,
+      "actual": 13803000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+      "period_end": "2022-12-31"
+    },
+    {
+      "symbol": "SIVB",
+      "check": "debt carrying amount (bank deposits/repo excluded)",
+      "expected": 18935000000.0,
+      "actual": 18935000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+      "period_end": "2022-12-31"
+    },
+    {
+      "symbol": "SIVB",
+      "check": "reported share basis: WeightedAverageNumberOfDilutedSharesOutstanding",
+      "expected": 59516000.0,
+      "actual": 59516000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+      "period_end": "2022-12-31"
+    },
+    {
+      "symbol": "BBBY",
+      "check": "balance sheet identity (including noncontrolling equity)",
+      "expected": 5130572000.0,
+      "actual": 5130572000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+      "period_end": "2022-02-26"
+    },
+    {
+      "symbol": "BBBY",
+      "check": "annual revenue",
+      "expected": 7867778000.0,
+      "actual": 7867778000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+      "period_end": "2022-02-26"
+    },
+    {
+      "symbol": "BBBY",
+      "check": "reported cash and selected investments (economic availability needs review)",
+      "expected": 458708000.0,
+      "actual": 458708000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+      "period_end": "2022-02-26"
+    },
+    {
+      "symbol": "BBBY",
+      "check": "debt carrying amount (bank deposits/repo excluded)",
+      "expected": 1217717000.0,
+      "actual": 1217717000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+      "period_end": "2022-02-26"
+    },
+    {
+      "symbol": "BBBY",
+      "check": "reported share basis: WeightedAverageNumberOfDilutedSharesOutstanding",
+      "expected": 99249000.0,
+      "actual": 99249000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+      "period_end": "2022-02-26"
+    },
+    {
+      "symbol": "BBBY",
+      "check": "CFO less purchases of PP&E",
+      "expected": -336331000.0,
+      "actual": -336000000.0,
+      "difference": 331000.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000047/bbby-20220226.htm",
+      "period_end": "2022-02-26"
+    },
+    {
+      "symbol": "AAPL",
+      "check": "balance sheet identity (including noncontrolling equity)",
+      "expected": 364980000000.0,
+      "actual": 364980000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "period_end": "2024-09-28"
+    },
+    {
+      "symbol": "AAPL",
+      "check": "annual revenue",
+      "expected": 391035000000.0,
+      "actual": 391035000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "period_end": "2024-09-28"
+    },
+    {
+      "symbol": "AAPL",
+      "check": "reported cash and selected investments (economic availability needs review)",
+      "expected": 156650000000.0,
+      "actual": 156650000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "period_end": "2024-09-28"
+    },
+    {
+      "symbol": "AAPL",
+      "check": "debt carrying amount (bank deposits/repo excluded)",
+      "expected": 107525000000.0,
+      "actual": 107525000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "period_end": "2024-09-28"
+    },
+    {
+      "symbol": "AAPL",
+      "check": "reported share basis: WeightedAverageNumberOfDilutedSharesOutstanding",
+      "expected": 15408095000.0,
+      "actual": 15408095000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "period_end": "2024-09-28"
+    },
+    {
+      "symbol": "AAPL",
+      "check": "CFO less purchases of PP&E",
+      "expected": 108807000000.0,
+      "actual": 108807000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "period_end": "2024-09-28"
+    },
+    {
+      "symbol": "XOM",
+      "check": "balance sheet identity (including noncontrolling equity)",
+      "expected": 453475000000.0,
+      "actual": 453475000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "XOM",
+      "check": "annual revenue",
+      "expected": 349585000000.0,
+      "actual": 349585000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "XOM",
+      "check": "reported cash and selected investments (economic availability needs review)",
+      "expected": 23029000000.0,
+      "actual": 23029000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "XOM",
+      "check": "debt carrying amount (bank deposits/repo excluded)",
+      "expected": 41710000000.0,
+      "actual": 41710000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "XOM",
+      "check": "reported share basis: CommonStockSharesOutstanding",
+      "expected": 4353000000.0,
+      "actual": 4353000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "XOM",
+      "check": "CFO less purchases of PP&E",
+      "expected": 30716000000.0,
+      "actual": 30716000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/xom-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "JPM",
+      "check": "balance sheet identity (including noncontrolling equity)",
+      "expected": 4002814000000.0,
+      "actual": 4002814000000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "JPM",
+      "check": "annual revenue",
+      "expected": 177556000000.0,
+      "actual": 177556000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "JPM",
+      "check": "reported cash and selected investments (economic availability needs review)",
+      "expected": 469317000000.0,
+      "actual": 469317000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "JPM",
+      "check": "debt carrying amount (bank deposits/repo excluded)",
+      "expected": 454311000000.0,
+      "actual": 454311000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "JPM",
+      "check": "reported share basis: WeightedAverageNumberOfDilutedSharesOutstanding",
+      "expected": 2879000000.0,
+      "actual": 2879000000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "O",
+      "check": "balance sheet identity (including noncontrolling equity)",
+      "expected": 68835039000.0,
+      "actual": 68835039000.0,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/o-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "O",
+      "check": "annual revenue",
+      "expected": 5271142000.0,
+      "actual": 5271142000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/o-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "O",
+      "check": "reported cash and selected investments (economic availability needs review)",
+      "expected": 444962000.0,
+      "actual": 444962000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/o-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "O",
+      "check": "debt carrying amount (bank deposits/repo excluded)",
+      "expected": 23945767000.0,
+      "actual": null,
+      "difference": null,
+      "status": "unresolved",
+      "source": "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/o-20241231.htm",
+      "period_end": "2024-12-31"
+    },
+    {
+      "symbol": "O",
+      "check": "reported share basis: WeightedAverageNumberOfDilutedSharesOutstanding",
+      "expected": 863792000.0,
+      "actual": 863792000,
+      "difference": 0.0,
+      "status": "pass",
+      "source": "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/o-20241231.htm",
+      "period_end": "2024-12-31"
+    }
+  ],
+  "passed": 38,
+  "unresolved": 1,
+  "note": "Independent code and original documents, not an external professional audit. Unresolved is not a pass."
+}

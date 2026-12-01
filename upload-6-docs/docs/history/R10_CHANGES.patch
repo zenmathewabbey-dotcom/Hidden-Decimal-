@@ -1,0 +1,3198 @@
+--- a/FINANCIAL_MODEL_AUDIT_R10.txt
++++ b/FINANCIAL_MODEL_AUDIT_R10.txt
+@@ -0,0 +1,165 @@
++HIDDEN DECIMAL — R10 IMPLEMENTATION AND VALIDATION
++October 21, 2026
++
++PURPOSE AND SCOPE
++Implemented the seven proposed extensions using the existing application.
++No claim is made of Goldman Sachs/Blackstone equivalence, institutional approval,
++or guaranteed accuracy or returns. Correct accounting, source controls and
++explicit assumptions are prerequisites; they do not validate investment alpha.
++The Python research engine remains a separate implementation. Its tests were
++rerun, but these new dashboard modules were not ported into that engine.
++
++1. LINKED STATEMENTS
++New lib/advanced/statements.ts forecasts revenue, EBITDA, depreciation, EBIT,
++interest, cash taxes, net income, working capital, capex, debt, equity and cash.
++Opening assets must equal liabilities plus equity; there is no balancing plug.
++Annual balance, cash, debt, equity and fixed-asset roll-forwards are checked.
++Receivables use revenue days; inventory/payables use COGS days. Other balance
++sheet accounts stay constant. Interest is on opening debt. All explicit new
++financing, principal payments, dividends and cash sweeps occur at year end.
++This timing avoids circular formulas but does not model intrayear liquidity.
++
++2. FINANCING, TAX LOSSES AND SHAREHOLDER VALUE
++Only explicitly entered debt/equity proceeds fund the model. Scheduled principal
++cannot exceed opening debt. Issuance fees reduce net proceeds and book equity;
++new shares equal gross proceeds divided by the specified issue price. Dividends
++are limited by positive earnings, payout policy and available cash above a
++minimum. A surplus-cash sweep cannot exceed debt. Unfunded minimum cash fails
++valuation instead of inventing a refinancing or using a balancing debt plug.
++
++Common-share value is discounted dividends per then-outstanding share plus
++terminal equity per final share. New shares participate in year-end dividends;
++dilution is applied once. Terminal operating value uses normalized fully taxed
++EBIT, sustainable growth/return reinvestment and terminal WACC. Excess cash is
++added and terminal debt/other claims deducted. Cost of equity discounts equity
++payouts. Enter internally consistent cost-of-equity, WACC and terminal leverage
++assumptions; the model does not estimate a changing leverage-risk relationship.
++The separate FCFF enterprise valuation is an operating cross-check, not added
++to the shareholder valuation. Exhausted terminal equity requires a recovery
++model and produces no supported going-concern share value.
++
++Legacy NOLs are used first; modern NOL usage is limited by a user-set percentage
++of residual taxable income and an optional overall annual cap. Losses add to
++modern carryforwards without immediate tax refunds. Levered tax and unlevered
++operating-tax paths are distinct to avoid duplicating interest tax shields.
++The 80% default is a simplified U.S. corporate assumption, not universal tax law.
++Expiry by vintage, section 382 calculations, CAMT, interest-deduction limits,
++foreign jurisdictions and deferred-tax accounting are not implemented. Inputs
++need appropriate tax adjustments before relying on company-specific results.
++
++The screening DCF no longer presents the old heuristic funding dilution overlay
++as a financed shareholder valuation. If it identifies a financing requirement,
++the decision/headline is withheld pending a reconciled funded schedule.
++
++3. MULTIDIMENSIONAL REVERSE VALUATION
++Searches nine growth/investment-efficiency combinations for price-supporting
++margins. Sign-changing brackets are solved with bisection; multiple solutions
++are retained, and invalid regions are not bridged. A bounded finite grid can
++miss tangent roots or narrow regions: absence of a root means no supported
++solution was found within the searched domain, not mathematical impossibility.
++Linked schedules retain financing commitments and show actual first-year growth
++and final EBITDA margin. Normal DCF searches show target operating margins.
++
++4. CORRELATED MONTE CARLO
++Six jointly normal latent factors drive growth, margins, investment efficiency,
++terminal return, terminal growth and discount rate. A positive-definite matrix
++is validated and Cholesky transformed. Default offdiagonal correlations are
++products of illustrative factor loadings [0.6,0.6,0.25,0.4,0.3,-0.4]; diagonal
++entries are one. The exported API accepts an explicit six-factor matrix.
++These are scenario assumptions, NOT estimated historical correlations. Existing
++economic bounds alter realized output dependence. Rejected draws are counted;
++reported quantiles/probabilities are conditional on valid draws, not calibrated
++return probabilities. A seed makes runs reproducible. For linked schedules,
++zero uncertainty reproduces the submitted central valuation.
++
++5. SPOT CURVES
++The current-rate provider first tries Federal Reserve GSW zero-coupon yields,
++converting continuous percent yields with exp(y/100)-1 to annual-effective rates.
++It requires recent observations (within 14 days), excludes future dates and
++needs 1- and 10-year points. If unavailable, Treasury/FRED supplies the existing
++flat-rate fallback. Untyped/par curves are never interpreted as spot curves.
++Spot discount factors interpolate linearly in log discount factors, with flat
++spot extrapolation. An annual-coupon par bootstrap and Svensson evaluator are
++also exported. The bootstrap is not for Treasury semiannual coupon quotes.
++The operating DCF applies maturity-specific risk-free inputs within its existing
++WACC assumptions; this is not a traded corporate-bond arbitrage-free model.
++Linked statements use explicit fixed WACC/cost of equity, not this curve.
++Fed estimates are a revisable staff research product. Historical backtests do
++not use today's revised Fed history as though it were a point-in-time vintage;
++they retain the historical Treasury fallback. Live feed availability was not
++exercised end to end in this review; parser behavior was fixture-tested.
++
++6. STAGED PROJECT OPTIONS
++Backward induction values entry costs, conditional stage success, subsequent
++commercial cash flows and abandonment choices. Future costs are only reached
++on success; failure recovery is zero. Abandonment replaces continuation rather
++than adding to it. Commercial entry can be declined. This is physical-probability
++risk-adjusted decision-tree NPV, not a risk-neutral traded-option price or a full
++market-state lattice. Results are separate from company valuation to prevent
++project double counting; do not add value already present in company forecasts.
++
++7. PORTFOLIO LAYER
++Aligned simple total-return observations produce annualized sample covariance.
++Missing values are rejected. Explicit linear diagonal shrinkage improves
++conditioning; intensity is user supplied and is NOT an estimated Ledoit-Wolf
++optimal coefficient. Canonical Gaussian Black-Litterman combines covariance-
++implied equilibrium excess returns with views and explicit uncertainty.
++The optimizer is long-only, fully invested, with position caps, disjoint sector
++caps and a squared turnover penalty. Infeasible limits/nonconvergence withhold
++allocation. No-view analytical tests recover equilibrium weights. The turnover
++penalty is regularization, not a transaction-cost or liquidity model. Asset
++returns must be aligned externally, in a consistent currency and observation
++frequency; date alignment is not inferred from raw numeric columns. No trades
++are sent. Tax, spreads, impact and prospective performance validation remain.
++
++INTEGRATION AND AUDITABILITY
++Financial modeling workbench exposes inputs and annual outputs. Incomplete
++fields remain blank; no balancing book equity, borrowing or specialist facts
++are fabricated. Linked schedules are scoped to ticker/date in browser storage
++and checked against snapshot cash/debt/shares/revenue. Main DCF, scenarios,
++scanner and backtest snapshots use the active schedule. Invalid linked values
++cannot fall back to a market-multiple headline. Ordinary linked statements are
++not offered for specialist business routes. Project/portfolio tools are
++independent analyses, not automated every-stock assumptions.
++Model version 2026.10.21-r10 and scanner revision 27 invalidate older results.
++Saved schedules do not sync to a server or other browser. Point-in-time scope
++alone does not prove that manually entered assumptions were known at that date;
++use contemporaneously archived inputs for empirical backtests.
++
++VERIFICATION
++205 dashboard tests; 78 API tests; 52 Python tests; all passed (335 total).
++Full workspace TypeScript checks and production dashboard/API builds passed.
++New tests cover analytical share value, issuance fees/dilution, five accounting
++identities, cash sweeps, uncommitted funding, principal limits, NOL ordering/caps,
++interest-shield separation, terminal reinvestment, malformed inputs, bond
++repricing, curve conversion/staleness, multiple reverse roots, project timing,
++Black-Litterman limiting cases, allocation constraints, correlated reproducibility,
++zero-uncertainty integration and static rendering/specialist routing.
++Build warnings remain for bundle size and an existing tooltip sourcemap.
++No full browser interaction, live provider scan, delisting-inclusive walk-forward
++validation or prospective paper portfolio was completed. The supplied historical
++sample is not a full-market point-in-time universe; do not interpret these unit
++tests as evidence of predictive accuracy. Raw logs are in validation-r10/.
++
++REFERENCES AND WHAT WAS USED
++User-supplied Simon Benninga, Financial Modeling, fourth edition (2014):
++valuation, discounting, simulation, portfolio methods and modeling discipline.
++User-supplied John S. Tjia, Building Financial Models (2004), especially linked
++statements, balancing, forecasting and cash sweeps. Its operating-company
++structure does not justify applying ordinary statements to banks/insurers.
++These older books inform structure, not current tax rules or market parameters.
++
++Current primary-source checks:
++Federal Reserve, Nominal Yield Curve methodology and linked GSW data:
++https://www.federalreserve.gov/data/nominal-yield-curve.htm
++https://www.federalreserve.gov/data/yield-curve-tables/feds200628_1.html
++https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv
++IRS, Instructions for Form 1120 (2025), NOL deduction and exceptions:
++https://www.irs.gov/instructions/i1120
++Methodological context, not claims of exact replication:
++Ledoit and Wolf, Honey, I Shrunk the Sample Covariance Matrix (2004).
++He and Litterman, The Intuition Behind Black-Litterman Model Portfolios (1999):
++https://www.cis.upenn.edu/~mkearns/finread/intuition.pdf
++
++R10_CHANGES.patch and R10_CHANGE_MANIFEST.json describe differences from the
++previous delivered R9 archive. Earlier R9 changes and evidence are retained.
+--- a/START_HERE_R10.txt
++++ b/START_HERE_R10.txt
+@@ -0,0 +1,50 @@
++HIDDEN DECIMAL — FINANCIAL MODELING REVISION R10
++Review date: October 21, 2026
++Model version: 2026.10.21-r10 | Scanner cache revision: 27
++
++This is the revised source package, not a deployed application.
++Read FINANCIAL_MODEL_AUDIT_R10.txt for methods, timing and limitations.
++R10 supersedes R9 where they differ. Earlier reports remain historical records.
++
++INSTALL AND VERIFY
++  pnpm install --frozen-lockfile
++  pnpm --filter @workspace/stock-valuation-dashboard test
++  pnpm --filter @workspace/api-server test
++  pnpm run build:valuation
++  cd artifacts/api-server/alpha-research/package
++  python3 -m unittest discover -s tests -v
++
++Use the existing deployment instructions and supply a real SEC_USER_AGENT.
++Dependencies and credentials are not included.
++
++USING THE UPGRADE
++1. Load a stock. Open Financial modeling workbench.
++2. Ordinary operating companies can use linked statements. Enter a reconciled
++   opening balance sheet, source notes, annual drivers and explicit financing.
++   Rates are decimals (0.10 = 10%); financial amounts are USD billions.
++   A blank means missing, not zero. Enter zero only when it is appropriate.
++3. Save and use the model. The active valuation and scanner use this schedule
++   for the matching ticker/date. Models are stored in this browser, not synced
++   across devices. Changed snapshot shares/cash/debt/revenue invalidate it.
++   Use screening DCF removes the saved schedule for that ticker/date.
++4. Price-implied combinations searches growth, margins and investment efficiency.
++5. Monte Carlo now uses correlated scenario factors and reports rejected runs.
++6. Project development and portfolio tools are separate analyses. Supply their
++   data explicitly; their outputs are not automatically added to stock values.
++7. Re-run scans. Old cached results are invalidated by revision 27.
++
++ALL SEVEN AREAS IMPLEMENTED
++Linked statements; debt/cash sweep/equity/NOL schedules; reverse valuation;
++correlated Monte Carlo; spot-curve discounting; staged project options;
++covariance shrinkage and constrained Black-Litterman allocation.
++
++The detailed statement model is for ordinary nonfinancial businesses. Banks,
++insurers, REITs, resource producers and pre-revenue companies retain specialist
++routing. Universal processing does not mean a defensible value exists for every
++security: incomplete inputs and unresolved financing can produce No call.
++
++Verification: 205 dashboard tests, 78 API tests, 52 Python tests passed; full
++workspace TypeScript checks and production dashboard/API builds passed.
++Includes analytical regression tests and server-rendered component checks.
++No live-provider end-to-end market scan or interactive browser session was run.
++These checks establish implementation behavior, not predictive investment skill.
+--- a/artifacts/api-server/src/lib/stock-valuation/riskfree.ts
++++ b/artifacts/api-server/src/lib/stock-valuation/riskfree.ts
+@@ -1,13 +1,12 @@
+-// Current 10-year US Treasury yield, the risk-free rate for the cost of capital, and (version 5.16) the rest of the
+-// Treasury par yield curve on the same day, so cash flows can be discounted at a rate matched to when they arrive.
+-// Primary: the Treasury's daily par yield curve; fallback: a public daily series of the 10-year yield (no curve).
++// Current risk-free curve: Federal Reserve GSW zero yields converted to annual-effective rates.
++// Treasury par/FRED fallbacks supply a flat-rate input, never spot discount factors.
+ 
+ const HOUR = 3600000;
+ let cached: { at: number; value: RiskFree | null } | null = null;
+ 
+-/** A point on the yield curve: maturity in years and the par yield in percent. */
++/** A point on the yield curve: maturity in years and the yield in percent; curveKind distinguishes spot and par. */
+ export type CurvePoint = { years: number; pct: number };
+-export type RiskFree = { pct: number; asOf: string; curve?: CurvePoint[] };
++export type RiskFree = { pct: number; asOf: string; curve?: CurvePoint[]; curveKind?: 'spot' | 'par'; source?: string };
+ 
+ /** Treasury CSV column headings ("1 Yr", "6 Mo", ...) to maturities in years; months below a year are left out
+  *  because the shortest cash flow the model discounts arrives in one year. */
+@@ -47,16 +46,35 @@
+ }
+ 
+ async function text(url: string) {
+-  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; equity-valuation-lab/1.0)", Accept: "text/csv,*/*" }, cache: "no-store" });
++  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; equity-valuation-lab/1.0)", Accept: "text/csv,*/*" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
+   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+   return res.text();
++}
++
++/** Federal Reserve GSW zero yields are continuously compounded percentages.
++ * Convert to annual-effective rates before consumption by the annual DCF.
++ * Current-vintage revised history is NOT used by riskFreeRateOn for backtests. */
++export function parseFedZeroCsv(csv: string, asOf = new Date().toISOString().slice(0,10)): RiskFree | null {
++  const rows=csv.split(/\r?\n/).map(r=>r.split(',').map(c=>c.replace(/^"|"$/g,'').trim()));
++  const headerIndex=rows.findIndex(r=>r[0]==='Date' && r.includes('SVENY10'));
++  if(headerIndex<0)return null;
++  const header=rows[headerIndex];
++  const dated=rows.slice(headerIndex+1).filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&r[0]<=asOf).sort((a,b)=>b[0].localeCompare(a[0]));
++  for(const row of dated){
++    if(Date.parse(asOf)-Date.parse(row[0])>14*86400000)return null;
++    const curve=Array.from({length:30},(_,i)=>{const j=header.indexOf(`SVENY${String(i+1).padStart(2,'0')}`);const text=j<0?'':row[j];const r=text?Number(text):NaN;return {years:i+1,pct:Math.expm1(r/100)*100};}).filter(p=>Number.isFinite(p.pct)&&p.pct>-100);
++    const ten=curve.find(p=>p.years===10);
++    if(ten&&curve.some(p=>p.years===1))return {pct:ten.pct,asOf:row[0],curve,curveKind:'spot',source:'Federal Reserve GSW zero-coupon curve; annual-effective conversion'};
++  }
++  return null;
+ }
+ 
+ export async function riskFreeRate(): Promise<RiskFree | null> {
+   if (cached && Date.now() - cached.at < 12 * HOUR) return cached.value;
+   let value: RiskFree | null = null;
++  try { value = parseFedZeroCsv(await text('https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv')); } catch { /* labelled flat-rate fallback below */ }
+   const year = new Date().getUTCFullYear();
+-  for (const y of [year, year - 1]) {
++  for (const y of value ? [] : [year, year - 1]) {
+     try {
+       value = parseTreasuryCsv(await text(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`));
+       if (value) break;
+--- a/artifacts/api-server/tests/zero-curve-r10.test.ts
++++ b/artifacts/api-server/tests/zero-curve-r10.test.ts
+@@ -0,0 +1,21 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { parseFedZeroCsv } from "../src/lib/stock-valuation/riskfree";
++const csv = "Metadata\nDate,SVENY01,SVENY10\n2026-10-20,3,4\n2026-10-22,8,9";
++test("Fed continuous zero yields converted to annual effective rates without future observations", () => {
++  const r = parseFedZeroCsv(csv, "2026-10-21")!;
++  assert.equal(r.asOf, "2026-10-20");
++  assert.equal(r.curveKind, "spot");
++  assert.ok(Math.abs(r.pct - Math.expm1(0.04) * 100) < 1e-10);
++});
++test("Fed stale, missing and non-zero-curve data are rejected", () => {
++  assert.equal(parseFedZeroCsv(csv, "2026-11-21"), null);
++  assert.equal(
++    parseFedZeroCsv("Date,SVENY01,SVENY10\n2026-10-20,,4", "2026-10-21"),
++    null,
++  );
++  assert.equal(
++    parseFedZeroCsv("Date,SVENPY01,SVENPY10\n2026-10-20,3,4", "2026-10-21"),
++    null,
++  );
++});
+--- a/artifacts/stock-valuation-dashboard/src/App.tsx
++++ b/artifacts/stock-valuation-dashboard/src/App.tsx
+@@ -1,3 +1,5 @@
++import AdvancedWorkbench from '@/components/advanced-workbench';
++import { loadStatementModel, saveStatementModel } from '@/lib/advanced/storage';
+ import { extremeGapReason, isExtremeGap, valuationIssues } from '@/lib/valuation-diagnostics';
+ import { claimsOf } from '@/lib/claims';
+ import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+@@ -302,6 +304,7 @@
+   const [specialEdits, setSpecialEdits] = useState<Record<string, string>>({});
+   // Historical mode: value a company as it stood on a past date (used by the backtest).
+   const [asOfDate, setAsOfDate] = useState<string | null>(null);
++  const [statementRevision, setStatementRevision] = useState(0);
+   // Main workspace tabs: company valuation, market scan, tracked stocks, and historical backtest.
+   const [view, setView] = useState<'valuation' | 'backtest' | 'scanner' | 'tracker'>('valuation');
+   // Market scanner: applies the same valuation and quality rules to listed companies across the selected market scope.
+@@ -646,6 +649,10 @@
+   const effectiveYears = autoHorizon ? classInfo[companyClass].horizon : num(form.years);
+   const specialKind: SpecialKind | null = requestedSymbol && quoteForRequested ? specialKindFor(primaryArchetype, { commercialPharma: archetype.commercialPharma, preRevenue, sectorFlag: profileData?.sectorFlag, equityRecordYears: profileData?.financials?.roePct?.length ?? 0 }) : null;
+ 
++  const statementDate = asOfDate ?? new Date().toISOString().slice(0,10);
++  const activeStatementModel = useMemo(() => requestedSymbol && !specialKind ? loadStatementModel(requestedSymbol, statementDate) : null,
++    [requestedSymbol, statementDate, specialKind, statementRevision]);
++
+   // Claims outside the operating business: minority shareholders' stake in consolidated subsidiaries is owed to
+   // others; stakes in companies that are not consolidated are extra assets. Bridge adjustments only.
+   // Claims outside the business: subtracted (minority stakes, and from v5.20 redeemable stakes in subsidiaries,
+@@ -656,13 +663,14 @@
+   const rfCurve = market && market.symbol === requestedSymbol ? market.riskFree?.curve ?? null : null;
+   const dcfBase = useMemo(() => ({
+     price: num(form.price), revenueB: num(form.revenueB), sharesB: num(form.sharesB), cashB: num(form.cashB), debtB: num(form.debtB), otherClaimsB,
+-    years: effectiveYears, growthPct: num(form.growthPct), exitMultiple: num(form.exitMultiple), rfCurve,
++    years: activeStatementModel?.years.length ?? effectiveYears, growthPct: num(form.growthPct), exitMultiple: num(form.exitMultiple), rfCurve,
++    rfCurveKind: market?.riskFree?.curveKind, statementModel: activeStatementModel,
+     // Version 5.16: asset-heavy inputs from the filings, the hand-entered non-recourse debt and the exit-multiple sector.
+     depreciationPctRevenue: qData?.profile?.depreciationPctRevenue ?? null,
+     depreciableAssetsB: qData?.profile?.depreciableAssetsB ?? null,
+     nonRecourseDebtB: num(form.nonRecourseDebtB),
+     sector: terminalSectorFor(sectorArchetype, qData?.profile?.capexB != null && (qData?.revenueB ?? 0) > 0 ? (qData.profile.capexB / qData.revenueB!) * 100 : null),
+-  }), [form.price, form.revenueB, form.sharesB, form.cashB, form.debtB, otherClaimsB, effectiveYears, form.growthPct, form.exitMultiple, rfCurve, qData, form.nonRecourseDebtB, sectorArchetype]);
++  }), [form.price, form.revenueB, form.sharesB, form.cashB, form.debtB, otherClaimsB, effectiveYears, form.growthPct, form.exitMultiple, rfCurve, qData, form.nonRecourseDebtB, sectorArchetype, market?.riskFree?.curveKind, activeStatementModel]);
+   const preRun = useMemo(() => runDcf(dcfBase, dcfForm), [dcfBase, dcfForm]);
+   // Version 5.13: the long-run return from the moat score is capped by the company's own average return on capital
+   // (filings) and by the return the forecast earns on new capital, so a score can't promise more than the numbers show.
+@@ -672,9 +680,10 @@
+     [moatScore, preRun.stableWacc, preRun.steadyStateRoc, dcfBase.years, moatEvidenceOnly, recordRocPct, moatScoredFactors],
+   );
+   const dcfOverrides = useMemo<DcfOverrides>(() => {
++    if (activeStatementModel) return {};
+     const hold = growthAdjustedHold(linkMoat ? moat.holdYears : defaultHoldYears(dcfBase.years), dcfBase.growthPct);
+     return linkMoat ? { stableRocPct: moat.stableRocPct, holdYears: hold } : { holdYears: hold };
+-  }, [linkMoat, moat, dcfBase.years, dcfBase.growthPct]);
++  }, [linkMoat, moat, dcfBase.years, dcfBase.growthPct, activeStatementModel]);
+   const dcfRun = useMemo(() => runDcf(dcfBase, dcfForm, dcfOverrides), [dcfBase, dcfForm, dcfOverrides]);
+   const forwardEpsProjection = useMemo(() => {
+     const latestRevenue = profileData?.revenueHistory.at(-1) ?? null;
+@@ -1098,7 +1107,7 @@
+     // Once price, revenue and shares are entered manually, allow an indicative grade-C analysis
+     // while keeping the source warning prominent.
+     lookupFailed: requestedSymbol && !quoteForRequested && !quote.isFetching && !manualCriticalInputs ? (lookupError ?? 'no financial data returned') : null,
+-    loaded: hasQuote,
++    loaded: hasQuote, asOfDate: asOfDate ?? undefined,
+     price: qData?.price,
+     priceSource: qData?.priceSource ?? null,
+     revenueB: qData ? qData.revenueB ?? (num(form.revenueB) > 0 ? num(form.revenueB) : null) : null,
+@@ -1200,7 +1209,7 @@
+     ['taxPct', 'tax rate'], ['beta', 'beta'], ['riskFreePct', 'risk-free rate'], ['erpPct', 'equity risk premium'],
+     ['preTaxDebtPct', 'pre-tax cost of debt'], ['stableGrowthPct', 'stable growth'], ['stableRocPct', 'stable return on capital'],
+   ];
+-  const missingDcfInputs = specialKind ? [] : DCF_REQUIRED
++  const missingDcfInputs = specialKind || activeStatementModel ? [] : DCF_REQUIRED
+     // With the moat link on, stable return on capital comes from the moat score, not this field.
+     .filter(([k]) => !(k === 'stableRocPct' && linkMoat))
+     .filter(([k]) => { const v = String(dcfForm[k] ?? '').trim(); return v === '' || !Number.isFinite(Number(v)); })
+@@ -1208,6 +1217,7 @@
+   const summaryInputs: SummaryInputs = {
+     price: values.price,
+     dcf: {
++      linkedStatements: !!activeStatementModel,
+       perShare: scenarioCashFlow.weighted, low: dcfLow, high: dcfHigh, terminalShare: dcfRun.terminalShare, impliedExitMultiple: dcfRun.impliedExitMultiple,
+       evToFcf: dcfRun.evToFcf, stableRocPct: dcfRun.rocS * 100, reliability, baseCaseValue: dcfRun.perShare, runwayYears: dcfRun.runwayYears,
+       capitalRaisedB: dcfRun.capitalRaised, dilutionPct: dcfRun.dilutionPct, breakevenYear: dcfRun.breakevenYear, horizon: dcfRun.N,
+@@ -1272,7 +1282,9 @@
+   const currentCorporateFlag = requestedSymbol ? corporateFlags[requestedSymbol] : undefined;
+   const insufficientMarginHistory = !!requestedSymbol && !!qData?.profile
+     && qData.profile.operatingMarginHistory.length < 3;
+-  const callV2 = decisionCall(callV1, quality, values.price, !!currentCorporateFlag?.active, insufficientMarginHistory);
++  const ungatedCall = decisionCall(callV1, quality, values.price, !!currentCorporateFlag?.active, insufficientMarginHistory);
++  const needsFundingReview = !specialKind && dcfRun.fundingReview;
++  const callV2 = needsFundingReview ? {...ungatedCall, action:'No call' as const, lean:'financing review required', why:'The operating forecast needs financing that is not supported by a reconciled, funded statement schedule.', tone:'mid' as const, changed:'Financing review required'} : ungatedCall;
+   // ---- One formula per industry and one call ----
+   // Version 5.20: with no financial data the profit stage is unknown, so no formula is named (CBRS was headed
+   // "Mature company" with no revenue in the filings).
+@@ -1280,7 +1292,7 @@
+   const industry = unclassifiable ? null : industryOf(primaryArchetype, {
+     specialKind, cyclical: proposals.find((pr) => pr.key === 'marginTarget')?.method === 'cyclical', growth: companyClass === 'growth' || companyClass === 'preprofit',
+   });
+-  const formulaBlocked = !hasQuote || dataQuality.grade === 'D' || !industry || (!specialKind && dcfRun.validationErrors.length > 0);
++  const formulaBlocked = needsFundingReview || !hasQuote || dataQuality.grade === 'D' || !industry || (!specialKind && dcfRun.validationErrors.length > 0);
+   const formulaValue = formulaBlocked || !Number.isFinite(summaryResult.base) ? null : summaryResult.base;
+   const formulaCall = simpleCall(formulaValue, values.price);
+   const pctf = (v: number) => (Number.isFinite(v) ? `${(Math.round(v * 10) / 10).toFixed(1)}%` : '—');
+@@ -1297,6 +1309,8 @@
+       ];
+   const formulaWarnings = [
+     ...(!specialKind ? dcfRun.validationErrors : []),
++    ...(needsFundingReview ? ['Financing review required: the scanner withholds an actionable call until a complete funded schedule is available.'] : []),
++    ...(activeStatementModel ? ['Linked statements are active. Forecast drivers and funding commitments come from the saved schedule; terminal assumptions are shown in the workbench.'] : []),
+     ...(hasQuote && missingDcfInputs.length ? [`Missing cash-flow inputs: ${missingDcfInputs.join(', ')}. They were not found in the filings; enter them in the cash-flow valuation below. No default is used.`] : []),
+     ...(hasQuote && dataQuality.grade === 'D' ? ['The filings do not give enough data to value this company reliably.'] : []),
+     ...(hasQuote && !industry && !unclassifiable ? ['This kind of business is not covered by the industry formulas.'] : []),
+@@ -1361,7 +1375,7 @@
+         waccPct: Number.isFinite(dcfRun.wacc * 100) ? dcfRun.wacc * 100 : null,
+         stableGrowthPct: Number.isFinite(dcfRun.gs * 100) ? dcfRun.gs * 100 : null,
+       },
+-     valuationIssues: valuationIssues({ loaded: hasQuote, grade: dataQuality.grade, checks: dataQuality.checks, industry, specialKind, special: specialResult, value: formulaValue, modelValue: specialKind ? specialResult?.base : dcfRun.perShare, price: values.price, missingDcfInputs, modelErrors: specialKind ? [] : dcfRun.validationErrors }),
++     valuationIssues: valuationIssues({ loaded: hasQuote, grade: dataQuality.grade, checks: dataQuality.checks, industry, specialKind, special: specialResult, value: formulaValue, modelValue: specialKind ? specialResult?.base : dcfRun.perShare, price: values.price, missingDcfInputs, modelErrors: specialKind ? [] : [...dcfRun.validationErrors, ...(needsFundingReview ? ['Funding commitments require review.'] : [])] }),
+     };
+   }
+   const btJob = bt.running ? bt.jobs[bt.idx] ?? null : null;
+@@ -1602,6 +1616,10 @@
+           </div>
+         )}
+         {requestedSymbol && (<>
++        <Panel className="mt-5 overflow-hidden" testId="panel-advanced">
++          <AdvancedWorkbench key={`${requestedSymbol}@${statementDate}@${statementRevision}`} symbol={requestedSymbol} date={statementDate} base={dcfBase} form={dcfForm} overrides={dcfOverrides} special={!!specialKind} active={activeStatementModel}
++            onApply={model => { saveStatementModel(requestedSymbol, statementDate, model); setStatementRevision(v => v + 1); }} />
++        </Panel>
+         <Panel className={`mt-5 overflow-hidden`} testId="panel-glance">
+           <div className="border-b border-[hsl(var(--card-border))] px-5 py-4 sm:px-7">
+             <div className="section-label">In plain terms</div>
+@@ -1667,7 +1685,7 @@
+           </Panel>
+         )}
+ 
+-        {!summaryResult.exploratory && !specialKind && (
++        {!summaryResult.exploratory && !specialKind && !activeStatementModel && (
+         <Panel className="mt-5 overflow-hidden" testId="panel-cash-flow">
+           <div className="border-b border-[hsl(var(--card-border))] px-5 py-5 sm:px-7">
+             <div className="section-label">Cash-flow valuation</div>
+@@ -1690,7 +1708,7 @@
+         </Panel>
+         )}
+ 
+-        {!specialKind && dataQuality.grade !== 'D' && (
++        {!specialKind && !activeStatementModel && dataQuality.grade !== 'D' && (
+         <Panel className="mt-5 overflow-hidden" testId="panel-moat">
+           <div className="border-b border-[hsl(var(--card-border))] px-5 py-5 sm:px-7">
+             <div className="section-label">Moat score</div>
+--- a/artifacts/stock-valuation-dashboard/src/components/advanced-workbench.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/advanced-workbench.tsx
+@@ -0,0 +1,863 @@
++import { useMemo, useState } from "react";
++import {
++  runStatements,
++  statementErrors,
++  type OpeningBalance,
++  type StatementModel,
++  type StatementYear,
++} from "@/lib/advanced/statements";
++import { projectOption, type Project } from "@/lib/advanced/real-options";
++import {
++  portfolioAllocation,
++  sampleCovariance,
++  type PortfolioInput,
++} from "@/lib/advanced/portfolio";
++import { reverseValuation } from "@/lib/advanced/reverse";
++import {
++  runDcf,
++  type DcfBaseInputs,
++  type DcfForm,
++  type DcfOverrides,
++} from "@/lib/valuation-engine";
++const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
++const fmt = (v: number | null | undefined) =>
++  v == null || !Number.isFinite(v)
++    ? "—"
++    : v.toLocaleString("en-US", { maximumFractionDigits: 4 });
++const inputClass = "w-28 rounded border bg-transparent px-2 py-1 text-sm";
++function NumberField({
++  label,
++  value,
++  onChange,
++}: {
++  label: string;
++  value: number;
++  onChange: (v: number) => void;
++}) {
++  return (
++    <label className="flex flex-col gap-1 text-xs">
++      <span>{label}</span>
++      <input
++        aria-label={label}
++        className={inputClass}
++        type="number"
++        step="any"
++        value={Number.isFinite(value) ? value : ""}
++        onChange={(e) => onChange(num(e.target.value))}
++      />
++    </label>
++  );
++}
++const openingLabels: Record<keyof OpeningBalance, string> = {
++  cash: "Cash ($bn)",
++  receivables: "Receivables ($bn)",
++  inventory: "Inventory ($bn)",
++  ppe: "Net fixed assets ($bn)",
++  otherAssets: "Other assets ($bn)",
++  payables: "Payables ($bn)",
++  otherLiabilities: "Other liabilities ($bn)",
++  debt: "Debt ($bn)",
++  equity: "Book equity ($bn)",
++  shares: "Shares (bn)",
++  revenue: "Revenue ($bn)",
++  nolLegacy: "Legacy tax losses ($bn)",
++  nolModern: "Modern tax losses ($bn)",
++};
++const yearLabels: Record<keyof StatementYear, string> = {
++  growth: "Revenue growth",
++  ebitdaMargin: "EBITDA margin",
++  cogsMargin: "Cost of goods / revenue",
++  receivableDays: "Receivable days",
++  inventoryDays: "Inventory days",
++  payableDays: "Payable days",
++  capexPct: "Capex / revenue",
++  depreciationRate: "Depreciation / opening fixed assets",
++  debtRate: "Interest rate on opening debt",
++  principalDue: "Principal due ($bn)",
++  committedBorrowing: "Committed new debt ($bn)",
++  equityProceeds: "New equity proceeds ($bn)",
++  issuePrice: "Issue price ($/share)",
++  issuanceFeePct: "Equity issuance fee",
++  payoutPct: "Dividend payout / earnings",
++  minCashPct: "Minimum cash / revenue",
++  sweepPct: "Surplus cash to repay debt",
++};
++export function blankStatementModel(
++  symbol: string,
++  date: string,
++  base: DcfBaseInputs,
++  form: DcfForm,
++): StatementModel {
++  const y = Object.fromEntries(
++    Object.keys(yearLabels).map((k) => [k, NaN]),
++  ) as StatementYear;
++  return {
++    version: 1,
++    symbol,
++    asOf: date,
++    source: "",
++    opening: {
++      cash: base.cashB,
++      receivables: NaN,
++      inventory: NaN,
++      ppe: NaN,
++      otherAssets: NaN,
++      payables: NaN,
++      otherLiabilities: NaN,
++      debt: base.debtB,
++      equity: NaN,
++      shares: base.sharesB,
++      revenue: base.revenueB,
++      nolLegacy: NaN,
++      nolModern: NaN,
++    },
++    years: Array.from({ length: 5 }, () => ({ ...y })),
++    taxRate: num(form.taxPct) / 100,
++    nolLimit: 0.8,
++    nolAnnualCap: null,
++    terminalGrowth: num(form.stableGrowthPct) / 100,
++    terminalRoc: num(form.stableRocPct) / 100,
++    costEquity: NaN,
++    wacc: NaN,
++    otherClaims: base.otherClaimsB ?? 0,
++  };
++}
++export function StatementEditor({
++  symbol,
++  date,
++  base,
++  form,
++  active,
++  onApply,
++}: {
++  symbol: string;
++  date: string;
++  base: DcfBaseInputs;
++  form: DcfForm;
++  active: StatementModel | null;
++  onApply: (m: StatementModel | null) => void;
++}) {
++  const [model, setModel] = useState<StatementModel>(
++    () => active ?? blankStatementModel(symbol, date, base, form),
++  );
++  const [message, setMessage] = useState("");
++  const result = useMemo(() => {
++    try {
++      return runStatements(model);
++    } catch (e) {
++      return {
++        ok: false,
++        errors: [String(e)],
++        rows: [],
++        perShare: NaN,
++        fundingGap: NaN,
++      };
++    }
++  }, [model]);
++  const inputErrors = useMemo(() => {
++    try {
++      return statementErrors(model);
++    } catch {
++      return ["Malformed model"];
++    }
++  }, [model]);
++  const change = (k: keyof StatementModel, v: number) =>
++    setModel((m) => ({ ...m, [k]: v }));
++  return (
++    <section className="space-y-4" data-testid="statement-editor">
++      <h3 className="text-lg font-semibold">
++        Linked financial statements and financing
++      </h3>
++      <p className="text-sm">
++        Enter reconciled balances and explicit forecast assumptions for {symbol}
++        , dated {date}. Monetary amounts are USD billions; rates are decimals
++        (0.10 = 10%). Blanks are missing inputs, not zero. Debt and equity
++        commitments occur at year end; interest uses opening debt.
++      </p>
++      <label className="block text-sm">
++        Source and assumption notes
++        <input
++          aria-label="Source and assumption notes"
++          className="mt-1 w-full rounded border bg-transparent p-2"
++          value={model.source}
++          onChange={(e) => setModel((m) => ({ ...m, source: e.target.value }))}
++        />
++      </label>
++      <details open>
++        <summary className="cursor-pointer font-semibold">
++          Opening balance sheet
++        </summary>
++        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
++          {(Object.keys(openingLabels) as (keyof OpeningBalance)[]).map((k) => (
++            <NumberField
++              key={k}
++              label={openingLabels[k]}
++              value={model.opening[k]}
++              onChange={(v) =>
++                setModel((m) => ({ ...m, opening: { ...m.opening, [k]: v } }))
++              }
++            />
++          ))}
++        </div>
++      </details>
++      <details>
++        <summary className="cursor-pointer font-semibold">
++          Tax and terminal assumptions
++        </summary>
++        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
++          {(
++            [
++              "taxRate",
++              "nolLimit",
++              "terminalGrowth",
++              "terminalRoc",
++              "costEquity",
++              "wacc",
++              "otherClaims",
++            ] as const
++          ).map((k) => (
++            <NumberField
++              key={k}
++              label={
++                {
++                  taxRate: "Cash tax rate",
++                  nolLimit: "Modern NOL use limit",
++                  terminalGrowth: "Terminal growth",
++                  terminalRoc: "Terminal return on capital",
++                  costEquity: "Cost of equity",
++                  wacc: "Terminal cost of capital",
++                  otherClaims: "Other terminal claims ($bn)",
++                }[k]
++              }
++              value={model[k]}
++              onChange={(v) => change(k, v)}
++            />
++          ))}
++          <NumberField
++            label="Annual NOL cap ($bn; blank = none)"
++            value={model.nolAnnualCap ?? NaN}
++            onChange={(v) =>
++              setModel((m) => ({
++                ...m,
++                nolAnnualCap: Number.isFinite(v) ? v : null,
++              }))
++            }
++          />
++        </div>
++        <p className="mt-2 text-xs">
++          The 80% default is a simplified modern U.S. corporate NOL assumption.
++          Confirm vintage, expiry, ownership-change limits, jurisdiction and
++          entity exceptions. No interest-deduction limits or deferred-tax
++          accounting are assumed.
++        </p>
++      </details>
++      <details open>
++        <summary className="cursor-pointer font-semibold">
++          Annual operating and financing assumptions
++        </summary>
++        <div className="overflow-auto">
++          <table className="mt-2 text-xs">
++            <thead>
++              <tr>
++                <th className="p-2 text-left">Driver</th>
++                {model.years.map((_, i) => (
++                  <th key={i} className="p-2">
++                    Year {i + 1}
++                  </th>
++                ))}
++              </tr>
++            </thead>
++            <tbody>
++              {(Object.keys(yearLabels) as (keyof StatementYear)[]).map((k) => (
++                <tr key={k}>
++                  <td className="p-2">{yearLabels[k]}</td>
++                  {model.years.map((y, i) => (
++                    <td key={i} className="p-1">
++                      <input
++                        aria-label={`${yearLabels[k]} year ${i + 1}`}
++                        className={inputClass}
++                        type="number"
++                        step="any"
++                        value={Number.isFinite(y[k]) ? y[k] : ""}
++                        onChange={(e) =>
++                          setModel((m) => ({
++                            ...m,
++                            years: m.years.map((v, j) =>
++                              i === j ? { ...v, [k]: num(e.target.value) } : v,
++                            ),
++                          }))
++                        }
++                      />
++                    </td>
++                  ))}
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++        <div className="mt-2 flex gap-3">
++          <button
++            onClick={() =>
++              setModel((m) => ({
++                ...m,
++                years: m.years.map(() => ({ ...m.years[0] })),
++              }))
++            }
++          >
++            Copy year 1 assumptions to all years
++          </button>
++          <button
++            disabled={model.years.length >= 30}
++            onClick={() =>
++              setModel((m) => ({
++                ...m,
++                years: [...m.years, { ...m.years.at(-1)! }],
++              }))
++            }
++          >
++            Add year
++          </button>
++          <button
++            disabled={model.years.length <= 1}
++            onClick={() =>
++              setModel((m) => ({ ...m, years: m.years.slice(0, -1) }))
++            }
++          >
++            Remove last year
++          </button>
++        </div>
++      </details>
++      {result.errors.length > 0 && (
++        <div className="rounded border p-3 text-sm" role="status">
++          {result.errors.slice(0, 8).map((e, i) => (
++            <p key={i}>{e}</p>
++          ))}
++          {result.errors.length > 8 && (
++            <p>{result.errors.length - 8} more input issues.</p>
++          )}
++        </div>
++      )}
++      <div className="flex flex-wrap items-center gap-4">
++        <button
++          className="rounded border px-3 py-2"
++          disabled={inputErrors.length > 0}
++          onClick={() => {
++            try {
++              onApply(model);
++              setMessage(
++                "Saved for this ticker and date. The valuation and scanner now use this schedule; funding failures produce no call.",
++              );
++            } catch (e) {
++              setMessage(String(e));
++            }
++          }}
++        >
++          Save and use this model
++        </button>
++        <button
++          className="rounded border px-3 py-2"
++          onClick={() => {
++            onApply(null);
++            setMessage("Using the screening DCF.");
++          }}
++        >
++          Use screening DCF
++        </button>
++        <span>
++          {active ? "Linked model active" : "Screening model active"} · Linked
++          value per share: {fmt(result.perShare)}
++        </span>
++      </div>
++      <p role="status" className="text-sm">
++        {message}
++      </p>
++      {result.rows.length > 0 && (
++        <div className="overflow-auto">
++          <table className="w-full text-right text-xs">
++            <thead>
++              <tr>
++                {[
++                  "Year",
++                  "Revenue",
++                  "EBIT",
++                  "Interest",
++                  "Tax",
++                  "Net income",
++                  "Operating cash",
++                  "Capex",
++                  "Financing cash",
++                  "Cash",
++                  "Debt",
++                  "Shares",
++                  "Unfunded cash",
++                  "Balance error",
++                ].map((h) => (
++                  <th key={h} className="p-2">
++                    {h}
++                  </th>
++                ))}
++              </tr>
++            </thead>
++            <tbody>
++              {result.rows.map((r) => (
++                <tr key={r.year}>
++                  {[
++                    r.year,
++                    r.revenue,
++                    r.ebit,
++                    r.interest,
++                    r.cashTax,
++                    r.netIncome,
++                    r.cfo,
++                    r.capex,
++                    r.cff,
++                    r.cash,
++                    r.debt,
++                    r.shares,
++                    r.fundingGap,
++                    r.balanceResidual,
++                  ].map((v, i) => (
++                    <td key={i} className="p-2">
++                      {fmt(v)}
++                    </td>
++                  ))}
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      )}
++      <p className="text-xs">
++        Value is the present value of dividends per outstanding share plus
++        terminal equity per share, including specified dilution. The terminal
++        operating value is fully taxed and funded at the specified growth/return
++        relationship. Unfunded cash requirements withhold value. The simplified
++        statements exclude comprehensive income, acquisitions, FX, pension
++        schedules and deferred taxes.
++      </p>
++    </section>
++  );
++}
++export function ReversePanel({
++  base,
++  form,
++  overrides,
++}: {
++  base: DcfBaseInputs;
++  form: DcfForm;
++  overrides: DcfOverrides;
++}) {
++  const [show, setShow] = useState(false);
++  const rows = useMemo(
++    () => (show ? reverseValuation(base, form, overrides) : []),
++    [base, form, overrides, show],
++  );
++  return (
++    <section className="space-y-3" data-testid="reverse-surface">
++      <h3 className="text-lg font-semibold">
++        What does the current price require?
++      </h3>
++      <p className="text-sm">
++        Search growth, margin and investment-efficiency combinations that
++        support the price. These are conditional requirements, not forecasts.
++        Linked-model searches show first-year revenue growth and final-year
++        EBITDA margin while stressing the submitted annual schedule. A bounded
++        grid can miss tangent roots or narrow solution regions.
++      </p>
++      <button
++        className="rounded border px-3 py-2"
++        onClick={() => setShow((v) => !v)}
++      >
++        {show ? "Hide" : "Calculate"} price-implied combinations
++      </button>
++      {show && (
++        <table className="w-full text-sm">
++          <thead>
++            <tr>
++              <th>Growth assumption</th>
++              <th>Investment efficiency factor</th>
++              <th>
++                {base.statementModel
++                  ? "Required final EBITDA margin"
++                  : "Required target operating margin"}
++              </th>
++            </tr>
++          </thead>
++          <tbody>
++            {rows.map((r, i) => (
++              <tr key={i}>
++                <td>{fmt(r.growthPct)}%</td>
++                <td>{fmt(r.capitalScale)}×</td>
++                <td>
++                  {r.margins.length
++                    ? r.margins.map((v) => `${fmt(v)}%`).join(" / ")
++                    : r.status}
++                </td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      )}
++    </section>
++  );
++}
++export function RealOptionsPanel() {
++  const [p, setP] = useState<Project>({
++    name: "",
++    stages: [
++      {
++        name: "Development",
++        years: NaN,
++        entryCost: NaN,
++        successProbability: NaN,
++        abandonValue: NaN,
++      },
++    ],
++    commercialCashFlows: [],
++    discountRate: NaN,
++    commercialEntryCost: NaN,
++    terminalSalvage: NaN,
++  });
++  const result = useMemo(() => {
++    try {
++      return { value: projectOption(p), error: "" };
++    } catch (e) {
++      return { value: null, error: String(e) };
++    }
++  }, [p]);
++  return (
++    <section className="space-y-3" data-testid="project-options">
++      <h3 className="text-lg font-semibold">Staged project valuation</h3>
++      <p className="text-sm">
++        USD billions, annual end-of-year commercial cash flows. Success
++        probabilities are conditional on reaching a stage. Failure has zero
++        recovery; abandonment values are entered separately. This analysis is
++        not automatically added to company value, which would risk counting a
++        project twice.
++      </p>
++      <div className="flex flex-wrap gap-4">
++        {(
++          ["discountRate", "commercialEntryCost", "terminalSalvage"] as const
++        ).map((k) => (
++          <NumberField
++            key={k}
++            label={
++              {
++                discountRate: "Risk-adjusted discount rate",
++                commercialEntryCost: "Commercial entry cost ($bn)",
++                terminalSalvage: "End-of-life net salvage ($bn)",
++              }[k]
++            }
++            value={p[k]}
++            onChange={(v) => setP((x) => ({ ...x, [k]: v }))}
++          />
++        ))}
++      </div>
++      {p.stages.map((s, i) => (
++        <div key={i} className="flex flex-wrap gap-3 rounded border p-3">
++          <span>Stage {i + 1}</span>
++          {(
++            [
++              "years",
++              "entryCost",
++              "successProbability",
++              "abandonValue",
++            ] as const
++          ).map((k) => (
++            <NumberField
++              key={k}
++              label={
++                {
++                  years: "Years to next stage",
++                  entryCost: "Cost at stage entry ($bn)",
++                  successProbability: "Conditional success probability",
++                  abandonValue: "Net abandonment value ($bn)",
++                }[k]
++              }
++              value={s[k]}
++              onChange={(v) =>
++                setP((x) => ({
++                  ...x,
++                  stages: x.stages.map((a, j) =>
++                    j === i ? { ...a, [k]: v } : a,
++                  ),
++                }))
++              }
++            />
++          ))}
++        </div>
++      ))}
++      <button
++        disabled={p.stages.length >= 10}
++        onClick={() =>
++          setP((x) => ({
++            ...x,
++            stages: [
++              ...x.stages,
++              {
++                name: `Stage ${x.stages.length + 1}`,
++                years: NaN,
++                entryCost: NaN,
++                successProbability: NaN,
++                abandonValue: NaN,
++              },
++            ],
++          }))
++        }
++      >
++        Add development stage
++      </button>
++      <label className="block text-sm">
++        Annual commercial cash flows ($bn), comma separated
++        <input
++          aria-label="Commercial cash flows"
++          className="mt-1 w-full rounded border bg-transparent p-2"
++          onChange={(e) =>
++            setP((x) => ({
++              ...x,
++              commercialCashFlows: e.target.value.trim()
++                ? e.target.value.split(",").map(num)
++                : [],
++            }))
++          }
++        />
++      </label>
++      {result.value ? (
++        <div className="text-sm">
++          <p>
++            Project value with abandonment choices: {fmt(result.value.value)}bn
++            · Committed-project value: {fmt(result.value.committedValue)}bn ·
++            Flexibility value: {fmt(result.value.flexibilityValue)}bn.
++          </p>
++          {result.value.decisions.map((d, i) => (
++            <p key={i}>
++              Stage {i + 1}: {d.decision}; continuation value{" "}
++              {fmt(d.continueValue)}bn.
++            </p>
++          ))}
++        </div>
++      ) : (
++        <p className="text-sm">
++          Enter complete project inputs to calculate a value.
++        </p>
++      )}
++    </section>
++  );
++}
++export function PortfolioPanel() {
++  const [assets, setAssets] = useState(""),
++    [returns, setReturns] = useState(""),
++    [viewText, setViewText] = useState(""),
++    [result, setResult] = useState<ReturnType<
++      typeof portfolioAllocation
++    > | null>(null),
++    [error, setError] = useState(""),
++    [symbols, setSymbols] = useState<string[]>([]);
++  const [settings, setSettings] = useState({
++    riskAversion: 3,
++    tau: 0.05,
++    shrinkage: 0.3,
++    maxWeight: 0.25,
++    sectorCap: 0.5,
++    turnoverPenalty: 0.01,
++    periods: 252,
++  });
++  function calculate() {
++    try {
++      const a = assets
++        .trim()
++        .split("\n")
++        .map((r) => r.split(",").map((v) => v.trim()));
++      if (a.some((r) => r.length !== 4))
++        throw new Error(
++          "Each asset row needs ticker, sector, market weight, current weight.",
++        );
++      const names = a.map((r) => r[0]);
++      const matrix = returns
++        .trim()
++        .split("\n")
++        .map((r) => r.split(",").map(num));
++      const views = viewText.trim()
++        ? viewText
++            .trim()
++            .split("\n")
++            .map((r) => {
++              const row = r.split(",").map((v) => v.trim());
++              const i = names.indexOf(row[0]);
++              if (row.length !== 3 || i < 0)
++                throw new Error(
++                  "Each view needs a known ticker, annual excess return and uncertainty standard deviation.",
++                );
++              const sd = num(row[2]);
++              if (!(sd > 0))
++                throw new Error("View uncertainty must be positive.");
++              return {
++                weights: names.map((_, j) => (j === i ? 1 : 0)),
++                excessReturn: num(row[1]),
++                uncertaintyVariance: sd * sd,
++              };
++            })
++        : [];
++      const x: PortfolioInput = {
++        symbols: names,
++        sectors: a.map((r) => r[1]),
++        marketWeights: a.map((r) => num(r[2])),
++        currentWeights: a.map((r) => num(r[3])),
++        covariance: sampleCovariance(matrix, settings.periods),
++        views,
++        ...settings,
++      };
++      const next = portfolioAllocation(x);
++      setResult(next);
++      setSymbols(names);
++      setError("");
++    } catch (e) {
++      setResult(null);
++      setError(String(e));
++    }
++  }
++  return (
++    <section className="space-y-3" data-testid="portfolio-workbench">
++      <h3 className="text-lg font-semibold">
++        Portfolio allocation: shrinkage and Black–Litterman
++      </h3>
++      <p className="text-sm">
++        Supply aligned total-return observations and benchmark weights. This
++        separate allocation tool never interprets a valuation gap as a
++        guaranteed return. All weights and returns use decimals. No trades are
++        sent.
++      </p>
++      <label className="block text-sm">
++        Assets: one row per ticker, sector, benchmark weight, current weight
++        <textarea
++          aria-label="Portfolio assets"
++          className="mt-1 w-full rounded border bg-transparent p-2"
++          value={assets}
++          onChange={(e) => {
++            setAssets(e.target.value);
++            setResult(null);
++          }}
++          placeholder="AAA,Technology,0.50,0.50"
++        />
++      </label>
++      <label className="block text-sm">
++        Aligned simple total returns: rows are dates, columns match ticker order
++        <textarea
++          aria-label="Aligned returns"
++          className="mt-1 w-full rounded border bg-transparent p-2"
++          value={returns}
++          onChange={(e) => {
++            setReturns(e.target.value);
++            setResult(null);
++          }}
++          placeholder="0.01,-0.02"
++        />
++      </label>
++      <label className="block text-sm">
++        Optional absolute views: ticker, annual excess return, uncertainty
++        standard deviation
++        <textarea
++          aria-label="Portfolio views"
++          className="mt-1 w-full rounded border bg-transparent p-2"
++          value={viewText}
++          onChange={(e) => {
++            setViewText(e.target.value);
++            setResult(null);
++          }}
++          placeholder="AAA,0.06,0.10"
++        />
++      </label>
++      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
++        {(Object.keys(settings) as (keyof typeof settings)[]).map((k) => (
++          <NumberField
++            key={k}
++            label={
++              {
++                riskAversion: "Risk aversion",
++                tau: "Prior uncertainty scale",
++                shrinkage: "Covariance shrinkage intensity",
++                maxWeight: "Maximum position weight",
++                sectorCap: "Maximum sector weight",
++                turnoverPenalty: "Squared turnover penalty",
++                periods: "Return periods per year",
++              }[k]
++            }
++            value={settings[k]}
++            onChange={(v) => {
++              setSettings((x) => ({ ...x, [k]: v }));
++              setResult(null);
++            }}
++          />
++        ))}
++      </div>
++      <button className="rounded border px-3 py-2" onClick={calculate}>
++        Calculate constrained allocation
++      </button>
++      {error && <p role="alert">{error}</p>}
++      {result && (
++        <div>
++          <p className="text-sm">
++            Annual volatility {fmt(result.volatility * 100)}% · Conditional
++            excess return {fmt(result.excessReturn * 100)}% · One-way turnover{" "}
++            {fmt(result.turnover * 100)}%.
++          </p>
++          <table className="w-full text-sm">
++            <thead>
++              <tr>
++                <th>Ticker</th>
++                <th>Prior excess return</th>
++                <th>Posterior excess return</th>
++                <th>Allocation</th>
++              </tr>
++            </thead>
++            <tbody>
++              {symbols.map((s, i) => (
++                <tr key={s}>
++                  <td>{s}</td>
++                  <td>{fmt(result.prior[i] * 100)}%</td>
++                  <td>{fmt(result.posterior[i] * 100)}%</td>
++                  <td>{fmt(result.weights[i] * 100)}%</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      )}
++      <p className="text-xs">
++        Linear shrinkage uses a diagonal target and the selected intensity; it
++        is not an estimated Ledoit–Wolf optimum. The turnover penalty is
++        regularization, not a transaction-cost estimate. Daily covariance
++        annualization assumes a stable return process; inspect stress regimes
++        separately.
++      </p>
++    </section>
++  );
++}
++export default function AdvancedWorkbench(props: {
++  symbol: string;
++  date: string;
++  base: DcfBaseInputs;
++  form: DcfForm;
++  overrides: DcfOverrides;
++  special: boolean;
++  active: StatementModel | null;
++  onApply: (m: StatementModel | null) => void;
++}) {
++  return (
++    <div className="space-y-8 px-5 py-5" data-testid="advanced-workbench">
++      <h2 className="text-xl font-semibold">Financial modeling workbench</h2>
++      {!props.special && (
++        <>
++          <StatementEditor {...props} />
++          <ReversePanel
++            base={props.base}
++            form={props.form}
++            overrides={props.overrides}
++          />
++        </>
++      )}
++      <RealOptionsPanel />
++      <PortfolioPanel />
++    </div>
++  );
++}
+--- a/artifacts/stock-valuation-dashboard/src/components/cash-flow-valuation-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/cash-flow-valuation-panel.tsx
+@@ -272,7 +272,7 @@
+             <div className="flex justify-between gap-3"><span className="text-[hsl(var(--muted-foreground))]">After-tax cost of debt</span><span>{pct(r.costDebtAfterTax * 100, 2)}</span></div>
+             <div className="flex justify-between gap-3"><span className="text-[hsl(var(--muted-foreground))]">Market-value weights (equity / debt)</span><span>{pct(r.wE * 100, 0)} / {pct(r.wD * 100, 0)}</span></div>
+             <div className="flex justify-between gap-3 border-t border-[hsl(var(--card-border))] pt-1.5 font-semibold"><span>WACC</span><span>{pct(r.wacc * 100, 2)}</span></div>
+-            {r.termStructure && <div className="pt-1 text-[10px] leading-4 text-[hsl(var(--muted-foreground))]">The 10-year rate is shown. Each forecast year is discounted with that year&apos;s Treasury yield instead (the curve shifted to match the risk-free input); the terminal value uses the 10-year rate.</div>}
++            {r.termStructure && <div className="pt-1 text-[10px] leading-4 text-[hsl(var(--muted-foreground))]">The 10-year rate is shown. Each forecast year is discounted with that maturity&apos;s annual-effective zero-coupon yield instead (the curve shifted to match the risk-free input); the terminal value uses the 10-year rate.</div>}
+           </div>
+ 
+           <div className="section-label mt-6 border-b border-[hsl(var(--card-border))] pb-2">Fundamental scenarios</div>
+@@ -324,7 +324,7 @@
+             <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">{'+ Cash − all debt − other claims'}</span><span>{money(base.cashB - base.debtB - r.otherClaimsB)}</span></div>
+             {r.nonRecourseDebtB > 0 && <div className="flex justify-between gap-4 text-[hsl(var(--muted-foreground))]" data-testid="dcf-nonrecourse"><span>Non-recourse debt included in total debt above: the forecast includes the assets pledged to these lenders</span><span>{money(r.nonRecourseDebtB)}</span></div>}
+             <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">= Equity value ÷ {fmt(base.sharesB, 2)}bn shares today</span><span>{money(r.perShareBeforeDilution, 2)}</span></div>
+-            {r.newSharesB > 0 && <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">After issuing {fmt(r.newSharesB, 3)}bn new shares (+{fmt(r.dilutionPct, 0)}%)</span><span>{money(r.perShare, 2)}</span></div>}
++            {r.newSharesB > 0 && <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">Illustrative funding shares: {fmt(r.newSharesB, 3)}bn (+{fmt(r.dilutionPct, 0)}%)</span><span>Funding review required</span></div>}
+             <div className="flex justify-between border-t border-[hsl(var(--card-border))] pt-1 font-semibold"><span>Value per share</span><span>{money(r.perShare, 2)}</span></div>
+             {Number.isFinite(r.noGrowthPerShare) && <div className="flex justify-between text-[hsl(var(--muted-foreground))]" data-testid="dcf-no-growth"><span>The business as it is today, with no growth (normalized cash flow after maintenance, forever)</span><span>{money(r.noGrowthPerShare, 2)}</span></div>}
+             {r.terminalMultipleWeight === 0 && Number.isFinite(r.exitTerminalValue) && r.ebitdaN > 0 && <div className="flex justify-between text-[hsl(var(--muted-foreground))]"><span>Cross-check: terminal value at a {fmt(r.terminalMultiple)}× EBITDA exit ({r.sector === 'default' ? 'market' : r.sector} default) vs the formula</span><span>{money(r.exitTerminalValue)} vs {money(r.gordonTerminalValue)}</span></div>}
+@@ -338,7 +338,7 @@
+               })()],
+               ['Cash-flow breakeven', r.breakevenYear ? `Year ${r.breakevenYear}` : 'Beyond forecast', `Margin at target by year ${Math.min(r.yearsToTarget, r.N)}`],
+               ['Capital to raise', r.capitalRaised > 0 ? `$${fmt(r.capitalRaised, 1)}bn` : 'None', `${fmt(n2(form.equityFundingPct), 0)}% as equity`],
+-              ['Dilution', r.newSharesB > 0 ? `+${fmt(r.dilutionPct, 0)}% shares` : 'None', 'Issued at projected market price'],
++              ['Dilution', r.newSharesB > 0 ? `+${fmt(r.dilutionPct, 0)}% shares` : 'None', 'Illustrative only; use linked statements for committed financing'],
+             ].map(([label, value, sub]) => (
+               <div key={label} className="bg-[hsl(var(--card))] px-3 py-2.5">
+                 <div className="section-label">{label}</div>
+--- a/artifacts/stock-valuation-dashboard/src/components/monte-carlo-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/monte-carlo-panel.tsx
+@@ -94,6 +94,7 @@
+           {result.p90 <= 0 ? 'In at least nine runs out of ten' : 'In most runs'} the forecast does not support a positive value. Figures below zero are not prices; they show how far the forecast is from supporting one.
+         </p>
+       )}
++      <p className="mt-3 text-xs leading-5">{result.rejected ?? 0} of {result.runs} runs rejected by model checks. Correlated scenario assumptions are illustrative; the percentiles are conditional on valid runs.</p>
+       <p className="mt-3 text-xs leading-5 text-[hsl(var(--muted-foreground))]">
+         {result.valid.toLocaleString()} simulated runs of the cash-flow model with inputs drawn at random around the values used (one standard deviation):
+         starting growth ±{result.spreads.growthSdPts.toFixed(1)} pts, target margin ±{result.spreads.marginSdPts.toFixed(1)} pts,
+--- a/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx
+@@ -6,7 +6,7 @@
+ // quality-adjusted overall Buys. Valuation-only price gaps rank eligible Buys but never qualify a stock by themselves.
+ 
+ export type ScanBand = 'all' | 'large' | 'small';
+-export const SCANNER_MODEL_REVISION = 26; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
++export const SCANNER_MODEL_REVISION = 27; // 24: share-scale safeguards and diagnostics; 25: persist the DCF inputs behind extreme-gap warnings
+ export type ScanCompany = { ticker: string; name: string; cik: string; exchange: string; floatB: number | null; floatAsOf: string };
+ export type ScanRow = {
+   valuationIssues?: ValuationIssue[];
+--- a/artifacts/stock-valuation-dashboard/src/components/valuation-summary.tsx
++++ b/artifacts/stock-valuation-dashboard/src/components/valuation-summary.tsx
+@@ -5,6 +5,7 @@
+ import type { Call } from '@/components/at-a-glance';
+ 
+ export type SummaryDcf = {
++  linkedStatements?: boolean;
+   perShare: number; // probability-weighted across scenarios
+   low: number; // bear growth + bear terminal case
+   high: number; // bull growth + bull terminal case
+@@ -126,7 +127,7 @@
+   const formulaWeight = assetLight || preprofit || highGrowth ? 0 : 0.075;
+   // The cash-flow anchor's weight scales with how much the model can be trusted for this company.
+   const reliability = dcf?.reliability.score ?? 0;
+-  const dcfUsable = !!dcf && dcf.reliability.level !== 'Low';
++  const dcfUsable = !!dcf && (dcf.linkedStatements === true || dcf.reliability.level !== 'Low');
+   const anchorWeight = dcfUsable ? (0.7 - formulaWeight) * reliability : 0;
+   const peerEvidence = x.peerEvRevenue ? Math.min(1, x.peerEvRevenue.count / 5) : 0;
+   const rawCross = ok(revWeighted) ? (0.3 - formulaWeight + (0.7 - formulaWeight) * (1 - (dcfUsable ? reliability : 0))) * peerEvidence : 0;
+@@ -154,7 +155,7 @@
+   const usable = methods.filter((m) => m.weight > 0 && ok(m.value));
+   const wSum = usable.reduce((s, m) => s + m.weight, 0);
+   const blendedBase = wSum > 0 ? usable.reduce((s, m) => s + m.value * m.weight, 0) / wSum : Number.NaN;
+-  const base = decisionBaseValue(dcf?.baseCaseValue ?? dcfBase, dcfUsable, blendedBase);
++  const base = dcf?.linkedStatements ? dcf.baseCaseValue : decisionBaseValue(dcf?.baseCaseValue ?? dcfBase, dcfUsable, blendedBase);
+   // The table describes the decision value, not an unused blend.
+   for (const m of methods) {
+     if (dcfUsable && ok(dcf?.baseCaseValue ?? dcfBase)) {
+--- a/artifacts/stock-valuation-dashboard/src/lib/advanced/curves.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/advanced/curves.ts
+@@ -0,0 +1,76 @@
++/** Spot-curve analytics. Inputs and outputs use annual effective fractional yields. */
++export type SpotPoint = { years: number; rate: number };
++export function discountFactor(points: SpotPoint[], t: number): number {
++  if (!Number.isFinite(t) || t < 0 || !points.length)
++    throw new Error("A valid maturity and spot curve are required.");
++  const p = [...points].sort((a, b) => a.years - b.years);
++  if (
++    p.some(
++      (v, i) =>
++        !Number.isFinite(v.years) ||
++        v.years <= 0 ||
++        !Number.isFinite(v.rate) ||
++        v.rate <= -1 ||
++        (i > 0 && v.years === p[i - 1].years),
++    )
++  )
++    throw new Error("Invalid or duplicate spot-curve point.");
++  if (t === 0) return 1;
++  if (t <= p[0].years) return (1 + p[0].rate) ** -t;
++  if (t >= p.at(-1)!.years) return (1 + p.at(-1)!.rate) ** -t;
++  const i = p.findIndex((v) => v.years >= t),
++    a = p[i - 1],
++    b = p[i];
++  const lna = -a.years * Math.log1p(a.rate),
++    lnb = -b.years * Math.log1p(b.rate);
++  return Math.exp(lna + ((lnb - lna) * (t - a.years)) / (b.years - a.years));
++}
++export function effectiveSpot(points: SpotPoint[], t: number) {
++  return discountFactor(points, t) ** (-1 / t) - 1;
++}
++/** Bootstrap annual coupon par bonds at consecutive integer maturities. Do not feed semiannual quotes here. */
++export function bootstrapAnnualPar(parRates: number[]): SpotPoint[] {
++  if (!parRates.length || parRates.length > 100)
++    throw new Error("Provide 1–100 consecutive annual par rates.");
++  let sumDiscounts = 0;
++  return parRates.map((coupon, i) => {
++    if (!Number.isFinite(coupon) || coupon <= -1)
++      throw new Error("Invalid par rate.");
++    const df = (1 - coupon * sumDiscounts) / (1 + coupon);
++    if (!(df > 0))
++      throw new Error("Par quotes imply a nonpositive discount factor.");
++    sumDiscounts += df;
++    return { years: i + 1, rate: df ** (-1 / (i + 1)) - 1 };
++  });
++}
++/** Svensson parameters expressed in decimal continuously compounded units. */
++export function svensson(
++  t: number,
++  p: {
++    beta0: number;
++    beta1: number;
++    beta2: number;
++    beta3: number;
++    tau1: number;
++    tau2: number;
++  },
++) {
++  if (
++    !Number.isFinite(t) ||
++    t <= 0 ||
++    !Object.values(p).every(Number.isFinite) ||
++    p.tau1 <= 0 ||
++    p.tau2 <= 0
++  )
++    throw new Error("Invalid Svensson parameters.");
++  const a = t / p.tau1,
++    b = t / p.tau2,
++    la = -Math.expm1(-a) / a,
++    lb = -Math.expm1(-b) / b;
++  const continuous =
++    p.beta0 +
++    p.beta1 * la +
++    p.beta2 * (la - Math.exp(-a)) +
++    p.beta3 * (lb - Math.exp(-b));
++  return Math.expm1(continuous);
++}
+--- a/artifacts/stock-valuation-dashboard/src/lib/advanced/math.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/advanced/math.ts
+@@ -0,0 +1,81 @@
++/** Small deterministic linear algebra. Reject malformed/singular inputs; never repair silently. */
++export type Matrix = number[][];
++export function finiteVector(x: number[], name = "vector") {
++  if (
++    !Array.isArray(x) ||
++    !x.length ||
++    x.some((v) => typeof v !== "number" || !Number.isFinite(v))
++  )
++    throw new Error(`Invalid ${name}.`);
++}
++export function square(a: Matrix) {
++  if (
++    !Array.isArray(a) ||
++    !a.length ||
++    a.length > 100 ||
++    a.some(
++      (r) =>
++        !Array.isArray(r) ||
++        r.length !== a.length ||
++        r.some((v) => typeof v !== "number" || !Number.isFinite(v)),
++    )
++  )
++    throw new Error("A finite square matrix of order 1–100 is required.");
++}
++export const dot = (a: number[], b: number[]) =>
++  a.reduce((s, v, i) => s + v * b[i], 0);
++export const matVec = (a: Matrix, b: number[]) => a.map((r) => dot(r, b));
++export function cholesky(a: Matrix): Matrix {
++  square(a);
++  const n = a.length,
++    l = a.map(() => Array(n).fill(0) as number[]);
++  for (let i = 0; i < n; i++)
++    for (let j = 0; j <= i; j++) {
++      if (Math.abs(a[i][j] - a[j][i]) > 1e-10 * Math.max(1, Math.abs(a[i][j])))
++        throw new Error("Covariance must be symmetric.");
++      let v = a[i][j];
++      for (let k = 0; k < j; k++) v -= l[i][k] * l[j][k];
++      if (i === j) {
++        if (!(v > 1e-14)) throw new Error("Matrix must be positive definite.");
++        l[i][j] = Math.sqrt(v);
++      } else l[i][j] = v / l[j][j];
++    }
++  return l;
++}
++export function solve(a: Matrix, b: number[]) {
++  square(a);
++  finiteVector(b);
++  if (b.length !== a.length) throw new Error("Matrix dimensions do not match.");
++  const n = a.length,
++    m = a.map((r, i) => [...r, b[i]]);
++  for (let j = 0; j < n; j++) {
++    let pivot = j;
++    for (let i = j + 1; i < n; i++)
++      if (Math.abs(m[i][j]) > Math.abs(m[pivot][j])) pivot = i;
++    if (Math.abs(m[pivot][j]) < 1e-14) throw new Error("Singular matrix.");
++    [m[j], m[pivot]] = [m[pivot], m[j]];
++    const d = m[j][j];
++    for (let k = j; k <= n; k++) m[j][k] /= d;
++    for (let i = 0; i < n; i++)
++      if (i !== j) {
++        const c = m[i][j];
++        for (let k = j; k <= n; k++) m[i][k] -= c * m[j][k];
++      }
++  }
++  return m.map((r) => r[n]);
++}
++export function seededNormal(seed = 20261021) {
++  let s = seed >>> 0;
++  const u = () => {
++    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
++    return (s + 0.5) / 4294967296;
++  };
++  return () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
++}
++export function percentile(xs: number[], q: number) {
++  if (!xs.length) return NaN;
++  const s = [...xs].sort((a, b) => a - b),
++    p = (s.length - 1) * q,
++    i = Math.floor(p);
++  return s[i] + (s[Math.ceil(p)] - s[i]) * (p - i);
++}
+--- a/artifacts/stock-valuation-dashboard/src/lib/advanced/portfolio.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/advanced/portfolio.ts
+@@ -0,0 +1,255 @@
++import {
++  cholesky,
++  dot,
++  finiteVector,
++  matVec,
++  solve,
++  square,
++  type Matrix,
++} from "./math";
++export type View = {
++  weights: number[];
++  excessReturn: number;
++  uncertaintyVariance: number;
++};
++/** Explicit linear shrinkage to a diagonal target. Intensity is user supplied, not labelled an estimated Ledoit-Wolf optimum. */
++export function shrinkCovariance(sample: Matrix, intensity: number): Matrix {
++  square(sample);
++  if (!Number.isFinite(intensity) || intensity < 0 || intensity > 1)
++    throw new Error("Shrinkage intensity must be in [0,1].");
++  const out = sample.map((row, i) =>
++    row.map((v, j) => (i === j ? v : (1 - intensity) * v)),
++  );
++  cholesky(out);
++  return out;
++}
++/** Aligned observations only; never fill missing returns with zero. */
++export function sampleCovariance(
++  observations: number[][],
++  periodsPerYear: number,
++): Matrix {
++  if (
++    observations.length < 3 ||
++    observations.length > 20000 ||
++    !Number.isFinite(periodsPerYear) ||
++    periodsPerYear <= 0
++  )
++    throw new Error(
++      "At least three aligned return observations and an annualization frequency are required.",
++    );
++  const n = observations[0].length;
++  if (
++    n < 1 ||
++    n > 100 ||
++    observations.some(
++      (r) => r.length !== n || r.some((v) => !Number.isFinite(v) || v < -1),
++    )
++  )
++    throw new Error("Returns must be aligned, finite decimal simple returns.");
++  const means = Array.from(
++    { length: n },
++    (_, j) => observations.reduce((s, r) => s + r[j], 0) / observations.length,
++  );
++  return means.map((_, i) =>
++    means.map(
++      (_, j) =>
++        (observations.reduce(
++          (s, r) => s + (r[i] - means[i]) * (r[j] - means[j]),
++          0,
++        ) /
++          (observations.length - 1)) *
++        periodsPerYear,
++    ),
++  );
++}
++/** Canonical Gaussian Black-Litterman mean update; all returns are annual excess returns. */
++export function blackLitterman(
++  cov: Matrix,
++  marketWeights: number[],
++  riskAversion: number,
++  tau: number,
++  views: View[],
++) {
++  cholesky(cov);
++  finiteVector(marketWeights);
++  const n = cov.length;
++  if (
++    marketWeights.length !== n ||
++    marketWeights.some((w) => w < 0) ||
++    Math.abs(marketWeights.reduce((a, b) => a + b, 0) - 1) > 1e-8 ||
++    !(riskAversion > 0) ||
++    !Number.isFinite(riskAversion) ||
++    !(tau > 0) ||
++    !Number.isFinite(tau) ||
++    views.length > 100
++  )
++    throw new Error("Invalid prior weights, risk aversion or tau.");
++  const prior = matVec(cov, marketWeights).map((v) => riskAversion * v);
++  if (!views.length) return { prior, posterior: [...prior] };
++  for (const v of views)
++    if (
++      !Array.isArray(v.weights) ||
++      v.weights.length !== n ||
++      v.weights.some((w) => !Number.isFinite(w)) ||
++      !Number.isFinite(v.excessReturn) ||
++      !Number.isFinite(v.uncertaintyVariance) ||
++      v.uncertaintyVariance <= 0
++    )
++      throw new Error(
++        "Views need matching exposure vectors and positive uncertainty variances.",
++      );
++  const cross = views.map((v) => matVec(cov, v.weights).map((z) => tau * z));
++  const system = views.map((v, i) =>
++    views.map(
++      (_, j) =>
++        dot(v.weights, cross[j]) + (i === j ? v.uncertaintyVariance : 0),
++    ),
++  );
++  const adjustment = solve(
++    system,
++    views.map((v) => v.excessReturn - dot(v.weights, prior)),
++  );
++  return {
++    prior,
++    posterior: prior.map(
++      (v, i) => v + adjustment.reduce((s, a, j) => s + a * cross[j][i], 0),
++    ),
++  };
++}
++export type PortfolioInput = {
++  symbols: string[];
++  sectors: string[];
++  covariance: Matrix;
++  marketWeights: number[];
++  currentWeights: number[];
++  riskAversion: number;
++  tau: number;
++  shrinkage: number;
++  views: View[];
++  maxWeight: number;
++  sectorCap: number;
++  turnoverPenalty: number;
++};
++function projectCapped(
++  v: number[],
++  sectors: string[],
++  cap: number,
++  sectorCap: number,
++) {
++  const groups = [...new Set(sectors)].map((s) =>
++    v.map((_, i) => i).filter((i) => sectors[i] === s),
++  );
++  if (
++    groups.reduce((s, g) => s + Math.min(g.length * cap, sectorCap), 0) <
++    1 - 1e-10
++  )
++    throw new Error(
++      "Position/sector caps cannot accommodate a fully invested portfolio.",
++    );
++  // For a given total-budget multiplier, each disjoint sector solves a capped simplex.
++  const at = (lambda: number) => {
++    const w = v.map((x) => Math.max(0, Math.min(cap, x - lambda)));
++    for (const ids of groups)
++      if (ids.reduce((s, i) => s + w[i], 0) > sectorCap) {
++        let lo = 0,
++          hi = Math.max(...ids.map((i) => v[i] - lambda)) + cap + 1;
++        for (let k = 0; k < 80; k++) {
++          const m = (lo + hi) / 2;
++          if (
++            ids.reduce(
++              (s, i) => s + Math.max(0, Math.min(cap, v[i] - lambda - m)),
++              0,
++            ) > sectorCap
++          )
++            lo = m;
++          else hi = m;
++        }
++        for (const i of ids)
++          w[i] = Math.max(0, Math.min(cap, v[i] - lambda - (lo + hi) / 2));
++      }
++    return w;
++  };
++  let lo = Math.min(...v) - 2,
++    hi = Math.max(...v) + 2;
++  for (let k = 0; k < 90; k++) {
++    const m = (lo + hi) / 2;
++    if (at(m).reduce((a, b) => a + b, 0) > 1) lo = m;
++    else hi = m;
++  }
++  return at((lo + hi) / 2);
++}
++export function portfolioAllocation(x: PortfolioInput) {
++  const n = x.symbols.length;
++  if (
++    !n ||
++    n > 100 ||
++    new Set(x.symbols).size !== n ||
++    x.sectors.length !== n ||
++    x.covariance.length !== n ||
++    x.currentWeights.length !== n ||
++    !(x.maxWeight > 0 && x.maxWeight <= 1) ||
++    !(x.sectorCap > 0 && x.sectorCap <= 1) ||
++    !Number.isFinite(x.turnoverPenalty) ||
++    x.turnoverPenalty < 0
++  )
++    throw new Error("Invalid portfolio dimensions or limits.");
++  finiteVector(x.currentWeights);
++  if (
++    x.currentWeights.some((w) => w < 0) ||
++    Math.abs(x.currentWeights.reduce((a, b) => a + b, 0) - 1) > 1e-8
++  )
++    throw new Error("Current weights must be nonnegative and sum to one.");
++  const cov = shrinkCovariance(x.covariance, x.shrinkage),
++    bl = blackLitterman(cov, x.marketWeights, x.riskAversion, x.tau, x.views);
++  const lipschitz =
++    x.riskAversion *
++      Math.max(...cov.map((r) => r.reduce((s, v) => s + Math.abs(v), 0))) +
++    2 * x.turnoverPenalty;
++  const step = 1 / lipschitz;
++  let weights = projectCapped(
++      x.currentWeights,
++      x.sectors,
++      x.maxWeight,
++      x.sectorCap,
++    ),
++    converged = false,
++    iterations = 0;
++  for (; iterations < 5000; iterations++) {
++    const risk = matVec(cov, weights);
++    const next = projectCapped(
++      weights.map(
++        (w, i) =>
++          w +
++          step *
++            (bl.posterior[i] -
++              x.riskAversion * risk[i] -
++              2 * x.turnoverPenalty * (w - x.currentWeights[i])),
++      ),
++      x.sectors,
++      x.maxWeight,
++      x.sectorCap,
++    );
++    if (Math.max(...weights.map((w, i) => Math.abs(w - next[i]))) < 1e-9) {
++      weights = next;
++      converged = true;
++      break;
++    }
++    weights = next;
++  }
++  if (!converged)
++    throw new Error(
++      "Portfolio optimizer did not converge; no allocation returned.",
++    );
++  const turnover =
++    weights.reduce((s, w, i) => s + Math.abs(w - x.currentWeights[i]), 0) / 2;
++  return {
++    ...bl,
++    covariance: cov,
++    weights,
++    volatility: Math.sqrt(dot(weights, matVec(cov, weights))),
++    excessReturn: dot(weights, bl.posterior),
++    turnover,
++    iterations,
++    converged,
++  };
++}
+--- a/artifacts/stock-valuation-dashboard/src/lib/advanced/real-options.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/advanced/real-options.ts
+@@ -0,0 +1,90 @@
++/** Staged investment under specified physical probabilities and risk-adjusted discount rate.
++ * This is a decision-tree rNPV, not a traded-option/no-arbitrage price. Costs occur on entry;
++ * abandonment proceeds are alternative net cash flows, never added on top of continuation.
++ */
++export type DevelopmentStage = {
++  name: string;
++  years: number;
++  entryCost: number;
++  successProbability: number;
++  abandonValue: number;
++};
++export type Project = {
++  name: string;
++  stages: DevelopmentStage[];
++  commercialCashFlows: number[];
++  discountRate: number;
++  commercialEntryCost: number;
++  terminalSalvage: number;
++};
++export function projectOption(p: Project) {
++  if (
++    !p ||
++    !Array.isArray(p.stages) ||
++    !Array.isArray(p.commercialCashFlows) ||
++    p.stages.length > 30 ||
++    !p.commercialCashFlows.length ||
++    p.commercialCashFlows.length > 100 ||
++    !Number.isFinite(p.discountRate) ||
++    p.discountRate <= 0 ||
++    !Number.isFinite(p.commercialEntryCost) ||
++    p.commercialEntryCost < 0 ||
++    !Number.isFinite(p.terminalSalvage) ||
++    p.commercialCashFlows.some((v) => !Number.isFinite(v))
++  )
++    throw new Error("Invalid project inputs.");
++  for (const s of p.stages)
++    if (
++      !s ||
++      ![s.years, s.entryCost, s.successProbability, s.abandonValue].every(
++        Number.isFinite,
++      ) ||
++      s.years <= 0 ||
++      s.entryCost < 0 ||
++      s.successProbability < 0 ||
++      s.successProbability > 1
++    )
++      throw new Error("Invalid development stage.");
++  const n = p.commercialCashFlows.length,
++    k = p.discountRate;
++  const commercial =
++    -p.commercialEntryCost +
++    p.commercialCashFlows.reduce(
++      (sum, c, i) => sum + c / (1 + k) ** (i + 1),
++      0,
++    ) +
++    p.terminalSalvage / (1 + k) ** n;
++  let flexible = Math.max(0, commercial),
++    committed = commercial;
++  const decisions: {
++    stage: string;
++    continueValue: number;
++    value: number;
++    decision: string;
++  }[] = [];
++  for (let i = p.stages.length - 1; i >= 0; i--) {
++    const s = p.stages[i];
++    const continuation =
++      -s.entryCost + (s.successProbability * flexible) / (1 + k) ** s.years;
++    committed =
++      -s.entryCost + (s.successProbability * committed) / (1 + k) ** s.years;
++    flexible = Math.max(s.abandonValue, continuation);
++    decisions.unshift({
++      stage: s.name,
++      continueValue: continuation,
++      value: flexible,
++      decision:
++        continuation >= s.abandonValue
++          ? "Continue if assumptions hold"
++          : "Abandon",
++    });
++  }
++  return {
++    value: flexible,
++    committedValue: committed,
++    flexibilityValue: flexible - committed,
++    commercialValue: commercial,
++    successProbability: p.stages.reduce((v, s) => v * s.successProbability, 1),
++    decisions,
++  };
++}
+--- a/artifacts/stock-valuation-dashboard/src/lib/advanced/reverse.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/advanced/reverse.ts
+@@ -0,0 +1,104 @@
++import {
++  runDcf,
++  type DcfBaseInputs,
++  type DcfForm,
++  type DcfOverrides,
++} from "../valuation-engine";
++/** Search a bounded domain; retain every sign-changing bracket rather than presuming monotonicity. */
++export function rootsInRange(
++  fn: (x: number) => number,
++  target: number,
++  lo: number,
++  hi: number,
++  steps = 80,
++) {
++  if (
++    ![target, lo, hi].every(Number.isFinite) ||
++    hi <= lo ||
++    !Number.isInteger(steps) ||
++    steps < 2 ||
++    steps > 1000
++  )
++    throw new Error("Invalid reverse-valuation domain.");
++  const roots: number[] = [];
++  let a = lo,
++    fa = fn(a) - target;
++  if (Number.isFinite(fa) && Math.abs(fa) < 1e-8) roots.push(a);
++  for (let i = 1; i <= steps; i++) {
++    const b = lo + ((hi - lo) * i) / steps,
++      fb = fn(b) - target;
++    if (Number.isFinite(fa) && Number.isFinite(fb) && fa * fb < 0) {
++      let l = a,
++        h = b,
++        fl = fa,
++        valid = true;
++      for (let k = 0; k < 60; k++) {
++        const m = (l + h) / 2,
++          fm = fn(m) - target;
++        if (!Number.isFinite(fm)) {
++          valid = false;
++          break;
++        }
++        if (fl * fm <= 0) h = m;
++        else {
++          l = m;
++          fl = fm;
++        }
++      }
++      const r = (l + h) / 2;
++      if (
++        valid &&
++        Math.abs(fn(r) - target) < 1e-5 * Math.max(1, Math.abs(target))
++      )
++        roots.push(r);
++    } else if (Number.isFinite(fb) && Math.abs(fb) < 1e-8) roots.push(b);
++    a = b;
++    fa = fb;
++  }
++  return roots.filter((r, i) => i === 0 || Math.abs(r - roots[i - 1]) > 1e-6);
++}
++export function reverseValuation(
++  base: DcfBaseInputs,
++  form: DcfForm,
++  overrides: DcfOverrides = {},
++) {
++  const model = base.statementModel;
++  const centre = model
++    ? model.years[0].growth * 100
++    : (overrides.growthPct ?? base.growthPct);
++  return [-10, 0, 10].flatMap((delta) =>
++    [0.7, 1, 1.3].map((capitalScale) => {
++      const growthPct = centre + delta;
++      const growthOverride = model
++        ? (((1 + base.growthPct / 100) * (1 + growthPct / 100)) /
++            (1 + model.years[0].growth) -
++            1) *
++          100
++        : growthPct;
++      const margins = rootsInRange(
++        (m) =>
++          runDcf(base, form, {
++            ...overrides,
++            growthPct: growthOverride,
++            marginTargetPct: model
++              ? Number(form.marginTargetPct) +
++                m -
++                model.years.at(-1)!.ebitdaMargin * 100
++              : m,
++            salesToCapitalScale: capitalScale,
++          }).perShare,
++        base.price,
++        -40,
++        80,
++      );
++      return {
++        growthPct,
++        capitalScale,
++        margins,
++        status: margins.length
++          ? "Solution within searched domain"
++          : "No supported solution in −40% to 80% margins",
++      };
++    }),
++  );
++}
+--- a/artifacts/stock-valuation-dashboard/src/lib/advanced/statements.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/advanced/statements.ts
+@@ -0,0 +1,466 @@
++/** Linked annual statements for ordinary nonfinancial businesses. Currency: USD billions.
++ * All financing occurs at year end; interest accrues on opening debt. This explicit
++ * timing convention avoids circular interest/cash-sweep formulas. No balancing plug.
++ * Taxes: simplified single-jurisdiction cash model, not a tax-return calculator.
++ */
++export type OpeningBalance = {
++  cash: number;
++  receivables: number;
++  inventory: number;
++  ppe: number;
++  otherAssets: number;
++  payables: number;
++  otherLiabilities: number;
++  debt: number;
++  equity: number;
++  shares: number;
++  revenue: number;
++  nolLegacy: number;
++  nolModern: number;
++};
++export type StatementYear = {
++  growth: number;
++  ebitdaMargin: number;
++  cogsMargin: number;
++  receivableDays: number;
++  inventoryDays: number;
++  payableDays: number;
++  capexPct: number;
++  depreciationRate: number;
++  debtRate: number;
++  principalDue: number;
++  committedBorrowing: number;
++  equityProceeds: number;
++  issuePrice: number;
++  issuanceFeePct: number;
++  payoutPct: number;
++  minCashPct: number;
++  sweepPct: number;
++};
++export type StatementModel = {
++  version: 1;
++  symbol: string;
++  asOf: string;
++  source: string;
++  opening: OpeningBalance;
++  years: StatementYear[];
++  taxRate: number;
++  nolLimit: number;
++  nolAnnualCap: number | null;
++  terminalGrowth: number;
++  terminalRoc: number;
++  costEquity: number;
++  wacc: number;
++  otherClaims: number;
++};
++export type TaxState = { legacy: number; modern: number };
++export function cashTax(
++  income: number,
++  state: TaxState,
++  rate: number,
++  limit: number,
++  annualCap: number | null,
++) {
++  let { legacy, modern } = state;
++  if (income <= 0) return { tax: 0, used: 0, legacy, modern: modern - income };
++  const cap = annualCap ?? Infinity;
++  const oldUsed = Math.min(legacy, income, cap);
++  legacy -= oldUsed;
++  const newUsed = Math.min(
++    modern,
++    (income - oldUsed) * limit,
++    Math.max(0, cap - oldUsed),
++  );
++  modern -= newUsed;
++  return {
++    tax: (income - oldUsed - newUsed) * rate,
++    used: oldUsed + newUsed,
++    legacy,
++    modern,
++  };
++}
++export function statementErrors(x: StatementModel): string[] {
++  const errors: string[] = [];
++  if (!x || x.version !== 1 || !x.opening || !Array.isArray(x.years))
++    return ["Invalid linked-statement model."];
++  if (
++    typeof x.symbol !== "string" ||
++    typeof x.source !== "string" ||
++    !x.symbol?.trim() ||
++    !/^\d{4}-\d{2}-\d{2}$/.test(x.asOf) ||
++    !x.source?.trim()
++  )
++    errors.push("Ticker, valuation date and input-source note are required.");
++  const o = x.opening;
++  const keys: (keyof OpeningBalance)[] = [
++    "cash",
++    "receivables",
++    "inventory",
++    "ppe",
++    "otherAssets",
++    "payables",
++    "otherLiabilities",
++    "debt",
++    "equity",
++    "shares",
++    "revenue",
++    "nolLegacy",
++    "nolModern",
++  ];
++  if (
++    keys.some((k) => !Number.isFinite(o[k]) || (k !== "equity" && o[k] < 0)) ||
++    !(o.shares > 0) ||
++    !(o.revenue > 0)
++  )
++    errors.push(
++      "Opening balances must be finite; assets, liabilities and NOLs nonnegative; shares and revenue positive.",
++    );
++  const residual =
++    o.cash +
++    o.receivables +
++    o.inventory +
++    o.ppe +
++    o.otherAssets -
++    o.payables -
++    o.otherLiabilities -
++    o.debt -
++    o.equity;
++  if (Math.abs(residual) > 1e-7 * Math.max(1, o.cash + o.ppe + o.otherAssets))
++    errors.push(
++      `Opening balance sheet does not reconcile (difference ${residual.toFixed(6)}bn).`,
++    );
++  if (
++    !(x.taxRate >= 0 && x.taxRate <= 1) ||
++    !(x.nolLimit >= 0 && x.nolLimit <= 1) ||
++    (x.nolAnnualCap !== null &&
++      !(Number.isFinite(x.nolAnnualCap) && x.nolAnnualCap >= 0))
++  )
++    errors.push("Invalid tax/NOL assumptions.");
++  if (
++    ![
++      x.wacc,
++      x.costEquity,
++      x.terminalGrowth,
++      x.terminalRoc,
++      x.otherClaims,
++    ].every(Number.isFinite) ||
++    x.otherClaims < 0 ||
++    x.wacc <= 0 ||
++    x.costEquity <= 0 ||
++    x.terminalGrowth <= -1 ||
++    x.terminalGrowth >= x.wacc ||
++    x.terminalRoc <= 0 ||
++    x.terminalGrowth > x.terminalRoc
++  )
++    errors.push("Invalid discount rate or terminal growth/return assumptions.");
++  if (x.years.length < 1 || x.years.length > 30)
++    errors.push("Use 1–30 annual forecast periods.");
++  x.years.slice(0, 30).forEach((y, i) => {
++    if (!y || typeof y !== "object") {
++      errors.push(`Year ${i + 1}: missing forecast inputs.`);
++      return;
++    }
++    const nonnegative: (keyof StatementYear)[] = [
++      "cogsMargin",
++      "receivableDays",
++      "inventoryDays",
++      "payableDays",
++      "capexPct",
++      "depreciationRate",
++      "debtRate",
++      "principalDue",
++      "committedBorrowing",
++      "equityProceeds",
++      "issuePrice",
++      "issuanceFeePct",
++      "payoutPct",
++      "minCashPct",
++      "sweepPct",
++    ];
++    const all: (keyof StatementYear)[] = [
++      ...nonnegative,
++      "growth",
++      "ebitdaMargin",
++    ];
++    if (
++      all.some((k) => !Number.isFinite(y[k])) ||
++      nonnegative.some((k) => y[k] < 0) ||
++      y.growth <= -1 ||
++      y.ebitdaMargin > 1 ||
++      [
++        "depreciationRate",
++        "issuanceFeePct",
++        "payoutPct",
++        "minCashPct",
++        "sweepPct",
++      ].some((k) => y[k as keyof StatementYear] > 1) ||
++      y.cogsMargin > 1 ||
++      (y.equityProceeds > 0 && y.issuePrice <= 0)
++    )
++      errors.push(
++        `Year ${i + 1}: invalid or missing forecast/financing inputs.`,
++      );
++  });
++  return errors;
++}
++export type StatementRow = {
++  year: number;
++  revenue: number;
++  ebitda: number;
++  depreciation: number;
++  ebit: number;
++  interest: number;
++  cashTax: number;
++  nolUsed: number;
++  nolLegacy: number;
++  nolModern: number;
++  netIncome: number;
++  cfo: number;
++  capex: number;
++  cfi: number;
++  cff: number;
++  fcff: number;
++  dividends: number;
++  sharesIssued: number;
++  issueFees: number;
++  sweep: number;
++  debt: number;
++  cash: number;
++  shares: number;
++  equity: number;
++  receivables: number;
++  inventory: number;
++  payables: number;
++  ppe: number;
++  assets: number;
++  liabilities: number;
++  balanceResidual: number;
++  cashResidual: number;
++  debtResidual: number;
++  equityResidual: number;
++  ppeResidual: number;
++  fundingGap: number;
++  interestCoverage: number | null;
++  debtServiceCoverage: number | null;
++};
++export function runStatements(x: StatementModel) {
++  const errors = statementErrors(x),
++    rows: StatementRow[] = [];
++  if (errors.length)
++    return {
++      ok: false,
++      errors,
++      rows,
++      perShare: NaN,
++      enterpriseValue: NaN,
++      terminalValue: NaN,
++      terminalShare: NaN,
++      fundingGap: NaN,
++    };
++  let b = { ...x.opening },
++    taxes: TaxState = { legacy: b.nolLegacy, modern: b.nolModern };
++  // Unlevered tax path is separate: never use financing tax shields in FCFF and again in WACC.
++  let operatingTaxes: TaxState = { ...taxes },
++    pvDividendsPerShare = 0,
++    pvFcff = 0;
++  x.years.forEach((y, i) => {
++    const year = i + 1,
++      revenue = b.revenue * (1 + y.growth),
++      ebitda = revenue * y.ebitdaMargin;
++    const depreciation = b.ppe * y.depreciationRate,
++      capex = revenue * y.capexPct,
++      ppe = b.ppe + capex - depreciation;
++    const receivables = (revenue * y.receivableDays) / 365,
++      cogs = revenue * y.cogsMargin;
++    const inventory = (cogs * y.inventoryDays) / 365,
++      payables = (cogs * y.payableDays) / 365;
++    const deltaNwc =
++      receivables +
++      inventory -
++      payables -
++      (b.receivables + b.inventory - b.payables);
++    const ebit = ebitda - depreciation,
++      interest = b.debt * y.debtRate;
++    const tax = cashTax(
++      ebit - interest,
++      taxes,
++      x.taxRate,
++      x.nolLimit,
++      x.nolAnnualCap,
++    );
++    taxes = tax;
++    const opTax = cashTax(
++      ebit,
++      operatingTaxes,
++      x.taxRate,
++      x.nolLimit,
++      x.nolAnnualCap,
++    );
++    operatingTaxes = opTax;
++    const netIncome = ebit - interest - tax.tax,
++      cfo = netIncome + depreciation - deltaNwc;
++    const fcff = ebit - opTax.tax + depreciation - capex - deltaNwc;
++    if (y.principalDue > b.debt + 1e-9)
++      errors.push(`Year ${year}: scheduled principal exceeds opening debt.`);
++    const repaid = Math.min(y.principalDue, b.debt),
++      issueFees = y.equityProceeds * y.issuanceFeePct;
++    const sharesIssued =
++      y.equityProceeds > 0 ? y.equityProceeds / y.issuePrice : 0;
++    const shares = b.shares + sharesIssued;
++    const available =
++      b.cash +
++      cfo -
++      capex -
++      repaid +
++      y.committedBorrowing +
++      y.equityProceeds -
++      issueFees;
++    const floor = revenue * y.minCashPct;
++    const dividends = Math.min(
++      Math.max(0, netIncome) * y.payoutPct,
++      Math.max(0, available - floor),
++    );
++    const debtBeforeSweep = b.debt - repaid + y.committedBorrowing;
++    const sweep = Math.min(
++      debtBeforeSweep,
++      Math.max(0, available - dividends - floor) * y.sweepPct,
++    );
++    const debt = debtBeforeSweep - sweep,
++      cfi = -capex;
++    const cff =
++      y.committedBorrowing -
++      repaid -
++      sweep +
++      y.equityProceeds -
++      issueFees -
++      dividends;
++    const cash = b.cash + cfo + cfi + cff,
++      equity = b.equity + netIncome - dividends + y.equityProceeds - issueFees;
++    const assets = cash + receivables + inventory + ppe + b.otherAssets,
++      liabilities = payables + b.otherLiabilities + debt;
++    const row: StatementRow = {
++      year,
++      revenue,
++      ebitda,
++      depreciation,
++      ebit,
++      interest,
++      cashTax: tax.tax,
++      nolUsed: tax.used,
++      nolLegacy: tax.legacy,
++      nolModern: tax.modern,
++      netIncome,
++      cfo,
++      capex,
++      cfi,
++      cff,
++      fcff,
++      dividends,
++      sharesIssued,
++      issueFees,
++      sweep,
++      debt,
++      cash,
++      shares,
++      equity,
++      receivables,
++      inventory,
++      payables,
++      ppe,
++      assets,
++      liabilities,
++      balanceResidual: assets - liabilities - equity,
++      cashResidual: cash - b.cash - cfo - cfi - cff,
++      debtResidual: debt - b.debt - y.committedBorrowing + repaid + sweep,
++      equityResidual:
++        equity -
++        b.equity -
++        netIncome +
++        dividends -
++        y.equityProceeds +
++        issueFees,
++      ppeResidual: ppe - b.ppe - capex + depreciation,
++      fundingGap: Math.max(0, floor - cash),
++      interestCoverage: interest > 0 ? ebit / interest : null,
++      debtServiceCoverage:
++        interest + repaid > 0
++          ? (ebitda - tax.tax - capex - deltaNwc) / (interest + repaid)
++          : null,
++    };
++    if (
++      [
++        row.balanceResidual,
++        row.cashResidual,
++        row.debtResidual,
++        row.equityResidual,
++        row.ppeResidual,
++      ].some(
++        (v) =>
++          !Number.isFinite(v) ||
++          Math.abs(v) > 1e-7 * Math.max(1, Math.abs(assets)),
++      )
++    )
++      errors.push(`Year ${year}: accounting reconciliation failed.`);
++    if (row.fundingGap > 1e-8)
++      errors.push(
++        `Year ${year}: ${row.fundingGap.toFixed(4)}bn unfunded minimum-cash requirement. No uncommitted borrowing is assumed.`,
++      );
++    pvDividendsPerShare += dividends / shares / (1 + x.costEquity) ** year;
++    pvFcff += fcff / (1 + x.wacc) ** year;
++    rows.push(row);
++    b = {
++      ...b,
++      cash,
++      receivables,
++      inventory,
++      payables,
++      ppe,
++      debt,
++      equity,
++      shares,
++      revenue,
++    };
++  });
++  const last = rows.at(-1)!,
++    n = rows.length;
++  const terminalNopat =
++    last.ebit * (1 + x.terminalGrowth) * (last.ebit > 0 ? 1 - x.taxRate : 1);
++  const terminalValue =
++    (terminalNopat * (1 - Math.max(0, x.terminalGrowth) / x.terminalRoc)) /
++    (x.wacc - x.terminalGrowth);
++  if (!(terminalValue > 0))
++    errors.push(
++      "A continuing-business terminal value requires positive sustainable operating cash flow.",
++    );
++  const excessCash = Math.max(
++    0,
++    last.cash - last.revenue * x.years[n - 1].minCashPct,
++  );
++  const terminalEquity = terminalValue + excessCash - last.debt - x.otherClaims;
++  // Value a share held today: explicit dividends per then-outstanding share plus terminal common equity per share.
++  // New investors pay the explicitly specified issue price and dilute future payouts once; no double deduction.
++  const perShare =
++    pvDividendsPerShare +
++    Math.max(0, terminalEquity) / last.shares / (1 + x.costEquity) ** n;
++  if (terminalEquity <= 0)
++    errors.push(
++      "Terminal claims exhaust equity; a distress/recovery model is required.",
++    );
++  const enterpriseValue = pvFcff + terminalValue / (1 + x.wacc) ** n;
++  return {
++    ok: errors.length === 0,
++    errors,
++    rows,
++    perShare: errors.length ? NaN : perShare,
++    enterpriseValue,
++    terminalValue,
++    terminalShare:
++      perShare > 0
++        ? Math.max(0, terminalEquity) /
++          last.shares /
++          (1 + x.costEquity) ** n /
++          perShare
++        : NaN,
++    fundingGap: Math.max(0, ...rows.map((r) => r.fundingGap)),
++  };
++}
+--- a/artifacts/stock-valuation-dashboard/src/lib/advanced/storage.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/advanced/storage.ts
+@@ -0,0 +1,35 @@
++import { statementErrors, type StatementModel } from "./statements";
++const key = (symbol: string, date: string) =>
++  `hidden-decimal-statements-r10:${symbol.toUpperCase()}@${date}`;
++export function loadStatementModel(
++  symbol: string,
++  date: string,
++): StatementModel | null {
++  try {
++    const raw = localStorage.getItem(key(symbol, date));
++    if (!raw) return null;
++    const m = JSON.parse(raw) as StatementModel;
++    return m.symbol.toUpperCase() === symbol.toUpperCase() &&
++      m.asOf === date &&
++      !statementErrors(m).length
++      ? m
++      : null;
++  } catch {
++    return null;
++  }
++}
++export function saveStatementModel(
++  symbol: string,
++  date: string,
++  model: StatementModel | null,
++) {
++  if (
++    model &&
++    (model.symbol.toUpperCase() !== symbol.toUpperCase() ||
++      model.asOf !== date ||
++      statementErrors(model).length)
++  )
++    throw new Error("Model identity or input validation failed.");
++  if (model) localStorage.setItem(key(symbol, date), JSON.stringify(model));
++  else localStorage.removeItem(key(symbol, date));
++}
+--- a/artifacts/stock-valuation-dashboard/src/lib/assumptions.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/assumptions.ts
+@@ -23,7 +23,7 @@
+   summary: { evRevenue: Range; operatingMarginPct: Range; revenueGrowth3yPct: Range; beta: Range };
+   segments: SegmentReport | null;
+   /** The 10-year Treasury yield; with the par yield curve on the same day when the Treasury source provided it. */
+-  riskFree?: { pct: number; asOf: string; curve?: { years: number; pct: number }[] } | null;
++  riskFree?: { pct: number; asOf: string; curve?: { years: number; pct: number }[]; curveKind?: 'par' | 'spot'; source?: string } | null;
+   notes: string[];
+ };
+ export type SegmentRow = { member: string; name: string; revenueB: number; priorRevenueB: number | null; growthPct: number | null; operatingIncomeB: number | null; operatingMarginPct: number | null };
+--- a/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/model-version.ts
+@@ -1,3 +1,3 @@
+ /** Bump whenever valuation or source-validation rules change. Included in reports. */
+-export const MODEL_VERSION = '2026.10.21-r9';
+-export const MODEL_REVISION = 9;
++export const MODEL_VERSION = '2026.10.21-r10';
++export const MODEL_REVISION = 10;
+--- a/artifacts/stock-valuation-dashboard/src/lib/valuation-engine.ts
++++ b/artifacts/stock-valuation-dashboard/src/lib/valuation-engine.ts
+@@ -1,3 +1,6 @@
++import { cholesky, matVec } from './advanced/math';
++import { effectiveSpot } from './advanced/curves';
++import { runStatements, statementErrors, type StatementModel } from './advanced/statements';
+ // Shared valuation engine. Every model on the page draws its growth path, discount
+ // rate and long-run economics from here so the sections stay consistent.
+ 
+@@ -14,6 +17,10 @@
+   exitMultiple: number;
+   /** Version 5.16: the Treasury par yield curve on the valuation date (maturity in years, yield in %), if available. */
+   rfCurve?: { years: number; pct: number }[] | null;
++  /** Curves without an explicit type are treated as par and are not used as spot yields. */
++  rfCurveKind?: 'par' | 'spot';
++  /** Explicit user-reviewed ordinary-company financial statements. */
++  statementModel?: StatementModel | null;
+   // Version 5.16, asset-heavy businesses (data-centre, telecom, utility and other infrastructure owners).
+   /** Reported depreciation of property and equipment, % of revenue (filings). */
+   depreciationPctRevenue?: number | null;
+@@ -208,12 +215,12 @@
+   const costDebtAfterTax = kdPre * (1 - t);
+   const wacc = costEquity * wE + costDebtAfterTax * wD + (o.waccShift ?? 0);
+   // Version 5.16: term structure. A cash flow arriving in year t is discounted at a cost of capital built on the
+-  // t-year Treasury yield instead of the 10-year yield for every year. The curve keeps its shape but is shifted so
+-  // its 10-year point equals the risk-free input, so editing that input still moves every rate. Par yields stand in
+-  // for zero-coupon yields (close enough at these maturities). With no curve every year uses the 10-year rate.
+-  const curve = base.rfCurve && base.rfCurve.length >= 2 && base.rfCurve.some((p) => p.years <= 1) ? base.rfCurve : null;
+-  const curve10 = curve ? curveYieldAt(curve, 10) : Number.NaN;
+-  const rfAt = (t: number) => (curve && Number.isFinite(curve10) ? rf + (curveYieldAt(curve, t) - curve10) / 100 : rf);
++  // t-year zero-coupon yield instead of the 10-year yield for every year. The curve keeps its shape but is shifted so
++  // its 10-year point equals the risk-free input, so editing that input still moves every rate. Only explicitly identified annual-effective spot curves are accepted.
++  // A par-only source falls back to the flat risk-free input, never silently treated as a spot curve.
++  const curve = base.rfCurveKind === 'spot' && base.rfCurve && base.rfCurve.every(p=>Number.isFinite(p.years)&&p.years>0&&Number.isFinite(p.pct)&&p.pct>-100) && new Set(base.rfCurve.map(p=>p.years)).size===base.rfCurve.length && base.rfCurve.length >= 2 && base.rfCurve.some((p) => p.years <= 1) ? base.rfCurve : null;
++  const curve10 = curve ? effectiveSpot(curve.map(p => ({years:p.years,rate:p.pct/100})), 10) * 100 : Number.NaN;
++  const rfAt = (t: number) => (curve && Number.isFinite(curve10) ? rf + (effectiveSpot(curve.map(p => ({years:p.years,rate:p.pct/100})), t) * 100 - curve10) / 100 : rf);
+   // Computed once per forecast year (the Monte Carlo calls runDcf 10,000 times).
+   const waccYears = Array.from({ length: N }, (_, i) => (rfAt(i + 1) + beta * erp) * wE + costDebtAfterTax * wD + (o.waccShift ?? 0));
+   const waccAt = (t: number) => waccYears[t - 1] ?? ((rfAt(t) + beta * erp) * wE + costDebtAfterTax * wD + (o.waccShift ?? 0));
+@@ -316,7 +323,10 @@
+     requireInput(Number.isFinite(rocS) && rocS > 0 && (gs <= 0 || gs <= rocS), 'Positive perpetual growth requires a positive return on capital at least as large as growth.');
+   }
+   requireInput(Number.isFinite(equityValue), 'Model did not produce a finite equity value.');
+-  const perShare = validationErrors.length ? Number.NaN : Math.min(perShareBeforeDilution, perShareDiluted);
++  // FCFF already deducts operating investment/funding needs. The old mix of discounted
++  // equity proceeds and undiscounted future share issuance was not a consistent ownership model.
++  // Keep the funding scenario as a warning; explicit ownership economics require linked statements.
++  const perShare = validationErrors.length ? Number.NaN : perShareBeforeDilution;
+   const breakevenYear = rows.find((r) => r.fcff > 0)?.year ?? null;
+   const impliedExitMultiple = revN > 0 ? terminalValue / revN : Number.NaN;
+   const terminalShare = operatingValue > 0 ? pvTerminal / operatingValue : Number.NaN;
+@@ -337,7 +347,7 @@
+   const evToFcf = nextFcf > 0 ? enterpriseValue / nextFcf : Number.NaN;
+ 
+   const waccByYear = path.map((_, i) => waccAt(i + 1));
+-  return {
++  const result = {
+     rf, erp, beta, costEquity, costDebtAfterTax, wE, wD, wacc, stableWacc, gs, rocS, t, g0, holdYears, waccByYear, termStructure: !!curve,
+     rows, revN, terminalValue, pvTerminal, pvExplicit, operatingValue, equityValue, perShare,
+     impliedExitMultiple, terminalShare, stableReinvestRate, incrementalRoc, steadyStateRoc, evToFcf,
+@@ -347,6 +357,45 @@
+     gordonTerminalValue, exitTerminalValue, terminalMultiple, terminalMultipleWeight, sector, ebitdaN,
+     nonRecourseDebtB, recourseDebtB, otherClaimsB, noGrowthPerShare, validationErrors,
+   };
++  if (!base.statementModel) return { ...result, statementResult: null as ReturnType<typeof runStatements> | null, fundingReview: capitalRaised > 1e-8 };
++  const model = base.statementModel;
++  const inputErrors = statementErrors(model);
++  if(inputErrors.length)return {...result,perShare:NaN,validationErrors:inputErrors,statementResult:null as ReturnType<typeof runStatements>|null,fundingReview:true};
++  // Opening statement data and the quote must describe the same company snapshot.
++  const mismatch = [[model.opening?.shares,base.sharesB],[model.opening?.cash,base.cashB],[model.opening?.debt,base.debtB],[model.opening?.revenue,base.revenueB]].some(([a,b])=>!Number.isFinite(a)||Math.abs(a-b)>1e-6*Math.max(1,Math.abs(b)));
++  if(mismatch)return {...result,perShare:NaN,validationErrors:['Linked opening shares, cash, debt and revenue must match the active snapshot.'],statementResult:null as ReturnType<typeof runStatements>|null,fundingReview:true};
++  // Stress the submitted schedule, preserving each year's explicit financing commitments.
++  const growthRatio = o.growthPct == null ? 1 : (1 + o.growthPct / 100) / (1 + base.growthPct / 100);
++  const marginDelta = o.marginTargetPct == null ? 0 : (o.marginTargetPct - req(f.marginTargetPct)) / 100;
++  const capitalScale = o.salesToCapitalScale ?? 1;
++  const linked = runStatements({ ...model,
++    years: model.years.map((y, i) => ({...y, growth:(1+y.growth)*growthRatio-1, ebitdaMargin:y.ebitdaMargin+marginDelta*(i+1)/model.years.length,
++      capexPct:y.capexPct/capitalScale, receivableDays:y.receivableDays/capitalScale, inventoryDays:y.inventoryDays/capitalScale, payableDays:y.payableDays/capitalScale})),
++    terminalGrowth:o.stableGrowthPct == null ? model.terminalGrowth : o.stableGrowthPct/100,
++    terminalRoc:o.stableRocPct == null ? model.terminalRoc : o.stableRocPct/100,
++    wacc:model.wacc+(o.waccShift??0), costEquity:model.costEquity+(o.waccShift??0),
++  });
++  const last = linked.rows.at(-1), totalRaised = model.years.reduce((a,y)=>a+y.committedBorrowing+y.equityProceeds,0);
++  return {...result, perShare:linked.perShare, perShareBeforeDilution:linked.perShare,
++    wacc:model.wacc+(o.waccShift??0), stableWacc:model.wacc+(o.waccShift??0), costEquity:model.costEquity+(o.waccShift??0),
++    gs:o.stableGrowthPct == null ? model.terminalGrowth : o.stableGrowthPct/100, rocS:o.stableRocPct == null ? model.terminalRoc : o.stableRocPct/100,
++    N:model.years.length, termStructure:false, waccByYear:model.years.map(()=>model.wacc+(o.waccShift??0)),
++    rows:linked.rows.map((r,i)=>({year:r.year,growth:i?r.revenue/linked.rows[i-1].revenue-1:r.revenue/model.opening.revenue-1,revenue:r.revenue,margin:r.ebit/r.revenue,nopat:r.ebit*(r.ebit>0?1-model.taxRate:1),reinvestment:r.capex-r.depreciation,fcff:r.fcff,pv:r.fcff/(1+model.wacc+(o.waccShift??0))**r.year,cash:r.cash,raised:model.years[i].committedBorrowing+model.years[i].equityProceeds,newShares:r.sharesIssued,depreciation:r.depreciation,maintenanceCapex:r.depreciation,normalizedFcff:r.ebit*(r.ebit>0?1-model.taxRate:1)})),
++    revN:last?.revenue??NaN, mT:last?last.ebit/last.revenue:NaN, mTe:last?last.ebit/last.revenue:NaN,
++    fcffN1:linked.terminalValue*(model.wacc+(o.waccShift??0)-(o.stableGrowthPct == null ? model.terminalGrowth : o.stableGrowthPct/100)),
++    gordonTerminalValue:linked.terminalValue, exitTerminalValue:NaN, ebitdaN:last?.ebitda??NaN,
++    terminalShare:linked.terminalShare, operatingValue:linked.enterpriseValue,
++    impliedExitMultiple:last && last.ebitda>0?linked.terminalValue/last.ebitda:NaN,
++    evToFcf:NaN, noGrowthPerShare:NaN, incrementalRoc:NaN, steadyStateRoc:NaN,
++    runwayYears:null, breakevenYear:linked.rows.find(r=>r.fcff>=0)?.year??null,
++    terminalMultipleWeight:0, terminalMultiple:0,
++    pvTerminal:linked.terminalValue/(1+model.wacc+(o.waccShift??0))**model.years.length,
++    pvExplicit:linked.enterpriseValue-linked.terminalValue/(1+model.wacc+(o.waccShift??0))**model.years.length,
++    equityValue:linked.perShare*model.opening.shares, terminalValue:linked.terminalValue,
++    capitalRaised:totalRaised, newSharesB:last?last.shares-model.opening.shares:0,
++    dilutionPct:last?(last.shares/model.opening.shares-1)*100:0,
++    validationErrors:linked.errors, statementResult:linked, fundingReview:!linked.ok};
++
+ }
+ 
+ export type DcfRun = ReturnType<typeof runDcf>;
+@@ -672,7 +721,14 @@
+   };
+ }
+ 
++/** Scenario factor exposures, not empirically estimated correlations. Order:
++ * growth, margin, sales/capital, terminal ROIC, terminal growth, discount rate. */
++export const DEFAULT_SCENARIO_LOADINGS = [0.6, 0.6, 0.25, 0.4, 0.3, -0.4];
++export const DEFAULT_SCENARIO_CORRELATION = DEFAULT_SCENARIO_LOADINGS.map((a,i)=>DEFAULT_SCENARIO_LOADINGS.map((b,j)=>i===j?1:a*b));
+ export type MonteCarloResult = {
++  correlation?: number[][];
++  rejected?: number;
++  warnings?: string[];
+   runs: number;
+   /** Runs that produced a finite value. */
+   valid: number;
+@@ -709,39 +765,41 @@
+ };
+ 
+ /**
+- * Runs the cash-flow model `runs` times (10,000 by default). Each run draws, independently and from normal
++ * Runs the cash-flow model `runs` times (10,000 by default). Each run draws correlated normal factors with scenario-defined dependence and
+  * distributions centred on the values in use: starting growth, target margin, sales-to-capital (log-normal),
+  * long-run return on capital, long-run growth and a shift in the cost of capital. Draws are kept within sensible
+  * bounds (long-run growth stays below the risk-free rate and the cost of capital, the long-run return no more than
+  * 1 point under the cost of capital, margins within ±3 standard deviations). Pure and deterministic.
+  */
+-export function monteCarloDcf(base: DcfBaseInputs, f: DcfForm, o: DcfOverrides, spreads: MonteCarloSpreads, opts: { runs?: number; price?: number; seed?: number; binCount?: number } = {}): MonteCarloResult {
+-  const runs = Math.max(100, Math.round(opts.runs ?? 10000));
++export function monteCarloDcf(base: DcfBaseInputs, f: DcfForm, o: DcfOverrides, spreads: MonteCarloSpreads, opts: { runs?: number; price?: number; seed?: number; binCount?: number; correlation?: number[][] } = {}): MonteCarloResult {
++  const runs = Number.isFinite(opts.runs ?? 10000) ? Math.min(50000,Math.max(100, Math.round(opts.runs ?? 10000))) : 100;
++  const correlation = opts.correlation ?? DEFAULT_SCENARIO_CORRELATION;
++  if(correlation.length!==6 || correlation.some((r,i)=>Math.abs(r[i]-1)>1e-10))throw new Error('Six-factor correlation matrix must have unit diagonal.');
++  const correlationRoot = cholesky(correlation);
+   const centre = runDcf(base, f, o);
+   const rnd = seeded(opts.seed ?? 20261017);
+   const normal = () => { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+-  const g0 = centre.g0 * 100, mT0 = centre.mT * 100, roc0 = centre.rocS * 100, gs0 = centre.gs * 100;
++  const g0 = centre.g0 * 100, mT0 = base.statementModel ? (o.marginTargetPct ?? Number(f.marginTargetPct)) : centre.mT * 100, roc0 = centre.rocS * 100, gs0 = centre.gs * 100;
+   const sw = centre.stableWacc * 100;
+   const values: number[] = [];
+   if (Number.isFinite(centre.perShare)) {
+     for (let i = 0; i < runs; i += 1) {
+-      // Every draw is truncated at three standard deviations around the value in use, so the range is centred on
+-      // it whatever that value is; the only fixed limits keep the model defined (growth above -50%, long-run growth
+-      // at least 0.5 points under the cost of capital, the long-run return no more than 1 point under it).
+-      const z = () => Math.max(-3, Math.min(3, normal()));
+-      const waccShiftPts = z() * spreads.waccSdPts;
++      // Correlated draws are bounded by the explicit economic constraints below.
++      const factors = matVec(correlationRoot, Array.from({length:6},normal));
++      // Joint normal draws; economic constraints are applied below and rejected runs are counted.
++      const waccShiftPts = factors[5] * spreads.waccSdPts;
+       const gsTop = sw + waccShiftPts - 0.5;
+       const draw = {
+-        growthPct: Math.max(-50, g0 + z() * spreads.growthSdPts),
+-        marginTargetPct: mT0 + z() * spreads.marginSdPts,
+-        salesToCapitalScale: (o.salesToCapitalScale ?? 1) * Math.exp(z() * spreads.s2cLogSd),
+-        stableRocPct: Math.max(Math.min(roc0, sw - 1), roc0 + z() * spreads.rocSdPts),
+-        stableGrowthPct: Math.min(gsTop, Math.max(Math.min(0, gs0), gs0 + z() * spreads.stableGrowthSdPts)),
++        growthPct: Math.max(-50, g0 + factors[0] * spreads.growthSdPts),
++        marginTargetPct: mT0 + factors[1] * spreads.marginSdPts,
++        salesToCapitalScale: (o.salesToCapitalScale ?? 1) * Math.exp(factors[2] * spreads.s2cLogSd),
++        stableRocPct: Math.max(Math.min(roc0, sw - 1), roc0 + factors[3] * spreads.rocSdPts),
++        stableGrowthPct: Math.min(gsTop, Math.max(Math.min(0, gs0), gs0 + factors[4] * spreads.stableGrowthSdPts)),
+         waccShift: (o.waccShift ?? 0) + waccShiftPts / 100,
+       };
+       // Version 5.17: with weight on the sector exit multiple, the multiple is uncertain too.
+       const fDraw = centre.terminalMultipleWeight > 0 && centre.terminalMultiple > 0
+-        ? { ...f, terminalExitEbitda: String(centre.terminalMultiple * Math.exp(z() * (spreads.exitMultipleLogSd ?? 0.25))) }
++        ? { ...f, terminalExitEbitda: String(centre.terminalMultiple * Math.exp(normal() * (spreads.exitMultipleLogSd ?? 0.25))) }
+         : f;
+       const v = runDcf(base, fDraw, { ...o, ...draw }).perShare;
+       if (Number.isFinite(v)) values.push(v);
+@@ -759,7 +817,7 @@
+     for (const v of values) bins[Math.min(binCount - 1, Math.max(0, Math.floor((v - lo) / w)))].count += 1;
+   }
+   return {
+-    runs,
++    runs, correlation, rejected:runs-values.length, warnings: ['Scenario correlation is illustrative, not fitted or calibrated.', ...(values.length < runs ? ['Quantiles are conditional on valid runs; rejected cases are not zero-loss outcomes.'] : [])],
+     valid: values.length,
+     p10: p(0.1),
+     p50: p(0.5),
+--- a/artifacts/stock-valuation-dashboard/tests/advanced-r10.test.ts
++++ b/artifacts/stock-valuation-dashboard/tests/advanced-r10.test.ts
+@@ -0,0 +1,444 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import {
++  runStatements,
++  cashTax,
++  statementErrors,
++  type StatementModel,
++} from "../src/lib/advanced/statements";
++import {
++  discountFactor,
++  bootstrapAnnualPar,
++  svensson,
++} from "../src/lib/advanced/curves";
++import { projectOption } from "../src/lib/advanced/real-options";
++import {
++  blackLitterman,
++  portfolioAllocation,
++  sampleCovariance,
++  shrinkCovariance,
++} from "../src/lib/advanced/portfolio";
++import { rootsInRange } from "../src/lib/advanced/reverse";
++import {
++  runDcf,
++  dcfDefaults,
++  monteCarloDcf,
++} from "../src/lib/valuation-engine";
++import { cholesky } from "../src/lib/advanced/math";
++const near = (a: number, b: number, t = 1e-8) =>
++  assert.ok(Math.abs(a - b) < t, `${a} != ${b}`);
++const fixture = (): StatementModel => ({
++  version: 1,
++  symbol: "TEST",
++  asOf: "2026-10-21",
++  source: "Synthetic analytical test",
++  opening: {
++    cash: 2,
++    receivables: 0,
++    inventory: 0,
++    ppe: 10,
++    otherAssets: 0,
++    payables: 0,
++    otherLiabilities: 0,
++    debt: 0,
++    equity: 12,
++    shares: 1,
++    revenue: 10,
++    nolLegacy: 0,
++    nolModern: 0,
++  },
++  years: [
++    {
++      growth: 0,
++      ebitdaMargin: 0.3,
++      cogsMargin: 0.5,
++      receivableDays: 0,
++      inventoryDays: 0,
++      payableDays: 0,
++      capexPct: 0.1,
++      depreciationRate: 0.1,
++      debtRate: 0.05,
++      principalDue: 0,
++      committedBorrowing: 0,
++      equityProceeds: 0,
++      issuePrice: 10,
++      issuanceFeePct: 0,
++      payoutPct: 1,
++      minCashPct: 0,
++      sweepPct: 0,
++    },
++  ],
++  taxRate: 0.25,
++  nolLimit: 0.8,
++  nolAnnualCap: null,
++  terminalGrowth: 0,
++  terminalRoc: 0.1,
++  costEquity: 0.1,
++  wacc: 0.1,
++  otherClaims: 0,
++});
++test("linked model reconciles all statements and matches hand-valued dividend plus terminal equity", () => {
++  const m = fixture(),
++    r = runStatements(m);
++  assert.equal(r.ok, true);
++  const y = r.rows[0];
++  near(y.netIncome, 1.5);
++  near(y.cfo, 2.5);
++  near(y.fcff, 1.5);
++  near(y.dividends, 1.5);
++  near(y.cash, 2);
++  near(r.terminalValue, 15);
++  near(r.perShare, 18.5 / 1.1);
++  for (const k of [
++    "balanceResidual",
++    "cashResidual",
++    "debtResidual",
++    "equityResidual",
++    "ppeResidual",
++  ] as const)
++    near(y[k], 0);
++});
++test("equity proceeds, fees and dilution appear once in shareholder value", () => {
++  const m = fixture();
++  Object.assign(m.years[0], { equityProceeds: 10, issuanceFeePct: 0.02 });
++  const r = runStatements(m);
++  assert.equal(r.ok, true);
++  near(r.rows[0].shares, 2);
++  near(r.rows[0].issueFees, 0.2);
++  near(r.perShare, (1.5 + 15 + 11.8) / 2 / 1.1);
++  near(r.rows[0].balanceResidual, 0);
++});
++test("cash sweep cannot exceed debt and interest uses opening debt", () => {
++  const m = fixture();
++  m.opening.debt = 1;
++  m.opening.equity = 11;
++  m.years[0].sweepPct = 1;
++  const r = runStatements(m);
++  assert.equal(r.ok, true);
++  near(r.rows[0].interest, 0.05);
++  near(r.rows[0].sweep, 1);
++  near(r.rows[0].debt, 0);
++  near(r.rows[0].balanceResidual, 0);
++});
++test("funding deficits withhold valuation without inventing borrowing", () => {
++  const m = fixture();
++  m.years[0].capexPct = 1;
++  const r = runStatements(m);
++  assert.equal(r.ok, false);
++  assert.ok(r.fundingGap > 0);
++  assert.ok(Number.isNaN(r.perShare));
++  near(r.rows[0].debt, 0);
++});
++test("principal cannot repay nonexistent debt", () => {
++  const m = fixture();
++  m.years[0].principalDue = 1;
++  assert.match(runStatements(m).errors.join(" "), /principal exceeds/);
++});
++test("NOL legacy ordering, modern limit, cap and loss carryforward are explicit", () => {
++  const r = cashTax(100, { legacy: 20, modern: 100 }, 0.25, 0.8, null);
++  near(r.used, 84);
++  near(r.tax, 4);
++  near(r.modern, 36);
++  near(cashTax(100, { legacy: 20, modern: 100 }, 0.25, 0.8, 30).tax, 17.5);
++  near(cashTax(-10, { legacy: 20, modern: 100 }, 0.25, 0.8, null).modern, 110);
++});
++test("unbalanced and malformed input fails closed", () => {
++  const m = fixture();
++  m.opening.equity++;
++  assert.equal(runStatements(m).ok, false);
++  m.years = [null as any];
++  assert.ok(statementErrors(m).length);
++  assert.ok(statementErrors({ ...m, source: 42 as any }).length);
++});
++test("positive terminal growth reinvestment reduces distributable operating cash", () => {
++  const m = fixture();
++  m.terminalGrowth = 0.02;
++  const r = runStatements(m);
++  near(r.terminalValue, (1.5 * 1.02 * 0.8) / 0.08);
++});
++test("FCFF does not double-count debt interest tax shields", () => {
++  const m = fixture();
++  m.opening.debt = 4;
++  m.opening.equity = 8;
++  const r = runStatements(m);
++  near(r.rows[0].fcff, 1.5);
++  near(r.rows[0].cashTax, 0.45);
++});
++test("annual par bootstrap reprices all input bonds", () => {
++  const quotes = [0.03, 0.04, 0.05],
++    spots = bootstrapAnnualPar(quotes);
++  quotes.forEach((c, i) =>
++    near(
++      c *
++        spots
++          .slice(0, i + 1)
++          .reduce((s, p) => s + discountFactor(spots, p.years), 0) +
++        discountFactor(spots, i + 1),
++      1,
++    ),
++  );
++});
++test("spot discount factors interpolate logarithmically and reject duplicate maturities", () => {
++  const p = [
++    { years: 1, rate: 0.03 },
++    { years: 3, rate: 0.05 },
++  ];
++  near(
++    discountFactor(p, 2),
++    Math.sqrt(discountFactor(p, 1) * discountFactor(p, 3)),
++  );
++  assert.throws(() => discountFactor([p[0], p[0]], 1));
++  near(
++    svensson(10, {
++      beta0: 0.04,
++      beta1: 0,
++      beta2: 0,
++      beta3: 0,
++      tau1: 1,
++      tau2: 2,
++    }),
++    Math.expm1(0.04),
++  );
++});
++test("reverse search retains multiple roots and excludes invalid regions", () => {
++  const roots = rootsInRange((x) => x * x, 1, -2, 2);
++  assert.equal(roots.length, 2);
++  near(roots[0], -1);
++  near(roots[1], 1);
++  assert.equal(
++    rootsInRange((x) => (Math.abs(x) < 0.2 ? NaN : x), 0, -1, 1).length,
++    0,
++  );
++});
++test("staged project pays future costs only conditional on reaching the stage", () => {
++  const p = {
++    name: "Test",
++    stages: [
++      {
++        name: "A",
++        years: 1,
++        entryCost: 10,
++        successProbability: 0.5,
++        abandonValue: 0,
++      },
++    ],
++    commercialCashFlows: [100],
++    discountRate: 0.1,
++    commercialEntryCost: 20,
++    terminalSalvage: 0,
++  };
++  const r = projectOption(p);
++  near(r.value, -10 + (0.5 * (-20 + 100 / 1.1)) / 1.1);
++  near(r.flexibilityValue, 0);
++});
++test("abandonment replaces continuation and zero probability never earns terminal proceeds", () => {
++  const r = projectOption({
++    name: "Test",
++    stages: [
++      {
++        name: "A",
++        years: 1,
++        entryCost: 10,
++        successProbability: 0,
++        abandonValue: 2,
++      },
++    ],
++    commercialCashFlows: [100],
++    discountRate: 0.1,
++    commercialEntryCost: 0,
++    terminalSalvage: 0,
++  });
++  near(r.value, 2);
++  near(r.committedValue, -10);
++  near(r.flexibilityValue, 12);
++});
++const cov = [
++  [0.04, 0.01],
++  [0.01, 0.09],
++];
++test("Black-Litterman no-view posterior equals equilibrium prior", () => {
++  const r = blackLitterman(cov, [0.6, 0.4], 2, 0.05, []);
++  near(r.posterior[0], 0.056);
++  near(r.posterior[1], 0.084);
++  assert.deepEqual(r.prior, r.posterior);
++});
++test("Black-Litterman high uncertainty leaves prior unchanged and strong view moves target", () => {
++  const weak = blackLitterman(cov, [0.6, 0.4], 2, 0.05, [
++    { weights: [1, 0], excessReturn: 0.2, uncertaintyVariance: 1e9 },
++  ]);
++  near(weak.posterior[0], weak.prior[0]);
++  const strong = blackLitterman(cov, [0.6, 0.4], 2, 0.05, [
++    { weights: [1, 0], excessReturn: 0.2, uncertaintyVariance: 1e-10 },
++  ]);
++  near(strong.posterior[0], 0.2, 1e-7);
++});
++test("shrinkage reduces offdiagonal covariance and rejects nonpositive matrices", () => {
++  near(shrinkCovariance(cov, 0.5)[0][1], 0.005);
++  assert.throws(() =>
++    cholesky([
++      [1, 2],
++      [2, 1],
++    ]),
++  );
++  assert.throws(() =>
++    sampleCovariance(
++      [
++        [0.1, NaN],
++        [0, 0.2],
++        [0.2, 0.3],
++      ],
++      252,
++    ),
++  );
++});
++const portfolio = () => ({
++  symbols: ["A", "B"],
++  sectors: ["One", "Two"],
++  covariance: cov,
++  marketWeights: [0.6, 0.4],
++  currentWeights: [0.5, 0.5],
++  riskAversion: 2,
++  tau: 0.05,
++  shrinkage: 0,
++  views: [],
++  maxWeight: 1,
++  sectorCap: 1,
++  turnoverPenalty: 0,
++});
++test("unconstrained equilibrium allocation recovers market weights", () => {
++  const r = portfolioAllocation(portfolio());
++  near(r.weights[0], 0.6, 1e-7);
++  near(r.weights[1], 0.4, 1e-7);
++});
++test("position and sector constraints bind and infeasible caps reject", () => {
++  const r = portfolioAllocation({
++    ...portfolio(),
++    maxWeight: 0.55,
++    sectorCap: 0.55,
++  });
++  near(r.weights[0], 0.55);
++  near(
++    r.weights.reduce((a, b) => a + b),
++    1,
++  );
++  assert.throws(() => portfolioAllocation({ ...portfolio(), maxWeight: 0.4 }));
++});
++const base = {
++  price: 15,
++  revenueB: 10,
++  sharesB: 1,
++  cashB: 2,
++  debtB: 0,
++  years: 1,
++  growthPct: 0,
++  exitMultiple: 1,
++};
++const form = {
++  ...dcfDefaults,
++  marginTargetPct: "20",
++  marginNowPct: "20",
++  riskFreePct: "4",
++  erpPct: "5",
++  beta: "1",
++  preTaxDebtPct: "5",
++  taxPct: "25",
++  salesToCapital: "2",
++  stableGrowthPct: "0",
++  stableRocPct: "10",
++};
++test("main engine honors linked value and rejects mismatched snapshots", () => {
++  const m = fixture();
++  near(
++    runDcf({ ...base, statementModel: m }, form).perShare,
++    runStatements(m).perShare,
++  );
++  assert.ok(
++    Number.isNaN(
++      runDcf({ ...base, cashB: 3, statementModel: m }, form).perShare,
++    ),
++  );
++  assert.ok(
++    Number.isNaN(
++      runDcf({ ...base, statementModel: { ...m, years: [null as any] } }, form)
++        .perShare,
++    ),
++  );
++});
++test("linked zero-uncertainty Monte Carlo equals central valuation", () => {
++  const b = { ...base, statementModel: fixture() };
++  const r = monteCarloDcf(
++    b,
++    form,
++    {},
++    {
++      growthSdPts: 0,
++      marginSdPts: 0,
++      s2cLogSd: 0,
++      rocSdPts: 0,
++      stableGrowthSdPts: 0,
++      waccSdPts: 0,
++      exitMultipleLogSd: 0,
++    },
++    { runs: 100 },
++  );
++  assert.equal(r.valid, 100);
++  near(r.p50, runDcf(b, form).perShare);
++});
++test("untyped par curves are not treated as spot discount curves", () => {
++  assert.equal(
++    runDcf(
++      {
++        ...base,
++        rfCurve: [
++          { years: 1, pct: 3 },
++          { years: 10, pct: 4 },
++        ],
++      },
++      form,
++    ).termStructure,
++    false,
++  );
++});
++
++test("correlated scenarios are reproducible and reject invalid correlation inputs", () => {
++  const spreads = {
++    growthSdPts: 2,
++    marginSdPts: 2,
++    s2cLogSd: 0.1,
++    rocSdPts: 1,
++    stableGrowthSdPts: 0.1,
++    waccSdPts: 0.1,
++  };
++  const opts = { runs: 100, seed: 123 };
++  const a = monteCarloDcf(
++    { ...base, statementModel: fixture() },
++    form,
++    {},
++    spreads,
++    opts,
++  );
++  const b = monteCarloDcf(
++    { ...base, statementModel: fixture() },
++    form,
++    {},
++    spreads,
++    opts,
++  );
++  assert.deepEqual(a, b);
++  assert.equal(a.valid + (a.rejected ?? 0), 100);
++  assert.throws(() =>
++    monteCarloDcf(base, form, {}, spreads, {
++      ...opts,
++      correlation: [
++        [1, 2],
++        [2, 1],
++      ],
++    }),
++  );
++});
++
++import {createElement} from 'react';
++import {renderToStaticMarkup} from 'react-dom/server';
++import AdvancedWorkbench, {blankStatementModel} from '../src/components/advanced-workbench';
++test('workbench renders empty inputs without manufacturing balancing equity or commitments',()=>{const m=blankStatementModel('TEST','2026-10-21',base,form);assert.ok(Number.isNaN(m.opening.equity));assert.ok(Number.isNaN(m.years[0].committedBorrowing));const html=renderToStaticMarkup(createElement(AdvancedWorkbench,{symbol:'TEST',date:'2026-10-21',base,form,overrides:{},special:false,active:null,onApply:()=>{}}));assert.match(html,/Linked financial statements and financing/);assert.match(html,/Staged project valuation/);assert.match(html,/Black/);assert.match(html,/disabled=""/);});
++test('specialist businesses do not receive the ordinary-business statement editor',()=>{const html=renderToStaticMarkup(createElement(AdvancedWorkbench,{symbol:'BANK',date:'2026-10-21',base,form,overrides:{},special:true,active:null,onApply:()=>{}}));assert.doesNotMatch(html,/data-testid="statement-editor"/);assert.match(html,/data-testid="portfolio-workbench"/);});
+--- a/artifacts/stock-valuation-dashboard/tests/v5-16.test.ts
++++ b/artifacts/stock-valuation-dashboard/tests/v5-16.test.ts
+@@ -22,15 +22,15 @@
+ test('each forecast year is discounted at its own rate; a flat curve changes nothing', () => {
+   const flat = runDcf(base, form, o);
+   assert.equal(flat.termStructure, false);
+-  const flatCurve = runDcf({ ...base, rfCurve: upward.map((p) => ({ ...p, pct: 5.09 })) }, form, o);
++  const flatCurve = runDcf({ ...base, rfCurveKind: 'spot', rfCurve: upward.map((p) => ({ ...p, pct: 5.09 })) }, form, o);
+   assert.ok(Math.abs(flatCurve.perShare - flat.perShare) < 1e-6, 'a flat curve at the 10-year rate is the old model');
+-  const curved = runDcf({ ...base, rfCurve: upward }, form, o);
++  const curved = runDcf({ ...base, rfCurveKind: 'spot', rfCurve: upward }, form, o);
+   assert.equal(curved.termStructure, true);
+   assert.ok(curved.waccByYear[0] < curved.waccByYear[6], 'year 1 uses a lower rate than year 7 on an upward curve');
+   assert.ok(curved.perShare > flat.perShare, 'lower near-term rates raise the value');
+   assert.ok(curved.perShare < flat.perShare * 1.05, 'but only a little');
+   // The curve is anchored to the risk-free input: raising it by 1 point raises every year's rate by about 1 point.
+-  const higher = runDcf({ ...base, rfCurve: upward }, { ...form, riskFreePct: '6.09' }, o);
++  const higher = runDcf({ ...base, rfCurveKind: 'spot', rfCurve: upward }, { ...form, riskFreePct: '6.09' }, o);
+   assert.ok(Math.abs((higher.waccByYear[0] - curved.waccByYear[0]) - 0.01 * higher.wE) < 1e-6);
+   // A curve with no short end is ignored.
+   assert.equal(runDcf({ ...base, rfCurve: [{ years: 10, pct: 5 }, { years: 30, pct: 5.3 }] }, form, o).termStructure, false);

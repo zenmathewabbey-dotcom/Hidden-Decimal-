@@ -1,0 +1,50 @@
+HIDDEN DECIMAL — FINANCIAL MODELING REVISION R10
+Review date: October 21, 2026
+Model version: 2026.10.21-r10 | Scanner cache revision: 27
+
+This is the revised source package, not a deployed application.
+Read FINANCIAL_MODEL_AUDIT_R10.txt for methods, timing and limitations.
+R10 supersedes R9 where they differ. Earlier reports remain historical records.
+
+INSTALL AND VERIFY
+  pnpm install --frozen-lockfile
+  pnpm --filter @workspace/stock-valuation-dashboard test
+  pnpm --filter @workspace/api-server test
+  pnpm run build:valuation
+  cd artifacts/api-server/alpha-research/package
+  python3 -m unittest discover -s tests -v
+
+Use the existing deployment instructions and supply a real SEC_USER_AGENT.
+Dependencies and credentials are not included.
+
+USING THE UPGRADE
+1. Load a stock. Open Financial modeling workbench.
+2. Ordinary operating companies can use linked statements. Enter a reconciled
+   opening balance sheet, source notes, annual drivers and explicit financing.
+   Rates are decimals (0.10 = 10%); financial amounts are USD billions.
+   A blank means missing, not zero. Enter zero only when it is appropriate.
+3. Save and use the model. The active valuation and scanner use this schedule
+   for the matching ticker/date. Models are stored in this browser, not synced
+   across devices. Changed snapshot shares/cash/debt/revenue invalidate it.
+   Use screening DCF removes the saved schedule for that ticker/date.
+4. Price-implied combinations searches growth, margins and investment efficiency.
+5. Monte Carlo now uses correlated scenario factors and reports rejected runs.
+6. Project development and portfolio tools are separate analyses. Supply their
+   data explicitly; their outputs are not automatically added to stock values.
+7. Re-run scans. Old cached results are invalidated by revision 27.
+
+ALL SEVEN AREAS IMPLEMENTED
+Linked statements; debt/cash sweep/equity/NOL schedules; reverse valuation;
+correlated Monte Carlo; spot-curve discounting; staged project options;
+covariance shrinkage and constrained Black-Litterman allocation.
+
+The detailed statement model is for ordinary nonfinancial businesses. Banks,
+insurers, REITs, resource producers and pre-revenue companies retain specialist
+routing. Universal processing does not mean a defensible value exists for every
+security: incomplete inputs and unresolved financing can produce No call.
+
+Verification: 205 dashboard tests, 78 API tests, 52 Python tests passed; full
+workspace TypeScript checks and production dashboard/API builds passed.
+Includes analytical regression tests and server-rendered component checks.
+No live-provider end-to-end market scan or interactive browser session was run.
+These checks establish implementation behavior, not predictive investment skill.

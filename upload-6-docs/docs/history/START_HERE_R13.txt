@@ -1,0 +1,6 @@
+R13 — response to external code review, 2026-10-21
+Read REVIEW_RESPONSE_R13.txt. This is a data-integrity and presentation correction,
+not a claim of improved investment performance. Dashboard model version R13;
+scanner revision 29 requires rechecking earlier cached scan rows.
+Existing historical reports remain in the archive. They are development evidence.
+Run API/dashboard tests and build with the commands recorded in validation-r13.

@@ -1,0 +1,58 @@
+[
+  {
+    "symbol": "AAPL",
+    "cik": "320193",
+    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+    "bytes": 3789099,
+    "sha256": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "NKE",
+    "cik": "320187",
+    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320187.json",
+    "bytes": 3051424,
+    "sha256": "d7aeceae21e6649e163d195729849349b27d909ab1a6eb4630a7c0c227acd890",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "JPM",
+    "cik": "19617",
+    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
+    "bytes": 7993900,
+    "sha256": "1a7aa9e7a3e7681cf16893cada2c3e9341d4b3a588abbbae8fc7963731b1e6f6",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "O",
+    "cik": "726728",
+    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000726728.json",
+    "bytes": 3235550,
+    "sha256": "676caac36e22f0d1087ec209f80728d2ab38536a1851d1f226daf27aaef44acb",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "XOM",
+    "cik": "34088",
+    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000034088.json",
+    "bytes": 3122723,
+    "sha256": "9b95535419e5662e3deed01de803e83deead477a4c81316e1c45186368fdd8b8",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "BBBY",
+    "cik": "886158",
+    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886158.json",
+    "bytes": 2489472,
+    "sha256": "77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669",
+    "status": "retrieved"
+  },
+  {
+    "symbol": "SIVB",
+    "cik": "719739",
+    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000719739.json",
+    "bytes": 4282477,
+    "sha256": "2b1278480cfaa1439509ba399dcff93565427be053b9b9f43e4c27f581a15c31",
+    "status": "retrieved"
+  }
+]

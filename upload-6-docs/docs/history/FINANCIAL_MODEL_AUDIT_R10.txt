@@ -1,0 +1,165 @@
+HIDDEN DECIMAL — R10 IMPLEMENTATION AND VALIDATION
+October 21, 2026
+
+PURPOSE AND SCOPE
+Implemented the seven proposed extensions using the existing application.
+No claim is made of Goldman Sachs/Blackstone equivalence, institutional approval,
+or guaranteed accuracy or returns. Correct accounting, source controls and
+explicit assumptions are prerequisites; they do not validate investment alpha.
+The Python research engine remains a separate implementation. Its tests were
+rerun, but these new dashboard modules were not ported into that engine.
+
+1. LINKED STATEMENTS
+New lib/advanced/statements.ts forecasts revenue, EBITDA, depreciation, EBIT,
+interest, cash taxes, net income, working capital, capex, debt, equity and cash.
+Opening assets must equal liabilities plus equity; there is no balancing plug.
+Annual balance, cash, debt, equity and fixed-asset roll-forwards are checked.
+Receivables use revenue days; inventory/payables use COGS days. Other balance
+sheet accounts stay constant. Interest is on opening debt. All explicit new
+financing, principal payments, dividends and cash sweeps occur at year end.
+This timing avoids circular formulas but does not model intrayear liquidity.
+
+2. FINANCING, TAX LOSSES AND SHAREHOLDER VALUE
+Only explicitly entered debt/equity proceeds fund the model. Scheduled principal
+cannot exceed opening debt. Issuance fees reduce net proceeds and book equity;
+new shares equal gross proceeds divided by the specified issue price. Dividends
+are limited by positive earnings, payout policy and available cash above a
+minimum. A surplus-cash sweep cannot exceed debt. Unfunded minimum cash fails
+valuation instead of inventing a refinancing or using a balancing debt plug.
+
+Common-share value is discounted dividends per then-outstanding share plus
+terminal equity per final share. New shares participate in year-end dividends;
+dilution is applied once. Terminal operating value uses normalized fully taxed
+EBIT, sustainable growth/return reinvestment and terminal WACC. Excess cash is
+added and terminal debt/other claims deducted. Cost of equity discounts equity
+payouts. Enter internally consistent cost-of-equity, WACC and terminal leverage
+assumptions; the model does not estimate a changing leverage-risk relationship.
+The separate FCFF enterprise valuation is an operating cross-check, not added
+to the shareholder valuation. Exhausted terminal equity requires a recovery
+model and produces no supported going-concern share value.
+
+Legacy NOLs are used first; modern NOL usage is limited by a user-set percentage
+of residual taxable income and an optional overall annual cap. Losses add to
+modern carryforwards without immediate tax refunds. Levered tax and unlevered
+operating-tax paths are distinct to avoid duplicating interest tax shields.
+The 80% default is a simplified U.S. corporate assumption, not universal tax law.
+Expiry by vintage, section 382 calculations, CAMT, interest-deduction limits,
+foreign jurisdictions and deferred-tax accounting are not implemented. Inputs
+need appropriate tax adjustments before relying on company-specific results.
+
+The screening DCF no longer presents the old heuristic funding dilution overlay
+as a financed shareholder valuation. If it identifies a financing requirement,
+the decision/headline is withheld pending a reconciled funded schedule.
+
+3. MULTIDIMENSIONAL REVERSE VALUATION
+Searches nine growth/investment-efficiency combinations for price-supporting
+margins. Sign-changing brackets are solved with bisection; multiple solutions
+are retained, and invalid regions are not bridged. A bounded finite grid can
+miss tangent roots or narrow regions: absence of a root means no supported
+solution was found within the searched domain, not mathematical impossibility.
+Linked schedules retain financing commitments and show actual first-year growth
+and final EBITDA margin. Normal DCF searches show target operating margins.
+
+4. CORRELATED MONTE CARLO
+Six jointly normal latent factors drive growth, margins, investment efficiency,
+terminal return, terminal growth and discount rate. A positive-definite matrix
+is validated and Cholesky transformed. Default offdiagonal correlations are
+products of illustrative factor loadings [0.6,0.6,0.25,0.4,0.3,-0.4]; diagonal
+entries are one. The exported API accepts an explicit six-factor matrix.
+These are scenario assumptions, NOT estimated historical correlations. Existing
+economic bounds alter realized output dependence. Rejected draws are counted;
+reported quantiles/probabilities are conditional on valid draws, not calibrated
+return probabilities. A seed makes runs reproducible. For linked schedules,
+zero uncertainty reproduces the submitted central valuation.
+
+5. SPOT CURVES
+The current-rate provider first tries Federal Reserve GSW zero-coupon yields,
+converting continuous percent yields with exp(y/100)-1 to annual-effective rates.
+It requires recent observations (within 14 days), excludes future dates and
+needs 1- and 10-year points. If unavailable, Treasury/FRED supplies the existing
+flat-rate fallback. Untyped/par curves are never interpreted as spot curves.
+Spot discount factors interpolate linearly in log discount factors, with flat
+spot extrapolation. An annual-coupon par bootstrap and Svensson evaluator are
+also exported. The bootstrap is not for Treasury semiannual coupon quotes.
+The operating DCF applies maturity-specific risk-free inputs within its existing
+WACC assumptions; this is not a traded corporate-bond arbitrage-free model.
+Linked statements use explicit fixed WACC/cost of equity, not this curve.
+Fed estimates are a revisable staff research product. Historical backtests do
+not use today's revised Fed history as though it were a point-in-time vintage;
+they retain the historical Treasury fallback. Live feed availability was not
+exercised end to end in this review; parser behavior was fixture-tested.
+
+6. STAGED PROJECT OPTIONS
+Backward induction values entry costs, conditional stage success, subsequent
+commercial cash flows and abandonment choices. Future costs are only reached
+on success; failure recovery is zero. Abandonment replaces continuation rather
+than adding to it. Commercial entry can be declined. This is physical-probability
+risk-adjusted decision-tree NPV, not a risk-neutral traded-option price or a full
+market-state lattice. Results are separate from company valuation to prevent
+project double counting; do not add value already present in company forecasts.
+
+7. PORTFOLIO LAYER
+Aligned simple total-return observations produce annualized sample covariance.
+Missing values are rejected. Explicit linear diagonal shrinkage improves
+conditioning; intensity is user supplied and is NOT an estimated Ledoit-Wolf
+optimal coefficient. Canonical Gaussian Black-Litterman combines covariance-
+implied equilibrium excess returns with views and explicit uncertainty.
+The optimizer is long-only, fully invested, with position caps, disjoint sector
+caps and a squared turnover penalty. Infeasible limits/nonconvergence withhold
+allocation. No-view analytical tests recover equilibrium weights. The turnover
+penalty is regularization, not a transaction-cost or liquidity model. Asset
+returns must be aligned externally, in a consistent currency and observation
+frequency; date alignment is not inferred from raw numeric columns. No trades
+are sent. Tax, spreads, impact and prospective performance validation remain.
+
+INTEGRATION AND AUDITABILITY
+Financial modeling workbench exposes inputs and annual outputs. Incomplete
+fields remain blank; no balancing book equity, borrowing or specialist facts
+are fabricated. Linked schedules are scoped to ticker/date in browser storage
+and checked against snapshot cash/debt/shares/revenue. Main DCF, scenarios,
+scanner and backtest snapshots use the active schedule. Invalid linked values
+cannot fall back to a market-multiple headline. Ordinary linked statements are
+not offered for specialist business routes. Project/portfolio tools are
+independent analyses, not automated every-stock assumptions.
+Model version 2026.10.21-r10 and scanner revision 27 invalidate older results.
+Saved schedules do not sync to a server or other browser. Point-in-time scope
+alone does not prove that manually entered assumptions were known at that date;
+use contemporaneously archived inputs for empirical backtests.
+
+VERIFICATION
+205 dashboard tests; 78 API tests; 52 Python tests; all passed (335 total).
+Full workspace TypeScript checks and production dashboard/API builds passed.
+New tests cover analytical share value, issuance fees/dilution, five accounting
+identities, cash sweeps, uncommitted funding, principal limits, NOL ordering/caps,
+interest-shield separation, terminal reinvestment, malformed inputs, bond
+repricing, curve conversion/staleness, multiple reverse roots, project timing,
+Black-Litterman limiting cases, allocation constraints, correlated reproducibility,
+zero-uncertainty integration and static rendering/specialist routing.
+Build warnings remain for bundle size and an existing tooltip sourcemap.
+No full browser interaction, live provider scan, delisting-inclusive walk-forward
+validation or prospective paper portfolio was completed. The supplied historical
+sample is not a full-market point-in-time universe; do not interpret these unit
+tests as evidence of predictive accuracy. Raw logs are in validation-r10/.
+
+REFERENCES AND WHAT WAS USED
+User-supplied Simon Benninga, Financial Modeling, fourth edition (2014):
+valuation, discounting, simulation, portfolio methods and modeling discipline.
+User-supplied John S. Tjia, Building Financial Models (2004), especially linked
+statements, balancing, forecasting and cash sweeps. Its operating-company
+structure does not justify applying ordinary statements to banks/insurers.
+These older books inform structure, not current tax rules or market parameters.
+
+Current primary-source checks:
+Federal Reserve, Nominal Yield Curve methodology and linked GSW data:
+https://www.federalreserve.gov/data/nominal-yield-curve.htm
+https://www.federalreserve.gov/data/yield-curve-tables/feds200628_1.html
+https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv
+IRS, Instructions for Form 1120 (2025), NOL deduction and exceptions:
+https://www.irs.gov/instructions/i1120
+Methodological context, not claims of exact replication:
+Ledoit and Wolf, Honey, I Shrunk the Sample Covariance Matrix (2004).
+He and Litterman, The Intuition Behind Black-Litterman Model Portfolios (1999):
+https://www.cis.upenn.edu/~mkearns/finread/intuition.pdf
+
+R10_CHANGES.patch and R10_CHANGE_MANIFEST.json describe differences from the
+previous delivered R9 archive. Earlier R9 changes and evidence are retained.

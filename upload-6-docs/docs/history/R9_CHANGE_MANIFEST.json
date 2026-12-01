@@ -1,0 +1,76 @@
+{
+  "original_zip_sha256": "1070405559788e51c7539296152e600d47954f39c6bdbc34735240eac612ecbd",
+  "model_version": "2026.10.21-r9",
+  "changed_files": [
+    {
+      "path": "artifacts/api-server/src/lib/stock-valuation/sec.ts",
+      "old_sha256": "ec25dc3d2a2b75cafade1bab764aa734f7e044d9f0ec5e41517083cf8f504f4e",
+      "new_sha256": "ceadbccf7a827d97c066100970999d03a9bff610b676884c635ddc2ca725122a"
+    },
+    {
+      "path": "artifacts/api-server/tests/sec-sanitize.test.ts",
+      "old_sha256": "744692841ae57e07a63233ad693d7d0a6fd7654f7e987105e9bc3f89f7fa0462",
+      "new_sha256": "015c2b1b5d1ec1fe2461066b6d0a14049797b22c6617e8411193cd2eb0b2b5c6"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/App.tsx",
+      "old_sha256": "bdae0af3a85fdefe489b19f8d47f10e8f28f9b0869067dfb5b752a1dfb9a82e4",
+      "new_sha256": "3a4eb8e4bb5b99bee4281613feadac10d4d197896d814866c72d9c6be0e1abcd"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/cash-flow-valuation-panel.tsx",
+      "old_sha256": "2173a0d0d161b5c70db04371460f80938d178cc7c339c72f52009f8625d416e5",
+      "new_sha256": "12a7e0e4dca474997ab92333f77bea8141d48696a4ca260bd554e10a73ba9f32"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/components/scanner-panel.tsx",
+      "old_sha256": "f005c2226a76384ede9828c1efd2f9421314f60c4a3ea73ce880baefcdc5a5fa",
+      "new_sha256": "3b57dd4bf58b714cb5e908a5ec023bc60909d0c52140a3c784d99594e31ef9db"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/data-quality.ts",
+      "old_sha256": "ff0003702f52715114b1fe244f42497ac3c240512f7e260f628a1a2dc4e7937a",
+      "new_sha256": "c556fc52dd0b21ffb62e6c8f0240ea358442436667357fc99ca63e835a3e38db"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/model-version.ts",
+      "old_sha256": "88515b7caea4998e4ab2bfb53c5138a91c17e0dd198c3f26fc55fae30f4a5c78",
+      "new_sha256": "c9433023303af142f905d4176f1bc3b96f76dc75fa1dc464cf02767537a45a87"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/valuation-diagnostics.ts",
+      "old_sha256": "4e30f3bf09e178f6e3af3daa8914df26533f9f8e35f45d2ece85890c4338fe3f",
+      "new_sha256": "4ce91e8c9356dafe23d9c2df08d3ca8cd3fb136c0541bca52a06d77b984c98d4"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/src/lib/valuation-engine.ts",
+      "old_sha256": "c15bc668c16d25c0a114a6bc5fe4d883884c7e72cdd815e788e39575a13c8755",
+      "new_sha256": "8b3deaddc3088b153d18e4ffdbf0d95862007118803ad9d206f5914ef589b3e3"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/tests/v5-16.test.ts",
+      "old_sha256": "04e1f66634b1da22a6e3686f0489be463f10bf632709225ad37e279dd1c1ea4c",
+      "new_sha256": "49fc177c5f77019400b43eb1f138a5c9ab232aa90fe9b71a9629e27fd29bb248"
+    },
+    {
+      "path": "START_HERE_R9.txt",
+      "old_sha256": null,
+      "new_sha256": "72bbe3a4b7e7c0829ab34c9c9f38b1ce490bd96db310faf73d3a1181a88cbe49"
+    },
+    {
+      "path": "FINANCIAL_MODEL_AUDIT_R9.txt",
+      "old_sha256": null,
+      "new_sha256": "d4d9a8e6d8dd2ef46443859837136c9a49c7fb8b446edb3ee189417cea04c082"
+    },
+    {
+      "path": "artifacts/stock-valuation-dashboard/tests/financial-integrity-r9.test.ts",
+      "old_sha256": null,
+      "new_sha256": "15775c929b62f2bb2256d68080bc3c15fee6a51a7459c73557a13127d479b7be"
+    },
+    {
+      "path": "artifacts/api-server/tests/ttm-integrity-r9.test.ts",
+      "old_sha256": null,
+      "new_sha256": "5f6e9cc115e9d30ff390a6707b95eadd0fb4857050f82bc984761cd02f7c2ab7"
+    }
+  ]
+}

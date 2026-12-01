@@ -1,0 +1,55 @@
+HIDDEN DECIMAL — VALIDATION AND CORRECTIONS R11
+Model: 2026.10.21-r11 | Scanner revision: 28
+
+Read VALIDATION_REPORT_R11.txt first. This update contains actual validation
+results and corrections, not a claim of institutional certification or 9/10
+investment reliability. It has not been deployed.
+
+Completed:
+- Seven original annual filings independently parsed and reconciled against
+  production extraction: 38 of 39 checked figures match; unresolved Realty Income
+  debt is withheld. This is a limited case audit, not a market-wide accuracy rate.
+- Three filing-based statement scenarios checked against a separate Python
+  ledger; two values agree and the loss-making case correctly withholds value.
+- Actual Chromium browser plus HTTP/API scan workflow: stop, reload, resume,
+  deduplication, retries, missing security and return to the statement editor.
+  Recorded SEC facts and synthetic prices; no investment performance inferred.
+- Existing 40-survivor research dataset replayed for 2020–2025, without tuning.
+  Results are conditional development evidence; not a survivorship-free test.
+
+Run the app using the existing installation instructions. For live SEC requests,
+set SEC_USER_AGENT to a real app/contact identity. Missing configuration was
+observed to withhold fundamentals in the live smoke test. Do not deploy the
+replay-provider preload into production; it is test-only and blocks networking.
+
+REPRODUCE SOFTWARE TESTS
+  pnpm install --frozen-lockfile
+  pnpm --filter @workspace/api-server test
+  pnpm --filter @workspace/stock-valuation-dashboard test
+  pnpm run build:valuation
+  cd artifacts/api-server/alpha-research/package
+  python3 -m unittest discover -s tests -v
+
+REPRODUCE FILING RECONCILIATION (from project root)
+  node validation-r11/run-extraction.mjs
+  python3 validation-r11/reconcile.py
+The independently extracted source facts and original-document hashes/URLs are
+included. Original full HTML reports are not bundled. To regenerate the independent
+inline extraction, first run validation-r11/fetch-filings.py, then
+validation-r11/parse-filings.py. Review the retrieval log for failures.
+
+REPRODUCE BROWSER TEST
+Requires Playwright and a working Chromium installation, supplied separately.
+Set VALIDATION_CHROMIUM to the browser executable. Download original filing HTML
+with fetch-filings.py first, then run:
+  node validation-r11/browser-workflow.cjs
+Recorded filing inputs and test-only synthetic prices are used. The browser
+accelerates the retry timers; production retry delays remain 60 and 120 seconds.
+The test overrides the universe with four jobs; this is not a full-market load test.
+
+REPRODUCE RESEARCH REPLAY
+  PYTHONPATH=artifacts/api-server/alpha-research/package python3 -m alpha_research backtest --data artifacts/api-server/alpha-research/data --config artifacts/api-server/alpha-research/configs/config-63.json --start 2020-01-01 --end 2025-12-31 --out validation-r11/new-replay
+Use a new output directory. Python research predictions are separate from the
+R10/R11 dashboard DCF and linked-statement model. Do not transfer performance
+claims between them. The data-readiness report explicitly rejects this sample
+as evidence of unbiased investment performance.

@@ -1,0 +1,25 @@
+Hidden Decimal R12 — validation integrity update (2026-10-21)
+
+Read VALIDATION_REPORT_R12.txt before interpreting historical returns.
+This update changes the Python research evaluation controls. It does not claim
+that the dashboard DCF or the research strategy has passed independent validation.
+The dashboard valuation formulas are unchanged from R11.
+
+The supplied observed dataset is DEVELOPMENT_EXPOSED and survivor-only.
+Do not use it as an untouched final test. Local historical seals now accept only
+synthetic software fixtures. Legacy adaptive seals are rejected.
+
+From artifacts/api-server/alpha-research/package:
+  python3 -m unittest discover -s tests -v
+  python3 -m alpha_research.cli backtest --data ../data --config ../configs/config-63.json --start 2020-01-01 --end 2025-12-31 --evaluation-mode frozen --out /path/to/new-development-run
+
+The command above is a development experiment, not new out-of-sample evidence.
+Rolling-adaptive remains available explicitly or as the backtest default.
+
+Future protocol registration (substitute future dates and audited training data):
+  python3 -m alpha_research.cli register-forward --data /path/to/training-data --config /path/to/config.json --start YYYY-MM-DD --end YYYY-MM-DD --lock /path/to/new-registration.json
+
+Registration freezes a fitted bundle and the code/config/training-data hashes.
+It does not run a future evaluation, collect data, certify custody, or schedule
+anything. Have an independent custodian timestamp and retain the exact artifact
+before the start date. Training data freshness is recorded, not guaranteed.

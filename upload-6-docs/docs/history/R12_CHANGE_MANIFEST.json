@@ -1,0 +1,77 @@
+{
+  "baseline": "delivered R11 source",
+  "baseline_sha256": "b7e119328e98955e516bb68e22f0985fd16ff03b5b44059de4a18850547cbec1",
+  "release": "R12 research validation controls; dashboard remains R11",
+  "changes": [
+    {
+      "path": "START_HERE_R12.txt",
+      "status": "added",
+      "sha256": "d51b190c0fb7677dfcacd494fe0c9a65151a44834c9b679e631c60d3f6acafef"
+    },
+    {
+      "path": "VALIDATION_REPORT_R12.txt",
+      "status": "added",
+      "sha256": "ea2dfbbacd5e088527547f15d0f18e53e0a6451fb1e921ba6c8ce0456d7e763e"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/data/manifest.json",
+      "status": "modified",
+      "sha256": "2654756c47d3929ae107bfc0d798e93baed97ea574f05042f7bca37a27f5ed9b"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/package/README.md",
+      "status": "modified",
+      "sha256": "3b778b4d664417b2ea487ec317ef3ed8642edeb9044b9ce18fee13b4a0039e28"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/package/alpha_research/cli.py",
+      "status": "modified",
+      "sha256": "aa3b94c8f34763deb74cfe49546a4cb9321f066b6cefe17871c61d3d36702077"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/package/alpha_research/engine.py",
+      "status": "modified",
+      "sha256": "8a0882511003ba2d19f97719ed1c0d13f7cfea0d844165a1c0a3380512c5f9b0"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/package/alpha_research/holdout.py",
+      "status": "modified",
+      "sha256": "ca7e73c6826137f7643313ab43d9c609fd085c556b1d1704e2e77d20be340e69"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/package/alpha_research/readiness.py",
+      "status": "modified",
+      "sha256": "56ddb68561399f147b8a4fde2ff518f81a784b88b32c5cbbec5cb9f8d8b2b0f3"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/package/alpha_research/report.py",
+      "status": "modified",
+      "sha256": "0edf97ee4fc92adaef8e4c192ac29b0d02ed8fba8995f44c51f87786777f47e5"
+    },
+    {
+      "path": "artifacts/api-server/alpha-research/package/tests/test_leakage_r12.py",
+      "status": "added",
+      "sha256": "128983c4b441a2db23c8df516343a55b54b009428f788a1f77dc07e4e683351e"
+    },
+    {
+      "path": "validation-r12/data-audit.json",
+      "status": "added",
+      "sha256": "0309b4f3d3747994884df8cdcb5965edc033a7c0d384811524e2d41946e7a83e"
+    },
+    {
+      "path": "validation-r12/final-controls.log",
+      "status": "added",
+      "sha256": "7b585cd5a443d69e81c22ee85e765d0eaa7d282387396b44e82b5ed8c2c352a2"
+    },
+    {
+      "path": "validation-r12/observed-seal-rejection.log",
+      "status": "added",
+      "sha256": "8d4d27baaa1c0e7c9d21d1c870b9c4c3b0149fe9deb267043ad1b80c2b2fb86c"
+    },
+    {
+      "path": "validation-r12/python-tests.log",
+      "status": "added",
+      "sha256": "af663475b8315ef2e3ed56293c83529b22e01a7d96c5dac88a0b3f098dbe05cc"
+    }
+  ]
+}

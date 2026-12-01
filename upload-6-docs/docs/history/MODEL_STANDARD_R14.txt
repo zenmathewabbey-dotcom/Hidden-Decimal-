@@ -1,0 +1,117 @@
+HIDDEN DECIMAL — FUNDAMENTAL MODEL STANDARD AND R14 CHANGES
+2026-10-21
+
+WHAT THIS DELIVERY ESTABLISHES
+This pass strengthens calculation integrity, input validation and auditability.
+It does not certify zero defects, institutional equivalence or stock-picking skill.
+The full financial coverage of every listed security has not been established.
+A missing material input must remain missing, with a stated reason.
+
+PRODUCTION CALCULATION PATH
+The TypeScript dashboard remains the production valuation target:
+- App.tsx combines the active quote, profile, reviewed assumptions and data grade.
+- valuation-engine.ts/runDcf values ordinary operating businesses using FCFF.
+- special-models.ts handles equity, property, finite-resource and speculative
+  pipeline scenarios with their distinct cash-flow/claim conventions.
+- advanced/statements.ts is an optional explicitly supplied annual statement model;
+  it checks balance sheet, cash, debt, equity and PP&E rollforwards and financing.
+- data-quality.ts and valuation diagnostics determine whether a displayed value or
+  action is supported. Formula outputs must be interpreted with these gates.
+The Python alpha_research package remains a separate research experiment and is
+not used as validation evidence for these production valuations.
+
+R14 CORRECTIONS
+1. Optional DCF fields no longer silently accept malformed text, invalid weights,
+   negative cash floors, invalid funding shares, impossible transition horizons,
+   or unsupported maintenance/depreciation inputs. Arithmetic bounds still protect
+   calculation, but validation rejects the original invalid assumption.
+2. Non-recourse debt must reconcile as a subset of total debt. Consolidated cash
+   flows require deduction of all corresponding debt, regardless of recourse.
+3. Economic-life adjustments require gross depreciable assets and reported
+   depreciation. Maintenance above depreciation requires a depreciation input.
+   Explicit zero depreciation is supported; missing depreciation is not zero.
+4. EBITDA exit valuations require a positive terminal EBITDA and supported
+   depreciation input. A continuing Gordon perpetuity requires positive sustainable
+   cash flow, not permanent modeled operating losses.
+5. Bank/equity valuations require an explicit payout, bounded integer horizon and
+   valid stable growth. The 50% missing-payout placeholder is gone. Invalid terminal
+   growth is rejected instead of silently reduced. Growth above long-run ROE is
+   rejected where the modeled positive terminal growth would require outside capital.
+6. REIT valuations require explicit forecast/stable growth and valid horizons.
+   The prior missing-growth substitution is gone.
+7. Bank/equity headline uses residual income; REIT headline uses AFFO. Dividend
+   calculations remain diagnostic with zero weight. The automatic 75/25 averaging
+   of different models was not independently calibrated and no longer sets value.
+8. Pipeline inputs require an explicit tax rate, bounded annual timing and valid
+   margins/probabilities. Pure specialist calculators reject nonfinite/unbounded
+   inputs before loops. This is a safety boundary, not a validated drug-asset model.
+9. Linked-statement rows now expose operating cash taxes and change in working
+   capital. Displayed NOPAT minus reinvestment reconciles to the FCFF actually used,
+   including NOL effects. Linked other claims must match the active snapshot.
+10. Removed unused inconsistent dilution arithmetic from the compact DCF. Funding
+    estimates remain diagnostic; linked schedules are required for explicit ownership.
+11. Isolated the unused universal flat-forecast API, alternative Monte Carlo API,
+    and sanitizer in compatibility modules. No production import points to these.
+    Regression tests still exercise them. Stale descriptions of those functions
+    were replaced. Default market inputs are labeled illustrative assumptions.
+
+CORE IDENTITIES
+All operating monetary inputs are USD billions; shares are billions. Ratios and
+rates must use their documented fraction or percentage convention consistently.
+
+Compact FCFF:
+  NOPAT = EBIT - modeled operating tax
+  FCFF = NOPAT - modeled net reinvestment
+  Operating value = PV(explicit FCFF) + PV(terminal value)
+  Common equity = operating value + modeled nonoperating cash - total debt
+                  - net other claims
+  Value per share = common equity / reconciled share count
+Other claims are separated from debt in capital-cost weights. The operating-
+capital and maintenance assumptions must not double-count the same investment.
+
+Linked FCFF:
+  FCFF = EBIT - operating cash tax + depreciation - capex - change in NWC
+  Closing cash = opening cash + CFO + CFI + CFF
+  Closing debt = opening debt + committed borrowing - repayment - sweep
+  Closing equity = opening equity + net income - dividends + net equity proceeds
+  Closing PP&E = opening PP&E + capex - depreciation
+  Assets = liabilities + equity
+Linked per-share value uses discounted explicit dividends and terminal equity per
+then-outstanding share; its enterprise-value calculation is a separate diagnostic.
+Do not confuse that ownership model with the compact fixed-share FCFF bridge.
+
+VERIFICATION
+217 dashboard tests passed, including nine new R14 tests for invalid assumptions,
+unit scaling, perpetual losses, explicit bank/REIT inputs, zero-weight cross-checks,
+linked NOL/working-capital reconciliation and bounded specialist calculations.
+92 API tests passed, including original-filing reconciliation and R13 regressions.
+Full typechecking and production build passed. Existing nonfatal source-map/build
+warnings remain visible in validation-r14/build.log.
+All 11 recorded-provider browser checks passed, with no uncaught page errors.
+See validation-r14/browser-workflow.json for the observed browser workflow result.
+Its recorded filings and synthetic prices test application behavior, not live feeds
+or historical investment performance. R12 Python test evidence is retained; the
+Python algorithm was not changed in this pass.
+
+LIMITS THAT STILL MATTER
+- Filing reconciliation is a limited sample, not universal source certification.
+- Foreign listed-share ratios require authoritative effective-dated mappings;
+  unsupported foreign filers remain withheld. No guessed ADR conversion.
+- Alphabet new-period investment/convertible claims require filing reconciliation.
+- Cash classification, sustainable margins, capital intensity, discount rates and
+  terminal returns require explicit review; a formula cannot verify these assumptions.
+- Compact funding estimates are not complete debt, interest, dividend or ownership
+  schedules. Use reconciled linked inputs for financing-dependent situations.
+- Linked taxes are simplified and single-jurisdiction; NOL expiration, jurisdictional
+  rules and real-world financing covenants are not fully modeled.
+- REIT AFFO growth depends on the funding/dilution assumptions; it is not a complete
+  property acquisition/disposal schedule. Pipeline scenarios omit a detailed asset-
+  level development, launch-capital and milestone-cost model. Treat them as speculative.
+- Monte Carlo spreads/correlations and scenario ranges are assumptions, not measured
+  probabilities of future market prices. No claim of calibrated uncertainty.
+- The observed research sample remains survivor-only and already examined. A proper
+  delisting-inclusive dataset and independently retained future calls remain needed.
+
+Professional use requires a reviewer to check the source mapping and assumptions,
+not just whether the software produced a number. This release makes additional
+unsupported cases explicit; it does not claim that every possible error was found.
